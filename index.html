@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Super Mario 64 PC Web!🎩</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+  </head>
+  <body>
+
+    <!-- Target the entire game-container for Fullscreen to protect overlays -->
+    <div id="game-container">
+      
+      <!-- Canvas Display -->
+      <canvas class="emscripten" id="canvas" oncontextmenu="event.preventDefault()"></canvas>
+
+      <!-- Loading Screen (removed automatically once the game starts) -->
+      <div id="loading-screen" role="status" aria-live="polite">
+        <img src="images/SuperMario64.png" alt="" class="loading-logo">
+        <div id="loading-track"><div id="loading-bar"></div></div>
+        <div id="loading-text">Loading... 0%</div>
+      </div>
+
+      <!-- Floating Top Toolbar -->
+      <div id="toolbar">
+        <button id="btn-fullscreen" onclick="toggleFullscreen()">fullscreen</button>
+        <button id="btn-instructions" onclick="toggleInstructions()">controls</button>
+        <button id="btn-export-save" onclick="exportSave()">backup save</button>
+        <button id="btn-import-save" onclick="document.getElementById('file-input').click()">load save</button>
+        <button id="btn-touch">toggle touch</button>
+        <input type="file" id="file-input" style="display:none;" onchange="importSave(event)" accept=".bin">
+      </div>
+
+      <!-- Instructions Overlay Modal -->
+      <div id="controls-modal" class="modal">
+        <div class="modal-content">
+          <span class="close-btn" onclick="toggleInstructions()">&times;</span>
+          <img src="images/SuperMario64.png" alt="Super Mario 64" class="header-logo">
+          
+          <div class="instructions-grid">
+            <div class="instruction-box">
+              <h3>Keyboard Controls</h3>
+              <ul>
+                <li><strong>Move:</strong> WASD</li>
+                <li><strong>A (Jump):</strong> L</li>
+                <li><strong>B (Attack):</strong> ,</li>
+                <li><strong>Z (Crouch):</strong> K</li>
+                <li><strong>R (Camera):</strong> Shift</li>
+                <li><strong>Start:</strong> Space</li>
+                <li><strong>C-Buttons:</strong> Arrow Keys</li>
+              </ul>
+            </div>
+            <div class="instruction-box">
+              <h3>Features & Info</h3>
+              <p>Gamepad Supported, just plug in and play.</p>
+              <p>Your progress saves automatically. Use "backup save" to keep a copy or move it to another device.</p>
+              <p><a href="https://notan127.github.io/SM64-PC-Port-WebGL/classic/" target="_blank">Switch to Classic Port</a></p>
+              <p><a href="https://notan127.github.io/SM64-PC-Port-WebGL/Old%20Stuff/" target="_blank">Switch to Old Version</a></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Image-based Touch Controls -->
+      <div id="touch-controls">
+        <div id="edit-layout-btn" class="layout-icon">✏️</div>
+        <div id="reset-layout-btn" class="layout-icon" style="display: none;">🔄</div>
+
+        <!-- Layout settings (only visible in Edit Mode) -->
+        <div id="layout-panel">
+          <div id="layout-selection">
+            <span id="layout-selection-name">All buttons</span>
+            <button id="layout-select-all" type="button">All buttons</button>
+          </div>
+          <div id="layout-hint">Tap a button to resize just that one</div>
+          <label for="touch-size">Size <span id="touch-size-value">100%</span></label>
+          <input type="range" id="touch-size" min="50" max="150" step="5" value="100">
+          <label for="touch-opacity">Opacity <span id="touch-opacity-value">100%</span></label>
+          <input type="range" id="touch-opacity" min="10" max="100" step="5" value="100">
+          <label class="layout-toggle" for="touch-floating">
+            Floating joystick
+            <input type="checkbox" id="touch-floating">
+          </label>
+        </div>
+
+        <!-- Floating joystick: touching anywhere in this left-side area summons the stick -->
+        <div id="joystick-zone"></div>
+
+        <div id="joystick-container" class="touch-button">
+          <div id="joystick-base">
+            <div id="joystick-knob"></div>
+          </div>
+        </div>
+
+        <div id="touch-actions">
+          <!-- R & Start Buttons -->
+          <button id="touch-r" class="t-btn touch-button action-r" data-key="ShiftRight"></button>
+          <button id="touch-start" class="t-btn touch-button action-start" data-key="Space"></button>
+
+          <!-- C-Buttons -->
+          <button id="touch-c-up" class="t-btn touch-button action-c-u" data-key="ArrowUp"></button>
+          <button id="touch-c-down" class="t-btn touch-button action-c-d" data-key="ArrowDown"></button>
+          <button id="touch-c-left" class="t-btn touch-button action-c-l" data-key="ArrowLeft"></button>
+          <button id="touch-c-right" class="t-btn touch-button action-c-r" data-key="ArrowRight"></button>
+
+          <!-- Standard Action Face Buttons -->
+          <button id="touch-a" class="t-btn touch-button action-a" data-key="KeyL"></button>
+          <button id="touch-b" class="t-btn touch-button action-b" data-key="Comma"></button>
+          <button id="touch-z" class="t-btn touch-button action-z" data-key="KeyK"></button>
+        </div>
+      </div>
+
+    </div>
+
+    <script type='text/javascript'>
+
+const controls = document.querySelectorAll('.touch-button');
+let isEditMode = false;
+
+const editBtn = document.getElementById('edit-layout-btn');
+const resetBtn = document.getElementById('reset-layout-btn');
+
+document.getElementById('btn-touch').addEventListener('click', toggleTouchControls);
+
+function setEditMode(enabled) {
+    isEditMode = enabled;
+    document.body.classList.toggle('edit-mode-active', isEditMode);
+
+    if (isEditMode) {
+        releaseAllTouchInput(); // don't leave a button held while rearranging
+        editBtn.innerText = '✅';
+        resetBtn.style.display = 'flex';
+    } else {
+        editBtn.innerText = '✏️';
+        resetBtn.style.display = 'none';
+        activeControl = null;
+        selectControl(null);
+        saveLayout();
+    }
+}
+
+editBtn.addEventListener('click', () => setEditMode(!isEditMode));
+
+// Reset with a safety confirmation
+resetBtn.addEventListener('click', () => {
+    if (confirm("Reset touch controls to default positions, size and opacity?")) {
+        localStorage.removeItem('sm64_touch_layout');
+        localStorage.removeItem('sm64_touch_style');
+        location.reload();
+    }
+});
+
+// ===== Size, Opacity & Floating Joystick =====
+// size = size of all buttons; sizes = extra size for single buttons (multiplied on top)
+let touchStyle = { size: 100, opacity: 100, sizes: {}, floating: false }; // sizes/opacity in %
+const sizeSlider = document.getElementById('touch-size');
+const opacitySlider = document.getElementById('touch-opacity');
+const sizeValue = document.getElementById('touch-size-value');
+const opacityValue = document.getElementById('touch-opacity-value');
+const floatingToggle = document.getElementById('touch-floating');
+const selectionName = document.getElementById('layout-selection-name');
+const selectAllBtn = document.getElementById('layout-select-all');
+let selectedControl = null; // button being resized on its own (null = all buttons)
+
+const CONTROL_NAMES = {
+    'joystick-container': 'Joystick', 'touch-a': 'A button', 'touch-b': 'B button',
+    'touch-z': 'Z button', 'touch-r': 'R button', 'touch-start': 'Start button',
+    'touch-c-up': 'C Up', 'touch-c-down': 'C Down', 'touch-c-left': 'C Left', 'touch-c-right': 'C Right'
+};
+
+// Where the floating joystick has been moved to (in px), 0,0 = its normal spot
+let floatOffset = { x: 0, y: 0 };
+
+function getControlScale(control) {
+    const own = touchStyle.sizes[control.id] || 100;
+    return (touchStyle.size / 100) * (own / 100);
+}
+
+// Position (from the layout editor) + floating offset + size, combined into one transform
+function applyControlTransform(control) {
+    const x = parseFloat(control.dataset.layoutX) || 0;
+    const y = parseFloat(control.dataset.layoutY) || 0;
+    const float = control.id === 'joystick-container' ? ` translate(${floatOffset.x}px, ${floatOffset.y}px)` : '';
+    control.style.transform = `translate(${x}vw, ${y}vh)${float} scale(${getControlScale(control)})`;
+}
+
+function applyTouchStyle() {
+    controls.forEach(control => {
+        applyControlTransform(control);
+        control.style.opacity = touchStyle.opacity / 100;
+    });
+    // The size slider shows whatever is selected: one button, or all of them
+    const shownSize = selectedControl ? (touchStyle.sizes[selectedControl.id] || 100) : touchStyle.size;
+    sizeSlider.value = shownSize;
+    sizeValue.textContent = shownSize + '%';
+    opacitySlider.value = touchStyle.opacity;
+    opacityValue.textContent = touchStyle.opacity + '%';
+    floatingToggle.checked = touchStyle.floating;
+    document.body.classList.toggle('floating-joystick', touchStyle.floating);
+}
+
+function selectControl(control) {
+    if (selectedControl) selectedControl.classList.remove('layout-selected');
+    selectedControl = control;
+    if (control) control.classList.add('layout-selected');
+    selectionName.textContent = control ? CONTROL_NAMES[control.id] || 'Button' : 'All buttons';
+    selectAllBtn.style.visibility = control ? 'visible' : 'hidden';
+    applyTouchStyle();
+}
+
+selectAllBtn.addEventListener('click', () => selectControl(null));
+
+function saveTouchStyle() {
+    try { localStorage.setItem('sm64_touch_style', JSON.stringify(touchStyle)); } catch (e) {}
+}
+
+function loadTouchStyle() {
+    try {
+        const saved = JSON.parse(localStorage.getItem('sm64_touch_style'));
+        if (saved) {
+            const size = Number(saved.size);
+            const opacity = Number(saved.opacity);
+            if (size >= 50 && size <= 150) touchStyle.size = size;
+            if (opacity >= 10 && opacity <= 100) touchStyle.opacity = opacity;
+            touchStyle.floating = saved.floating === true;
+            if (saved.sizes && typeof saved.sizes === 'object') {
+                for (const id in saved.sizes) {
+                    const own = Number(saved.sizes[id]);
+                    if (CONTROL_NAMES[id] && own >= 50 && own <= 150) touchStyle.sizes[id] = own;
+                }
+            }
+        }
+    } catch (e) {}
+}
+
+sizeSlider.addEventListener('input', () => {
+    const value = Number(sizeSlider.value);
+    if (selectedControl) {
+        if (value === 100) delete touchStyle.sizes[selectedControl.id];
+        else touchStyle.sizes[selectedControl.id] = value;
+    } else {
+        touchStyle.size = value;
+    }
+    applyTouchStyle();
+    saveTouchStyle();
+});
+
+floatingToggle.addEventListener('change', () => {
+    touchStyle.floating = floatingToggle.checked;
+    applyTouchStyle();
+    saveTouchStyle();
+});
+
+opacitySlider.addEventListener('input', () => {
+    touchStyle.opacity = Number(opacitySlider.value);
+    applyTouchStyle();
+    saveTouchStyle();
+});
+
+// Dragging Logic Variables
+let activeControl = null;
+let startX, startY, initialX, initialY, dragMoved;
+
+controls.forEach(control => {
+    control.addEventListener('pointerdown', (e) => {
+        if (!isEditMode) return;
+
+        activeControl = control;
+        startX = e.clientX;
+        startY = e.clientY;
+        dragMoved = false;
+        initialX = parseFloat(control.dataset.layoutX) || 0;
+        initialY = parseFloat(control.dataset.layoutY) || 0;
+
+        control.setPointerCapture(e.pointerId);
+    });
+
+    control.addEventListener('pointermove', (e) => {
+        if (!isEditMode || activeControl !== control) return;
+
+        // Small wiggles count as a tap, not a drag
+        if (!dragMoved && Math.hypot(e.clientX - startX, e.clientY - startY) < 8) return;
+        dragMoved = true;
+
+        const newX = initialX + ((e.clientX - startX) / window.innerWidth) * 100;
+        const newY = initialY + ((e.clientY - startY) / window.innerHeight) * 100;
+        control.dataset.layoutX = newX;
+        control.dataset.layoutY = newY;
+        applyControlTransform(control);
+    });
+
+    function finishDrag(e) {
+        if (activeControl !== control) return;
+        activeControl = null;
+        // A tap (no drag) selects the button so it can be resized on its own;
+        // tapping the selected button again goes back to "All buttons"
+        if (e.type === 'pointerup' && !dragMoved && isEditMode) {
+            selectControl(selectedControl === control ? null : control);
+        }
+    }
+
+    control.addEventListener('pointerup', finishDrag);
+    control.addEventListener('pointercancel', finishDrag);
+});
+
+// Save to Browser Storage
+function saveLayout() {
+    const layout = {};
+    controls.forEach(control => {
+        layout[control.id] = {
+            x: parseFloat(control.dataset.layoutX) || 0,
+            y: parseFloat(control.dataset.layoutY) || 0
+        };
+    });
+    localStorage.setItem('sm64_touch_layout', JSON.stringify(layout));
+}
+
+// Load from Browser Storage on Startup
+function loadLayout() {
+    const saved = localStorage.getItem('sm64_touch_layout');
+    if (saved) {
+        const layout = JSON.parse(saved);
+        controls.forEach(control => {
+            if (layout[control.id]) {
+                const x = Number(layout[control.id].x) || 0;
+                const y = Number(layout[control.id].y) || 0;
+                control.dataset.layoutX = x;
+                control.dataset.layoutY = y;
+            }
+        });
+    }
+}
+
+// Run layout load immediately when the script runs
+loadLayout();
+loadTouchStyle();
+selectControl(null);
+
+      // ===== Loading Bar =====
+      // The game's assets are packed inside the .wasm file, so progress is
+      // measured by counting the bytes of that one download.
+      var WASM_URL = 'game/sm64.us.f3dex2e.wasm';
+      var WASM_SIZE = 16523232; // uncompressed size in bytes - update this if you rebuild the game
+
+      var loadingScreen = document.getElementById('loading-screen');
+      var loadingBar = document.getElementById('loading-bar');
+      var loadingText = document.getElementById('loading-text');
+
+      function setLoadingProgress(fraction, label) {
+        if (!loadingScreen) return;
+        var pct = Math.max(0, Math.min(100, Math.floor(fraction * 100)));
+        loadingBar.style.width = pct + '%';
+        loadingText.textContent = label || ('Loading... ' + pct + '%');
+      }
+
+      function hideLoadingScreen() {
+        if (!loadingScreen) return;
+        var screen = loadingScreen;
+        loadingScreen = null;
+        screen.classList.add('done');
+        setTimeout(function() { screen.remove(); }, 600);
+      }
+
+      function showLoadingError(message) {
+        if (!loadingScreen) return;
+        loadingScreen.classList.add('error');
+        loadingText.textContent = message;
+      }
+
+      function downloadWasm() {
+        return fetch(WASM_URL).then(function(response) {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+
+          // Older browsers can't stream the download, so just fetch it in one go
+          if (!response.body || !response.body.getReader) {
+            setLoadingProgress(0, 'Loading...');
+            return response.arrayBuffer();
+          }
+
+          // If the server compressed the file, Content-Length is the compressed size
+          // while we count uncompressed bytes, so use the known file size instead
+          var compressed = !!response.headers.get('Content-Encoding');
+          var lengthHeader = parseInt(response.headers.get('Content-Length'), 10);
+          var total = (!compressed && lengthHeader > 0) ? lengthHeader : WASM_SIZE;
+
+          var reader = response.body.getReader();
+          var buffer = new Uint8Array(total);
+          var received = 0;
+
+          function pump() {
+            return reader.read().then(function(result) {
+              if (result.done) return buffer.subarray(0, received);
+              var chunk = result.value;
+              if (received + chunk.length > buffer.length) {
+                // File is bigger than expected (e.g. after a rebuild), so grow the buffer
+                var bigger = new Uint8Array(Math.max(buffer.length * 2, received + chunk.length));
+                bigger.set(buffer.subarray(0, received));
+                buffer = bigger;
+              }
+              buffer.set(chunk, received);
+              received += chunk.length;
+              setLoadingProgress(Math.min(received / total, 0.99));
+              return pump();
+            });
+          }
+          return pump();
+        });
+      }
+
+      // ===== Virtual Gamepad (analog touch joystick) =====
+      // The game reads controllers through navigator.getGamepads(). We add a fake
+      // "standard" gamepad whose left stick follows the touch joystick, so Mario
+      // gets real analog movement (tiptoe, walk, run) instead of 8 fixed directions.
+      // Only the stick lives on it; the touch buttons still send keyboard keys.
+      var VIRTUAL_PAD_INDEX = 3;  // a slot real controllers practically never use
+      var STICK_MAX = 0.7;        // stick value at full joystick tilt (1.0 = max). Lower = finer control
+      var virtualPadEnabled = false;
+      var nativeGetGamepads = navigator.getGamepads ? navigator.getGamepads.bind(navigator) : null;
+
+      var virtualPad = {
+        id: 'Virtual Touch Joystick (STANDARD GAMEPAD)',
+        index: VIRTUAL_PAD_INDEX,
+        connected: true,
+        mapping: 'standard',
+        timestamp: 1,
+        axes: [0, 0, 0, 0],
+        buttons: Array.from({ length: 17 }, function() { return { pressed: false, touched: false, value: 0 }; })
+      };
+
+      function getRealGamepads() {
+        try {
+          return nativeGetGamepads ? Array.prototype.slice.call(nativeGetGamepads()) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function hasRealGamepad() {
+        return getRealGamepads().some(function(pad) { return pad && pad.connected && pad !== virtualPad; });
+      }
+
+      if (nativeGetGamepads) {
+        navigator.getGamepads = function() {
+          var pads = getRealGamepads();
+          if (virtualPadEnabled) {
+            while (pads.length <= VIRTUAL_PAD_INDEX) pads.push(null);
+            if (!pads[VIRTUAL_PAD_INDEX]) pads[VIRTUAL_PAD_INDEX] = virtualPad;
+          }
+          return pads;
+        };
+      }
+
+      function announceVirtualPad(type) {
+        var event = new Event(type);
+        event.gamepad = virtualPad;
+        window.dispatchEvent(event);
+      }
+
+      function setVirtualStick(x, y) {
+        virtualPad.axes[0] = x;
+        virtualPad.axes[1] = y;
+        virtualPad.timestamp = performance.now(); // the game only re-reads a pad when this changes
+      }
+
+      // The game only listens to ONE controller, so the virtual pad steps aside
+      // whenever a real controller is plugged in, and comes back when it's removed
+      function updateVirtualPad() {
+        var touchVisible = document.getElementById('touch-controls').style.display === 'block';
+        var shouldEnable = !!nativeGetGamepads && touchVisible && !hasRealGamepad();
+        if (shouldEnable === virtualPadEnabled) return;
+        if (typeof resetJoystick === 'function') resetJoystick();
+        if (shouldEnable) {
+          setVirtualStick(0, 0);
+          virtualPadEnabled = true;
+          announceVirtualPad('gamepadconnected');
+        } else {
+          announceVirtualPad('gamepaddisconnected');
+          virtualPadEnabled = false;
+        }
+      }
+
+      // These run before the game's own listeners, so the virtual pad is
+      // removed before the game sees the real controller arrive
+      // A real controller also hides the touch buttons (you don't need them),
+      // and brings them back when it's unplugged
+      var touchAutoHidden = false;
+      window.addEventListener('gamepadconnected', function(e) {
+        if (e.gamepad === virtualPad) return;
+        if (isTouchControlsVisible()) {
+          touchAutoHidden = true;
+          setTouchControlsVisible(false); // also removes the virtual pad
+        }
+        updateVirtualPad();
+      });
+      window.addEventListener('gamepaddisconnected', function(e) {
+        if (e.gamepad === virtualPad) return;
+        setTimeout(function() {
+          if (touchAutoHidden && !hasRealGamepad()) {
+            touchAutoHidden = false;
+            setTouchControlsVisible(true);
+          }
+          updateVirtualPad();
+        }, 0);
+      });
+
+      // ===== Keep the screen awake while playing =====
+      var wakeLock = null;
+      function requestWakeLock() {
+        if (wakeLock || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+        navigator.wakeLock.request('screen').then(function(lock) {
+          wakeLock = lock;
+          lock.addEventListener('release', function() { wakeLock = null; });
+        }).catch(function() { /* not allowed right now, try again on the next interaction */ });
+      }
+      // Browsers only grant it after the player interacts with the page
+      ['pointerdown', 'keydown', 'gamepadconnected'].forEach(function(type) {
+        window.addEventListener(type, requestWakeLock, true);
+      });
+      document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'visible') requestWakeLock();
+      });
+
+      var Module = {
+        preRun: [],
+        postRun: [],
+        print: function(text) {
+          if (arguments.length > 1) text = Array.prototype.slice.call(arguments).join(' ');
+          console.log(text);
+        },
+        printErr: function(text) {
+          if (arguments.length > 1) text = Array.prototype.slice.call(arguments).join(' ');
+          console.error(text);
+        },
+        canvas: (function() {
+          var canvas = document.getElementById('canvas');
+          
+          // Force explicit pixel dimensions for mobile WebGL compatibility
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+          
+          // Auto-resize if the user rotates their phone
+          window.addEventListener('resize', function() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+          }, false);
+
+          canvas.addEventListener("webglcontextlost", function(e) {
+            alert('WebGL context lost. Please reload the page.');
+            e.preventDefault();
+          }, false);
+          
+          return canvas;
+        })(),
+        setStatus: function(text) {
+          // The game clears its status message right as it starts running
+          if (text === '') hideLoadingScreen();
+        },
+        // Download the .wasm ourselves so we can show real progress
+        instantiateWasm: function(imports, successCallback) {
+          downloadWasm()
+            .then(function(bytes) {
+              // Compiling 16 MB can take a few seconds on phones
+              setLoadingProgress(1, 'Starting...');
+              return WebAssembly.instantiate(bytes, imports);
+            })
+            .then(function(result) {
+              successCallback(result.instance, result.module);
+            })
+            .catch(function(e) {
+              console.error('Failed to load the game:', e);
+              showLoadingError("Couldn't load the game. Check your connection and reload the page.");
+            });
+          return {}; // exports arrive later through successCallback
+        }
+      };
+
+      // Toggles the entire game-container so overlays stay visible in Fullscreen
+      function toggleFullscreen() {
+        var container = document.getElementById('game-container');
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          if (container.requestFullscreen) {
+            container.requestFullscreen();
+          } else if (container.webkitRequestFullscreen) {
+            container.webkitRequestFullscreen();
+          }
+        } else {
+          if (document.exitFullscreen) {
+            document.exitFullscreen();
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+        }
+      }
+
+      function toggleInstructions() {
+        var modal = document.getElementById('controls-modal');
+        modal.style.display = (modal.style.display === 'flex') ? 'none' : 'flex';
+      }
+
+      function exportSave() {
+        var encodedSave;
+        try {
+          encodedSave = localStorage.getItem('sm64_save_file');
+        } catch (err) {
+          alert("Unable to access the browser's save storage: " + err.message);
+          return;
+        }
+
+        if (!encodedSave) {
+          alert("No save data is stored yet. Play until the game saves, then try again.");
+          return;
+        }
+
+        var binary;
+        try {
+          binary = atob(encodedSave);
+        } catch (err) {
+          alert("The stored save data is invalid and cannot be backed up.");
+          return;
+        }
+        if (binary.length !== 512) {
+          alert("The stored save data is invalid and cannot be backed up.");
+          return;
+        }
+
+        var saveArray = new Uint8Array(binary.length);
+        for (var i = 0; i < binary.length; i++) {
+          saveArray[i] = binary.charCodeAt(i);
+        }
+        var blob = new Blob([saveArray], { type: 'application/octet-stream' });
+        var link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'sm64_save_file.bin';
+        link.click();
+      }
+
+      function importSave(event) {
+        var file = event.target.files[0];
+        if (!file) return;
+
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          var data = new Uint8Array(e.target.result);
+          if (data.length !== 512) {
+            alert("Invalid save file. A Super Mario 64 save file must be exactly 512 bytes.");
+            return;
+          }
+
+          var binary = '';
+          for (var i = 0; i < data.length; i++) {
+            binary += String.fromCharCode(data[i]);
+          }
+
+          try {
+            localStorage.setItem('sm64_save_file', btoa(binary));
+          } catch (err) {
+            alert("Error importing save: " + err.message);
+            return;
+          }
+          if (confirm("Save imported! Reload now to load it?")) {
+            location.reload();
+          } else {
+            alert("Your save will load the next time you open the game.");
+          }
+        };
+        reader.onerror = function() {
+          alert("Unable to read the selected save file.");
+        };
+        reader.readAsArrayBuffer(file);
+        event.target.value = '';
+      }
+
+      // Mobile Touch & Mouse Joystick Synthetic Events Handler
+      var touchControlsSetup = false;
+      var joystickBase = null;
+      var joystickKnob = null;
+      var isDraggingJoystick = false;
+      var joystickPointerId = null;
+      var joystickKeys = { 'KeyW': false, 'KeyS': false, 'KeyA': false, 'KeyD': false };
+      var heldTouchKeys = {};   // key -> how many fingers/mouse are holding it
+      var fingerOnButton = {};  // touch identifier -> key that finger is pressing
+
+      function pressTouchKey(key) {
+        heldTouchKeys[key] = (heldTouchKeys[key] || 0) + 1;
+        if (heldTouchKeys[key] === 1) {
+          window.dispatchEvent(new KeyboardEvent('keydown', { code: key, bubbles: true }));
+        }
+      }
+
+      function releaseTouchKey(key) {
+        if (!heldTouchKeys[key]) return;
+        heldTouchKeys[key]--;
+        if (heldTouchKeys[key] === 0) {
+          delete heldTouchKeys[key];
+          window.dispatchEvent(new KeyboardEvent('keyup', { code: key, bubbles: true }));
+        }
+      }
+
+      // Lets go of every touch button and the joystick. Used when the phone
+      // interrupts a touch (notification, swipe gesture) or the app is backgrounded,
+      // so no button stays "held" by accident
+      function releaseAllTouchInput() {
+        for (var key in heldTouchKeys) {
+          heldTouchKeys[key] = 1;
+          releaseTouchKey(key);
+        }
+        fingerOnButton = {};
+        resetJoystick();
+      }
+
+      // Which touch button (if any) is under a screen point
+      function buttonKeyAt(x, y) {
+        var el = document.elementFromPoint(x, y);
+        var btn = el && el.closest ? el.closest('.t-btn') : null;
+        return btn ? btn.getAttribute('data-key') : null;
+      }
+
+      window.addEventListener('blur', releaseAllTouchInput);
+      window.addEventListener('pagehide', releaseAllTouchInput);
+      document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'hidden') releaseAllTouchInput();
+      });
+
+      function setupTouchControls() {
+        if (touchControlsSetup) return;
+
+        // Action Buttons (Touch + Mouse Support)
+        // Each finger is tracked on its own: sliding it from one button onto
+        // another releases the first and presses the second, like a real pad
+        var buttons = document.querySelectorAll('.t-btn');
+        buttons.forEach(function(btn) {
+          var key = btn.getAttribute('data-key');
+          var mouseHeld = false;
+
+          btn.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            if (isEditMode) return;
+            Array.prototype.forEach.call(e.changedTouches, function(t) {
+              if (fingerOnButton[t.identifier]) return;
+              fingerOnButton[t.identifier] = key;
+              pressTouchKey(key);
+            });
+          }, { passive: false });
+
+          btn.addEventListener('mousedown', function(e) {
+            e.preventDefault();
+            if (isEditMode || mouseHeld) return;
+            mouseHeld = true;
+            pressTouchKey(key);
+          });
+          function mouseRelease(e) {
+            if (!mouseHeld) return;
+            e.preventDefault();
+            mouseHeld = false;
+            releaseTouchKey(key);
+          }
+          btn.addEventListener('mouseup', mouseRelease);
+          btn.addEventListener('mouseleave', mouseRelease);
+        });
+
+        document.addEventListener('touchmove', function(e) {
+          Array.prototype.forEach.call(e.changedTouches, function(t) {
+            var current = fingerOnButton[t.identifier];
+            if (!current) return; // only fingers that started on a button can slide between buttons
+            var under = buttonKeyAt(t.clientX, t.clientY);
+            if (!under || under === current) return; // off all buttons: keep holding the last one
+            fingerOnButton[t.identifier] = under;
+            pressTouchKey(under);
+            releaseTouchKey(current);
+          });
+        }, { passive: false });
+
+        function fingerLifted(e) {
+          Array.prototype.forEach.call(e.changedTouches, function(t) {
+            var key = fingerOnButton[t.identifier];
+            if (!key) return;
+            delete fingerOnButton[t.identifier];
+            releaseTouchKey(key); // always release, even if edit mode was switched on mid-press
+          });
+        }
+        document.addEventListener('touchend', fingerLifted);
+        document.addEventListener('touchcancel', fingerLifted); // iPhone cancels touches on notifications/gestures
+
+        // Joystick Event Listeners
+        joystickBase = document.getElementById('joystick-base');
+        joystickKnob = document.getElementById('joystick-knob');
+
+        function startDrag(e) {
+          e.preventDefault();
+          if (isEditMode) return;
+          isDraggingJoystick = true;
+          var clientX = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
+          var clientY = e.changedTouches ? e.changedTouches[0].clientY : e.clientY;
+          if (e.changedTouches) joystickPointerId = e.changedTouches[0].identifier;
+          
+          updateJoystick(clientX, clientY);
+        }
+
+        function moveDrag(e) {
+          if (!isDraggingJoystick) return;
+          e.preventDefault();
+          
+          var clientX = e.clientX;
+          var clientY = e.clientY;
+          
+          if (e.changedTouches) {
+            var touch = Array.from(e.touches).find(t => t.identifier === joystickPointerId);
+            if (!touch) return;
+            clientX = touch.clientX;
+            clientY = touch.clientY;
+          }
+          
+          updateJoystick(clientX, clientY);
+        }
+
+        function endDrag(e) {
+          if (!isDraggingJoystick) return;
+          
+          if (e.changedTouches) {
+            var ended = Array.from(e.changedTouches).find(t => t.identifier === joystickPointerId);
+            if (!ended) return;
+          }
+
+          resetJoystick();
+        }
+
+        // Floating joystick: touching the empty left side moves the stick under the thumb
+        var joystickContainer = document.getElementById('joystick-container');
+        document.getElementById('joystick-zone').addEventListener('touchstart', function(e) {
+          e.preventDefault();
+          if (!touchStyle.floating || isEditMode || isDraggingJoystick) return;
+          var t = e.changedTouches[0];
+          // Find the stick's normal center, then shift it so it's centered under the finger
+          floatOffset = { x: 0, y: 0 };
+          applyControlTransform(joystickContainer);
+          var home = joystickContainer.getBoundingClientRect();
+          floatOffset = { x: t.clientX - (home.left + home.width / 2), y: t.clientY - (home.top + home.height / 2) };
+          applyControlTransform(joystickContainer);
+          startDrag(e);
+        }, { passive: false });
+
+        // Bind Touch Events
+        joystickBase.addEventListener('touchstart', startDrag, { passive: false });
+        document.addEventListener('touchmove', moveDrag, { passive: false });
+        document.addEventListener('touchend', endDrag);
+        document.addEventListener('touchcancel', endDrag);
+        
+        // Bind Mouse Events (For PC Testing)
+        joystickBase.addEventListener('mousedown', startDrag);
+        document.addEventListener('mousemove', moveDrag);
+        document.addEventListener('mouseup', endDrag);
+
+        touchControlsSetup = true;
+      }
+
+      function updateJoystick(clientX, clientY) {
+        var rect = joystickBase.getBoundingClientRect();
+        var centerX = rect.left + rect.width / 2;
+        var centerY = rect.top + rect.height / 2;
+        
+        var dx = clientX - centerX;
+        var dy = clientY - centerY;
+        var distance = Math.sqrt(dx * dx + dy * dy);
+        var maxRadius = rect.width / 2;
+
+        if (distance > maxRadius) {
+          dx = (dx / distance) * maxRadius;
+          dy = (dy / distance) * maxRadius;
+          distance = maxRadius;
+        }
+
+        // The knob lives inside the (possibly resized) joystick, so undo the size scale
+        var scale = getControlScale(document.getElementById('joystick-container'));
+        joystickKnob.style.transform = 'translate(' + (dx / scale) + 'px, ' + (dy / scale) + 'px)';
+
+        // Analog: send the exact tilt through the virtual gamepad
+        if (virtualPadEnabled) {
+          setVirtualStick((dx / maxRadius) * STICK_MAX, (dy / maxRadius) * STICK_MAX);
+          return;
+        }
+
+        // Fallback (a real controller is connected): 8-direction keyboard keys
+        var deadzone = 12 * scale;
+        var keysToPress = { 'KeyW': false, 'KeyS': false, 'KeyA': false, 'KeyD': false };
+
+        if (distance > deadzone) {
+          var ndx = dx / distance;
+          var ndy = dy / distance;
+
+          if (ndx > 0.38) keysToPress['KeyD'] = true; 
+          if (ndx < -0.38) keysToPress['KeyA'] = true; 
+          if (ndy > 0.38) keysToPress['KeyS'] = true; 
+          if (ndy < -0.38) keysToPress['KeyW'] = true; 
+        }
+
+        for (var key in keysToPress) {
+          if (keysToPress[key] && !joystickKeys[key]) {
+            window.dispatchEvent(new KeyboardEvent('keydown', { code: key, bubbles: true }));
+            joystickKeys[key] = true;
+          } else if (!keysToPress[key] && joystickKeys[key]) {
+            window.dispatchEvent(new KeyboardEvent('keyup', { code: key, bubbles: true }));
+            joystickKeys[key] = false;
+          }
+        }
+      }
+
+      // Centers the joystick and lets go of any movement it was sending
+      function resetJoystick() {
+        isDraggingJoystick = false;
+        joystickPointerId = null;
+        if (joystickKnob) joystickKnob.style.transform = 'translate(0px, 0px)';
+        // A floating joystick goes back to its normal spot
+        if (floatOffset.x || floatOffset.y) {
+          floatOffset = { x: 0, y: 0 };
+          applyControlTransform(document.getElementById('joystick-container'));
+        }
+        setVirtualStick(0, 0);
+        for (var key in joystickKeys) {
+          if (joystickKeys[key]) {
+            window.dispatchEvent(new KeyboardEvent('keyup', { code: key, bubbles: true }));
+            joystickKeys[key] = false;
+          }
+        }
+      }
+
+      function isTouchControlsVisible() {
+        return document.getElementById('touch-controls').style.display === 'block';
+      }
+
+      function setTouchControlsVisible(visible) {
+        var touchDiv = document.getElementById('touch-controls');
+        if (visible) {
+          touchDiv.style.display = 'block';
+          setupTouchControls();
+        } else {
+          if (isEditMode) setEditMode(false);
+          releaseAllTouchInput();
+          touchDiv.style.display = 'none';
+        }
+        updateVirtualPad();
+      }
+
+      // The "toggle touch" button: the player's choice wins over the automatic hiding
+      function toggleTouchControls() {
+        touchAutoHidden = false;
+        setTouchControlsVisible(!isTouchControlsVisible());
+      }
+
+      var isMobileOS = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
+      setTouchControlsVisible(isMobileOS);
+    </script>
+    <script async type="text/javascript" src="game/sm64.us.f3dex2e.js"></script>
+  </body>
+</html>
