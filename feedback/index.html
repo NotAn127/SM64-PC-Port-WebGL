@@ -2,16 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <!-- Not open yet: only a link with ?preview shows this page; everyone else goes back to the game -->
-  <script>
-    if (!/[?&]preview\b/.test(location.search)) {
-      location.replace(/[?&]port=classic\b/i.test(location.search) ? "../classic/" : "../");
-    }
-  </script>
   <meta name="robots" content="noindex">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Suggestions &amp; Bugs · Super Mario 64 PC Web</title>
-  <meta name="description" content="Suggest an idea or report a bug for Super Mario 64 PC Web.">
+  <title>Suggestions &amp; Bugs · Super Mario 64 Plus Web</title>
+  <meta name="description" content="Suggest an idea or report a bug for Super Mario 64 Plus Web.">
   <link rel="icon" href="../images/favicon.ico">
   <style>
     @font-face {
@@ -33,34 +27,19 @@
     body {
       font-family: "Mario64", system-ui, sans-serif;
       color: #fff;
-      background: #020617;
+      background: #1a0400;
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Two blurred backgrounds, one from each port's insert screen.
-       They slowly swap every 30 seconds. */
+    /* The main port's blurred fire sky */
     .backdrop {
       position: fixed;
       inset: 0;
       z-index: -1;
-      transition: opacity 4s ease-in-out;
-    }
-
-    .backdrop-main {
       background:
-        radial-gradient(ellipse at center, rgba(2, 6, 23, 0.6) 0%, rgba(2, 6, 23, 0.45) 50%, rgba(0, 0, 0, 0.8) 100%),
-        #020617 url(../images/rom-screen/bg-blur.jpg) center / cover no-repeat;
+        radial-gradient(ellipse at center, rgba(26, 4, 0, 0.6) 0%, rgba(26, 4, 0, 0.42) 50%, rgba(0, 0, 0, 0.8) 100%),
+        #1a0400 url(../images/rom-screen/bg-fire.jpg) center / cover no-repeat;
     }
-
-    .backdrop-sky {
-      opacity: 0;
-      background:
-        radial-gradient(ellipse at center, rgba(0, 10, 30, 0.62) 0%, rgba(0, 10, 30, 0.45) 50%, rgba(0, 0, 0, 0.7) 100%),
-        #0d2f5c url(../images/rom-screen/sea-blur.jpg) center / cover no-repeat;
-    }
-
-    body.sky .backdrop-sky { opacity: 1; }
-    body.sky .backdrop-main { opacity: 0; }
 
     main {
       min-height: 100vh;
@@ -99,13 +78,13 @@
       font-size: clamp(28px, 5vw + 12px, 42px);
       font-weight: normal;
       letter-spacing: 1px;
-      text-shadow: 0 3px 0 #000, 0 0 16px rgba(0, 174, 255, 0.55);
+      text-shadow: 0 3px 0 #000, 0 0 16px rgba(255, 106, 26, 0.6);
     }
 
     .intro {
       margin: 0;
       font-size: 16px;
-      color: #cfe8ff;
+      color: #ffe0c2;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
     }
 
@@ -126,9 +105,9 @@
       text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
       border: 3px solid transparent;
       background:
-        linear-gradient(180deg, #1e7bff, #0040c0) padding-box,
-        linear-gradient(135deg, #fbd000, #ff4b4b) border-box;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), 0 0 18px rgba(0, 174, 255, 0.45);
+        linear-gradient(180deg, #ff7a1a, #c22a00) padding-box,
+        linear-gradient(135deg, #ffe066, #ffc229) border-box;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), 0 0 18px rgba(255, 194, 41, 0.45);
       transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.3), box-shadow 0.2s ease;
     }
 
@@ -143,8 +122,7 @@
       transform: scale(0.97);
     }
 
-    /* "GitHub account required" notice. Its colors follow the background:
-       white logo on a dark pill over the SM64 pattern, dark logo on a light pill over the sky. */
+    /* "GitHub account required" notice: white logo on a dark pill */
     .requires {
       display: inline-flex;
       align-items: center;
@@ -155,7 +133,6 @@
       color: #ffffff;
       background: rgba(0, 0, 0, 0.55);
       border: 1px solid rgba(255, 255, 255, 0.25);
-      transition: color 4s ease-in-out, background-color 4s ease-in-out, border-color 4s ease-in-out;
     }
 
     /* The logo is used as a stencil so it takes the text color */
@@ -166,12 +143,6 @@
       background-color: currentColor;
       -webkit-mask: url(../images/github-logo.png) center / contain no-repeat;
       mask: url(../images/github-logo.png) center / contain no-repeat;
-    }
-
-    body.sky .requires {
-      color: #0b1f45;
-      background: rgba(255, 255, 255, 0.85);
-      border-color: rgba(11, 31, 69, 0.3);
     }
 
     .requires small {
@@ -189,7 +160,7 @@
     }
 
     .small-links a {
-      color: #9fd8ff;
+      color: #ffd49a;
     }
 
     /* Short screens (phones sideways): everything a bit tighter so it fits */
@@ -206,16 +177,14 @@
 
     @media (prefers-reduced-motion: reduce) {
       .send { transition: none; }
-      .backdrop, .requires { transition-duration: 0.01s; }
     }
   </style>
 </head>
 <body>
-  <div class="backdrop backdrop-main" aria-hidden="true"></div>
-  <div class="backdrop backdrop-sky" aria-hidden="true"></div>
+  <div class="backdrop" aria-hidden="true"></div>
 
   <main>
-    <img class="logo" src="../images/SuperMario64.png" alt="Super Mario 64">
+    <img class="logo" src="../images/SM64Plus.png" alt="Super Mario 64 Plus">
 
     <div class="center">
       <h1>Suggestions &amp; Bugs</h1>
@@ -238,10 +207,7 @@
 
   <script>
     (function () {
-      // Came from the classic port? (?port=classic) Then the form says so and "Back" returns there.
-      var fromClassic = /[?&]port=classic\b/i.test(location.search);
-
-      // A short description of the device and browser for the form
+      // A short description of the device and browser, filled into the form
       function describeDevice() {
         var ua = navigator.userAgent;
         var device =
@@ -265,14 +231,7 @@
 
       document.getElementById("feedback-link").href =
         "https://github.com/NotAn127/SM64-PC-Port-WebGL/issues/new?template=feedback.yml" +
-        "&port=" + encodeURIComponent(fromClassic ? "Classic port" : "Main port") +
         "&device=" + encodeURIComponent(describeDevice());
-      document.getElementById("back-link").href = fromClassic ? "../classic/" : "../";
-
-      // Slowly swap the background every 30 seconds
-      setInterval(function () {
-        document.body.classList.toggle("sky");
-      }, 30000);
     })();
   </script>
 </body>
