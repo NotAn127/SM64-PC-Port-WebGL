@@ -16,10 +16,91 @@
       <canvas class="emscripten" id="canvas" oncontextmenu="event.preventDefault()"></canvas>
 
       <!-- Loading Screen (removed automatically once the game starts) -->
-      <div id="loading-screen" role="status" aria-live="polite">
+      <div id="loading-screen" class="standby" role="status" aria-live="polite">
         <img src="images/SuperMario64.png" alt="" class="loading-logo">
         <div id="loading-track"><div id="loading-bar"></div></div>
         <div id="loading-text">Loading... 0%</div>
+      </div>
+
+      <!-- Insert ROM screen (shown first; the game only starts after a ROM is inserted) -->
+      <div id="rom-screen">
+        <div id="rom-shots" aria-hidden="true"></div>
+        <div id="rom-vignette" aria-hidden="true"></div>
+
+        <div id="rom-content">
+          <img src="images/SuperMario64.png" alt="Super Mario 64" id="rom-logo">
+
+          <div id="rom-stage" aria-hidden="true">
+            <!-- The cartridge drops in from above and slides into the slot -->
+            <div id="rom-cart-clip">
+              <svg id="rom-cart" viewBox="0 0 160 124" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="cart-body" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#6f747d"/>
+                    <stop offset="0.12" stop-color="#9aa0a9"/>
+                    <stop offset="0.88" stop-color="#9aa0a9"/>
+                    <stop offset="1" stop-color="#686d76"/>
+                  </linearGradient>
+                  <radialGradient id="cart-label" cx="0.5" cy="0.45" r="0.75">
+                    <stop offset="0" stop-color="#1b3fa8"/>
+                    <stop offset="1" stop-color="#050b2e"/>
+                  </radialGradient>
+                </defs>
+                <path d="M8 10 Q8 0 18 0 H142 Q152 0 152 10 V124 H8 Z" fill="url(#cart-body)"/>
+                <path d="M8 10 Q8 0 18 0 H142 Q152 0 152 10 V13 H8 Z" fill="#b4b9c1" opacity="0.6"/>
+                <g stroke="#5d626a" stroke-width="1.6" stroke-linecap="round">
+                  <line x1="12" y1="22" x2="20" y2="22"/><line x1="12" y1="28" x2="20" y2="28"/>
+                  <line x1="12" y1="34" x2="20" y2="34"/><line x1="12" y1="40" x2="20" y2="40"/>
+                  <line x1="140" y1="22" x2="148" y2="22"/><line x1="140" y1="28" x2="148" y2="28"/>
+                  <line x1="140" y1="34" x2="148" y2="34"/><line x1="140" y1="40" x2="148" y2="40"/>
+                </g>
+                <rect x="25" y="15" width="110" height="80" rx="4" fill="#5d626a"/>
+                <rect x="27" y="17" width="106" height="76" rx="3" fill="url(#cart-label)"/>
+                <image href="images/SuperMario64.png" x="31" y="36" width="98" height="36" preserveAspectRatio="xMidYMid meet"/>
+                <rect x="8" y="104" width="144" height="20" fill="#5f646c"/>
+                <g fill="#4b4f56">
+                  <rect x="30" y="110" width="100" height="14"/>
+                </g>
+                <g fill="#c9a24a">
+                  <rect x="34" y="114" width="4" height="10"/><rect x="42" y="114" width="4" height="10"/>
+                  <rect x="50" y="114" width="4" height="10"/><rect x="58" y="114" width="4" height="10"/>
+                  <rect x="66" y="114" width="4" height="10"/><rect x="74" y="114" width="4" height="10"/>
+                  <rect x="82" y="114" width="4" height="10"/><rect x="90" y="114" width="4" height="10"/>
+                  <rect x="98" y="114" width="4" height="10"/><rect x="106" y="114" width="4" height="10"/>
+                  <rect x="114" y="114" width="4" height="10"/><rect x="122" y="114" width="4" height="10"/>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Console top with the cartridge slot -->
+            <svg id="rom-console" viewBox="0 0 300 96" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="console-body" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#3a3d45"/>
+                  <stop offset="1" stop-color="#16171b"/>
+                </linearGradient>
+              </defs>
+              <path d="M30 0 H270 Q300 0 300 30 V96 H0 V30 Q0 0 30 0 Z" fill="url(#console-body)"/>
+              <rect id="rom-slot-glow" x="78" y="2" width="144" height="16" rx="3" fill="#00aeff"/>
+              <rect x="80" y="0" width="140" height="14" rx="2" fill="#050506"/>
+              <rect x="74" y="12" width="152" height="6" rx="2" fill="#4a4e57"/>
+              <rect x="40" y="46" width="34" height="12" rx="6" fill="#26282e"/>
+              <rect x="226" y="46" width="34" height="12" rx="6" fill="#26282e"/>
+              <circle id="rom-led" cx="150" cy="56" r="5" fill="#3a1010"/>
+            </svg>
+          </div>
+
+          <div id="rom-ui">
+            <div id="rom-title">Insert your ROM to play</div>
+            <button id="rom-insert-btn" type="button">Insert ROM</button>
+            <div id="rom-hint">or drop a .z64, .n64 or .v64 file here</div>
+            <div id="rom-message" role="status" aria-live="polite"></div>
+            <div id="rom-note">Your ROM is only checked on your device. It's never uploaded.</div>
+          </div>
+        </div>
+
+        <div id="rom-blackout" aria-hidden="true"></div>
+        <input type="file" id="rom-input" hidden>
       </div>
 
       <!-- Floating Top Toolbar -->
@@ -790,7 +871,7 @@ selectControl(null);
         },
         // Download the .wasm ourselves so we can show real progress
         instantiateWasm: function(imports, successCallback) {
-          downloadWasm()
+          (wasmDownload || downloadWasm())
             .then(function(bytes) {
               // Compiling 16 MB can take a few seconds on phones
               setLoadingProgress(1, 'Starting...');
@@ -1295,7 +1376,169 @@ selectControl(null);
 
       setTouchControlsVisible(isMobileOS);
       updateBackupStatus();
+
+      // ===== Insert ROM screen =====
+      // The game starts only after a Super Mario 64 ROM is inserted. The ROM is
+      // checked here in the browser (its header says which game it is) and never
+      // uploaded anywhere. Meanwhile the game downloads in the background, so the
+      // loading screen after the insert animation is shorter.
+      var wasmDownload = downloadWasm();
+      wasmDownload.catch(function() {}); // the loading screen reports errors later
+
+      var gameStarted = false;
+      function startGame() {
+        if (gameStarted) return;
+        gameStarted = true;
+        var script = document.createElement('script');
+        script.src = 'game/sm64.us.f3dex2e.js';
+        script.async = true;
+        document.body.appendChild(script);
+      }
+
+      (function setupRomScreen() {
+        var romScreen = document.getElementById('rom-screen');
+        var romInput = document.getElementById('rom-input');
+        var insertBtn = document.getElementById('rom-insert-btn');
+        var message = document.getElementById('rom-message');
+        var stage = document.getElementById('rom-stage');
+        var shots = document.getElementById('rom-shots');
+        var busy = false;
+        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Game screenshots drifting slowly in the background
+        var SHOTS = ['images/rom-screen/shot1.jpg', 'images/rom-screen/shot2.jpg',
+                     'images/rom-screen/shot3.jpg', 'images/rom-screen/shot4.jpg'];
+        var COLS = 4, ROWS = 3;
+        function rand(min, max) { return min + Math.random() * (max - min); }
+        for (var i = 0; i < COLS * ROWS; i++) {
+          var col = i % COLS, row = Math.floor(i / COLS);
+          var card = document.createElement('img');
+          card.className = 'rom-shot';
+          card.src = SHOTS[(i + row) % SHOTS.length];
+          card.alt = '';
+          card.draggable = false;
+          // Spread out on a loose grid so they don't bunch up
+          card.style.setProperty('--x', (col * (100 / COLS) + rand(-6, 4)) + 'vw');
+          card.style.setProperty('--y', (row * (100 / ROWS) + rand(-8, 6)) + 'vh');
+          card.style.setProperty('--dx', rand(-7, 7) + 'vw');
+          card.style.setProperty('--dy', rand(-7, 7) + 'vh');
+          card.style.setProperty('--r0', rand(-9, 9) + 'deg');
+          card.style.setProperty('--r1', rand(-9, 9) + 'deg');
+          card.style.setProperty('--s', rand(0.8, 1.15).toFixed(2));
+          card.style.setProperty('--o', rand(0.13, 0.24).toFixed(2));
+          card.style.setProperty('--dur', rand(14, 24).toFixed(1) + 's');
+          card.style.setProperty('--delay', (-rand(0, 20)).toFixed(1) + 's');
+          card.style.setProperty('--in', (i * 0.08).toFixed(2) + 's');
+          shots.appendChild(card);
+        }
+
+        function showMessage(text, isError) {
+          message.textContent = text;
+          message.classList.toggle('error', !!isError);
+          if (isError) {
+            stage.classList.remove('shake');
+            void stage.offsetWidth;
+            stage.classList.add('shake');
+          }
+        }
+
+        // Reads the ROM header in any of the three common byte orders
+        // (.z64 big-endian, .v64 byte-swapped, .n64 little-endian)
+        function readRomHeader(bytes) {
+          var first = (bytes[0] << 24 | bytes[1] << 16 | bytes[2] << 8 | bytes[3]) >>> 0;
+          var out = new Uint8Array(bytes.length);
+          var i;
+          if (first === 0x80371240) {
+            out.set(bytes);
+          } else if (first === 0x37804012) {
+            for (i = 0; i + 1 < bytes.length; i += 2) { out[i] = bytes[i + 1]; out[i + 1] = bytes[i]; }
+          } else if (first === 0x40123780) {
+            for (i = 0; i + 3 < bytes.length; i += 4) {
+              out[i] = bytes[i + 3]; out[i + 1] = bytes[i + 2]; out[i + 2] = bytes[i + 1]; out[i + 3] = bytes[i];
+            }
+          } else {
+            return null; // not an N64 ROM
+          }
+          var name = '';
+          for (i = 0x20; i < 0x34; i++) name += String.fromCharCode(out[i]);
+          var code = String.fromCharCode(out[0x3B], out[0x3C], out[0x3D]);
+          return { name: name.trim(), code: code };
+        }
+
+        function checkRom(file) {
+          if (busy || !file) return;
+          showMessage('Checking ROM...');
+          if (file.size < 8 * 1024 * 1024) {
+            showMessage("That file is too small to be a Super Mario 64 ROM.", true);
+            return;
+          }
+          var reader = new FileReader();
+          reader.onload = function() {
+            var header = readRomHeader(new Uint8Array(reader.result));
+            if (!header) {
+              showMessage("That isn't an N64 ROM. Try a .z64, .n64 or .v64 file.", true);
+            } else if (header.name !== 'SUPER MARIO 64' || header.code !== 'NSM') {
+              showMessage('That ROM is "' + (header.name || 'unknown') + '", not Super Mario 64.', true);
+            } else {
+              insertCartridge();
+            }
+          };
+          reader.onerror = function() { showMessage("Couldn't read that file. Try again.", true); };
+          reader.readAsArrayBuffer(file.slice(0, 0x40));
+        }
+
+        function wait(ms) {
+          return new Promise(function(resolve) { setTimeout(resolve, reduceMotion ? Math.min(ms, 150) : ms); });
+        }
+
+        // The cartridge drops in, slides into the slot, the light comes on,
+        // then everything fades to black and into the loading screen
+        function insertCartridge() {
+          busy = true;
+          showMessage('');
+          romScreen.classList.add('inserting');
+          wait(350)
+            .then(function() { romScreen.classList.add('cart-drop'); return wait(900); })
+            .then(function() { romScreen.classList.add('cart-in'); return wait(650); })
+            .then(function() {
+              romScreen.classList.add('powered');
+              stage.classList.add('thunk');
+              return wait(900);
+            })
+            .then(function() { romScreen.classList.add('to-black'); return wait(900); })
+            .then(function() {
+              var loading = document.getElementById('loading-screen');
+              if (loading) loading.classList.remove('standby');
+              startGame();
+              romScreen.classList.add('gone');
+              return wait(600);
+            })
+            .then(function() { romScreen.remove(); });
+        }
+
+        insertBtn.addEventListener('click', function() { if (!busy) romInput.click(); });
+        romInput.addEventListener('change', function() {
+          checkRom(romInput.files && romInput.files[0]);
+          romInput.value = ''; // lets the same file be picked again after an error
+        });
+
+        // Drag and drop anywhere on the screen
+        ['dragenter', 'dragover'].forEach(function(type) {
+          romScreen.addEventListener(type, function(e) {
+            e.preventDefault();
+            if (!busy) romScreen.classList.add('dragging');
+          });
+        });
+        romScreen.addEventListener('dragleave', function(e) {
+          if (e.target === romScreen || !romScreen.contains(e.relatedTarget)) romScreen.classList.remove('dragging');
+        });
+        romScreen.addEventListener('drop', function(e) {
+          e.preventDefault();
+          romScreen.classList.remove('dragging');
+          var files = e.dataTransfer && e.dataTransfer.files;
+          checkRom(files && files[0]);
+        });
+      })();
     </script>
-    <script async type="text/javascript" src="game/sm64.us.f3dex2e.js"></script>
   </body>
 </html>

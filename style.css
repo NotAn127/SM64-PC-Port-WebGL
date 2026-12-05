@@ -839,3 +839,323 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
         animation: none;
     }
 }
+
+/* ===== Insert ROM screen ===== */
+/* Waits invisibly under the ROM screen until a ROM is inserted */
+#loading-screen.standby {
+  opacity: 0;
+}
+
+#rom-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 20000; /* above everything, touch controls and toolbar included */
+  overflow: hidden;
+  background: radial-gradient(circle at center, #0a1b5c 0%, #020617 60%, #000 100%);
+  transition: opacity 0.6s ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#rom-screen.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Floating screenshots */
+#rom-shots {
+  position: absolute;
+  inset: 0;
+  transition: transform 1.6s ease-in, filter 1.6s ease-in;
+}
+
+.rom-shot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(150px, 26vw, 380px);
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation:
+    rom-shot-in 1.2s ease-out var(--in) forwards,
+    rom-shot-float var(--dur) ease-in-out var(--delay) infinite alternate;
+}
+
+@keyframes rom-shot-in {
+  to { opacity: var(--o); }
+}
+
+@keyframes rom-shot-float {
+  from {
+    transform: translate(var(--x), var(--y)) rotate(var(--r0)) scale(var(--s));
+  }
+  to {
+    transform: translate(calc(var(--x) + var(--dx)), calc(var(--y) + var(--dy))) rotate(var(--r1)) scale(var(--s));
+  }
+}
+
+/* Darkens the edges and the middle a little so the logo and text stay readable */
+#rom-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, rgba(2, 6, 23, 0.55) 0%, rgba(2, 6, 23, 0.15) 45%, rgba(0, 0, 0, 0.75) 100%);
+}
+
+/* Logo, cartridge slot and buttons */
+#rom-content {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2.5vh, 22px);
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+#rom-logo {
+  position: relative;
+  z-index: 2;
+  width: min(440px, 80vw);
+  max-height: 22vh;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.7));
+  animation: rom-logo-bob 3.2s ease-in-out infinite;
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+@keyframes rom-logo-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+#rom-stage {
+  position: relative;
+  z-index: 3;
+  width: min(400px, 72vw, 56vh);
+  aspect-ratio: 300 / 186;
+}
+
+/* Everything above the slot line; the cartridge is cut off where it enters the slot */
+#rom-cart-clip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -120vh;
+  bottom: 51.6%; /* = console height (96 of 186) */
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#rom-cart {
+  position: absolute;
+  bottom: 0;
+  left: 27%;
+  width: 46%;
+  height: auto;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.6));
+  transform: translateY(-130vh);
+}
+
+#rom-screen.cart-drop #rom-cart {
+  transform: translateY(-6%);
+  transition: transform 0.85s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+#rom-screen.cart-in #rom-cart {
+  transform: translateY(72%);
+  transition: transform 0.55s cubic-bezier(0.55, 0, 0.9, 0.55);
+}
+
+#rom-console {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.7));
+}
+
+#rom-slot-glow {
+  animation: rom-slot-pulse 1.8s ease-in-out infinite;
+  transition: opacity 0.3s ease;
+}
+
+@keyframes rom-slot-pulse {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.8; }
+}
+
+#rom-screen.dragging #rom-slot-glow {
+  animation: none;
+  opacity: 1;
+}
+
+#rom-screen.cart-in #rom-slot-glow {
+  animation: none;
+  opacity: 0;
+}
+
+#rom-led {
+  transition: fill 0.15s ease;
+}
+
+#rom-screen.powered #rom-led {
+  fill: #ff2a2a;
+  filter: drop-shadow(0 0 4px #ff2a2a) drop-shadow(0 0 10px #ff2a2a);
+}
+
+#rom-stage.thunk {
+  animation: rom-thunk 0.25s ease-out;
+}
+
+@keyframes rom-thunk {
+  0% { transform: translateY(0); }
+  35% { transform: translateY(4px); }
+  100% { transform: translateY(0); }
+}
+
+#rom-stage.shake {
+  animation: rom-shake 0.4s ease;
+}
+
+@keyframes rom-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+#rom-ui {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+#rom-screen.inserting #rom-ui {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+
+#rom-title {
+  font-size: clamp(16px, 2.6vmin + 6px, 26px);
+  letter-spacing: 1px;
+  color: #fff;
+  text-shadow: 0 2px 0 #000, 0 0 12px rgba(0, 174, 255, 0.6);
+}
+
+#rom-insert-btn {
+  font-family: "Mario64DS", "Mario64", sans-serif;
+  font-size: clamp(16px, 2.2vmin + 8px, 24px);
+  letter-spacing: 1px;
+  color: #fff;
+  padding: 12px 34px;
+  border: 2px solid #00e5ff;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1e7bff, #0040c0);
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#rom-insert-btn:hover,
+#rom-insert-btn:focus-visible {
+  transform: scale(1.06);
+  box-shadow: 0 0 26px rgba(0, 229, 255, 0.85), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+  outline: none;
+}
+
+#rom-insert-btn:active {
+  transform: scale(0.97);
+}
+
+#rom-hint {
+  font-size: 16px;
+  color: #9fd8ff;
+}
+
+#rom-screen.dragging #rom-hint {
+  color: #fff;
+}
+
+#rom-message {
+  min-height: 1.2em;
+  max-width: 80vw;
+  font-size: 16px;
+  color: #00e5ff;
+}
+
+#rom-message.error {
+  color: #ff6b6b;
+}
+
+#rom-note {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+  max-width: 80vw;
+}
+
+/* Phones and tablets can't drag files, so skip that hint there */
+@media (hover: none) and (pointer: coarse) {
+  #rom-hint { display: none; }
+}
+
+/* Fade to black, then into the loading screen */
+#rom-blackout {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.85s ease;
+  z-index: 5;
+}
+
+#rom-screen.to-black #rom-blackout {
+  opacity: 1;
+}
+
+#rom-screen.to-black #rom-shots {
+  transform: scale(1.12);
+  filter: brightness(1.6);
+}
+
+#rom-screen.to-black #rom-logo {
+  opacity: 0;
+  transform: scale(1.08);
+}
+
+/* Short landscape screens (phones turned sideways): logo and slot left, buttons right */
+@media (orientation: landscape) and (max-height: 520px) {
+  #rom-content {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-areas: "logo ui" "stage ui";
+    align-content: center;
+    justify-content: center;
+    column-gap: 6vw;
+    row-gap: 3vh;
+  }
+  #rom-logo { grid-area: logo; width: min(340px, 40vw); max-height: 26vh; }
+  #rom-stage { grid-area: stage; width: min(260px, 34vw, 60vh); justify-self: center; }
+  #rom-ui { grid-area: ui; align-self: center; }
+  #rom-note { max-width: 36vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rom-shot { animation: rom-shot-in 0.6s ease-out forwards; transform: translate(var(--x), var(--y)) rotate(var(--r0)) scale(var(--s)); }
+  #rom-logo, #rom-slot-glow { animation: none; }
+}
