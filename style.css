@@ -948,39 +948,8 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
 #rom-stage {
   position: relative;
   z-index: 3;
-  width: min(400px, 72vw, 56vh);
-  aspect-ratio: 300 / 186;
-}
-
-/* Everything above the slot line; the cartridge is cut off where it enters the slot */
-#rom-cart-clip {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -120vh;
-  bottom: 51.6%; /* = console height (96 of 186) */
-  overflow: hidden;
-  pointer-events: none;
-}
-
-#rom-cart {
-  position: absolute;
-  bottom: 0;
-  left: 27%;
-  width: 46%;
-  height: auto;
-  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.6));
-  transform: translateY(-130vh);
-}
-
-#rom-screen.cart-drop #rom-cart {
-  transform: translateY(-6%);
-  transition: transform 0.85s cubic-bezier(0.2, 0.9, 0.3, 1.15);
-}
-
-#rom-screen.cart-in #rom-cart {
-  transform: translateY(72%);
-  transition: transform 0.55s cubic-bezier(0.55, 0, 0.9, 0.55);
+  width: min(420px, 80vw, 54vh);
+  aspect-ratio: 400 / 300;
 }
 
 #rom-console {
@@ -989,7 +958,65 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
   bottom: 0;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.7));
+}
+
+/* Everything above the front edge of the slot; the cartridge is cut off there,
+   so it looks like it goes down inside the console */
+#rom-cart-clip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -120vh;
+  bottom: 53.33%; /* front edge of the slot */
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#rom-cart {
+  position: absolute;
+  bottom: 0;
+  left: 35.1%;
+  width: 32.7%;
+  height: auto;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.55));
+  transform: translateY(-130vh) rotate(-6deg);
+}
+
+/* 1. Comes down from above and lines up over the slot */
+#rom-screen.cart-drop #rom-cart {
+  transform: translateY(-8%) rotate(0deg);
+  transition: transform 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+/* 2. Slides down into the slot */
+#rom-screen.cart-in #rom-cart {
+  transform: translateY(56%);
+  transition: transform 0.6s cubic-bezier(0.5, 0, 0.6, 1);
+}
+
+/* 3. A firm push to seat it, then it settles with part of it sticking out */
+#rom-screen.cart-seated #rom-cart {
+  transform: translateY(64%);
+  animation: rom-cart-push 0.38s ease-out;
+}
+
+@keyframes rom-cart-push {
+  0% { transform: translateY(56%); }
+  55% { transform: translateY(69%); }
+  100% { transform: translateY(64%); }
+}
+
+#rom-cart-shadow {
+  transition: opacity 0.6s ease;
+}
+
+#rom-screen.cart-drop #rom-cart-shadow {
+  opacity: 0.55;
+}
+
+#rom-screen.cart-in #rom-cart-shadow {
+  opacity: 0;
+  transition-duration: 0.3s;
 }
 
 #rom-slot-glow {
@@ -999,7 +1026,7 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
 
 @keyframes rom-slot-pulse {
   0%, 100% { opacity: 0.25; }
-  50% { opacity: 0.8; }
+  50% { opacity: 0.9; }
 }
 
 #rom-screen.dragging #rom-slot-glow {
@@ -1007,18 +1034,18 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
   opacity: 1;
 }
 
-#rom-screen.cart-in #rom-slot-glow {
+#rom-screen.cart-drop #rom-slot-glow {
   animation: none;
   opacity: 0;
 }
 
 #rom-led {
-  transition: fill 0.15s ease;
+  transition: fill 0.12s ease;
 }
 
 #rom-screen.powered #rom-led {
-  fill: #ff2a2a;
-  filter: drop-shadow(0 0 4px #ff2a2a) drop-shadow(0 0 10px #ff2a2a);
+  fill: #ff3a3a;
+  filter: drop-shadow(0 0 3px #ff3a3a) drop-shadow(0 0 8px #ff3a3a);
 }
 
 #rom-stage.thunk {
@@ -1158,7 +1185,7 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
     row-gap: 3vh;
   }
   #rom-logo { grid-area: logo; width: min(340px, 40vw); max-height: 26vh; }
-  #rom-stage { grid-area: stage; width: min(260px, 34vw, 60vh); justify-self: center; }
+  #rom-stage { grid-area: stage; width: min(300px, 38vw, 58vh); justify-self: center; }
   #rom-ui { grid-area: ui; align-self: center; }
   #rom-note { max-width: 36vw; }
 }
