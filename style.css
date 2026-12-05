@@ -912,7 +912,8 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
   inset: 0;
   z-index: 20000; /* above everything, touch controls and toolbar included */
   overflow: hidden;
-  background: radial-gradient(circle at center, #0a1b5c 0%, #020617 60%, #000 100%);
+  /* Blurred copy of images/bg.jpg (the classic port sets its own picture) */
+  background: #020617 url(images/rom-screen/bg-blur.jpg) center / cover no-repeat;
   transition: opacity 0.6s ease;
   user-select: none;
   -webkit-user-select: none;
@@ -974,7 +975,7 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at center, rgba(2, 6, 23, 0.55) 0%, rgba(2, 6, 23, 0.15) 45%, rgba(0, 0, 0, 0.75) 100%);
+    radial-gradient(ellipse at center, rgba(2, 6, 23, 0.6) 0%, rgba(2, 6, 23, 0.4) 50%, rgba(0, 0, 0, 0.75) 100%);
 }
 
 /* Logo, cartridge slot and buttons */
@@ -1140,6 +1141,12 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
 
 #rom-message.error {
   color: #ff6b6b;
+}
+
+#rom-hint,
+#rom-message,
+#rom-note {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 
 #rom-note {
