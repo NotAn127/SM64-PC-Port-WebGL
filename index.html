@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
-    <link rel="stylesheet" href="style.css?v=e712821445" />
+    <link rel="stylesheet" href="style.css?v=95fa75a3b9" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
   </head>
   <body>
@@ -1110,7 +1110,15 @@ selectControl(null);
           b.textContent = cat.title;
           b.setAttribute('role', 'tab');
           b.setAttribute('aria-selected', i === settingsTab ? 'true' : 'false');
-          b.addEventListener('click', function() { settingsTab = i; renderSettingsTabs(); renderSettingsList(); });
+          b.addEventListener('click', function() {
+            if (i === settingsTab) return;
+            var from = settingsTab;
+            settingsTab = i;
+            renderSettingsTabs();
+            renderSettingsList(i > from ? 'right' : 'left');
+            var picked = document.getElementById('settings-tabs').children[i];
+            if (picked) picked.classList.add('just-picked');
+          });
           tabs.appendChild(b);
         });
         var active = tabs.children[settingsTab];
@@ -1146,10 +1154,16 @@ selectControl(null);
         });
       })();
 
-      function renderSettingsList() {
+      function renderSettingsList(slideFrom) {
         var cat = PLUS_SETTINGS[settingsTab];
         var list = document.getElementById('settings-list');
+        var keepScroll = list.scrollTop; // a switch flipped: stay where the player was
         list.innerHTML = '';
+        list.classList.remove('slide-from-right', 'slide-from-left');
+        if (slideFrom) {
+          void list.offsetWidth; // restart the animation even when switching quickly
+          list.classList.add('slide-from-' + slideFrom);
+        }
         cat.items.forEach(function(item, idx) {
           if (WEB_HIDDEN_SETTINGS[item.k]) return;
           var row = document.createElement('div');
@@ -1223,7 +1237,7 @@ selectControl(null);
           row.appendChild(desc);
           list.appendChild(row);
         });
-        list.scrollTop = 0;
+        list.scrollTop = slideFrom ? 0 : keepScroll;
       }
 
       function openSettings() {
@@ -1232,6 +1246,7 @@ selectControl(null);
         document.getElementById('settings-save').disabled = true;
         renderSettingsTabs();
         renderSettingsList();
+        document.getElementById('settings-list').scrollTop = 0;
       }
 
       function toggleSettings() {

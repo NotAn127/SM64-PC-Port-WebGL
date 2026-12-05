@@ -1592,7 +1592,7 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
   background: rgba(20, 3, 0, 0.75);
   border: 1px solid rgba(255, 106, 26, 0.35);
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
-  flex-shrink: 0;
+  flex: 0 0 auto; /* never squeezed: the settings list below is what shrinks */
 }
 
 .settings-tabs {
@@ -1610,6 +1610,8 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
 }
 
 .settings-tabs::-webkit-scrollbar { display: none; }
+/* (in case a cached older page puts the tab row straight in the window: still never squeeze it) */
+.settings-content > .settings-tabs { flex: 0 0 auto; }
 .settings-tabs-wrap.more-left .settings-tabs { --fade-l: transparent; }
 .settings-tabs-wrap.more-right .settings-tabs { --fade-r: transparent; }
 
@@ -1664,6 +1666,7 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
   flex: 1 1 auto;
   min-height: 80px;
   overflow-y: auto;
+  overflow-x: hidden; /* no sideways scrollbar while a page slides in */
   -webkit-overflow-scrolling: touch;
   padding-right: 4px;
 }
@@ -1835,6 +1838,33 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
   .settings-credit { display: none; }
 }
 
+/* Switching tabs: the new page of settings slides in from the side of the
+   tab you picked, and the tab itself gives a little bounce */
+.settings-list.slide-from-right .setting-row { animation: settings-slide-right 0.28s ease-out both; }
+.settings-list.slide-from-left .setting-row { animation: settings-slide-left 0.28s ease-out both; }
+.settings-list .setting-row:nth-child(2) { animation-delay: 0.03s; }
+.settings-list .setting-row:nth-child(3) { animation-delay: 0.06s; }
+.settings-list .setting-row:nth-child(4) { animation-delay: 0.09s; }
+.settings-list .setting-row:nth-child(5) { animation-delay: 0.12s; }
+.settings-list .setting-row:nth-child(n+6) { animation-delay: 0.15s; }
+
+@keyframes settings-slide-right {
+  from { opacity: 0; transform: translateX(28px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes settings-slide-left {
+  from { opacity: 0; transform: translateX(-28px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.settings-tabs button.just-picked { animation: settings-tab-pop 0.3s ease-out; }
+@keyframes settings-tab-pop {
+  0%   { transform: scale(0.9); }
+  60%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   #settings-modal .modal-content.settings-content { animation: none; }
+  .settings-list .setting-row, .settings-tabs button.just-picked { animation: none !important; }
 }
