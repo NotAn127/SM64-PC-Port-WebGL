@@ -48,11 +48,65 @@ index eec314e..7bf530d 100644
  
  ifeq ($(CUSTOM_TEXTURES),1)
    SKYCONV_ARGS := --store-names --write-tiles "$(BUILD_DIR)/textures/skybox_tiles"
+diff --git a/src/pc/audio/audio_sdl2.c b/src/pc/audio/audio_sdl2.c
+index 3b0a0b8..5bc3e7a 100644
+--- a/src/pc/audio/audio_sdl2.c
++++ b/src/pc/audio/audio_sdl2.c
+@@ -12,6 +12,12 @@
+ 
+ static SDL_AudioDeviceID dev;
+ 
++#ifdef TARGET_WEB
++#define AUDIO_MAX_QUEUED 8000
++#else
++#define AUDIO_MAX_QUEUED 6000
++#endif
++
+ static bool audio_sdl_init(void) {
+     if (SDL_Init(SDL_INIT_AUDIO) != 0) {
+         fprintf(stderr, "SDL init error: %s\n", SDL_GetError());
+@@ -22,7 +28,11 @@ static bool audio_sdl_init(void) {
+     want.freq = 32000;
+     want.format = AUDIO_S16;
+     want.channels = 2;
++#ifdef TARGET_WEB
++    want.samples = 2048; /* bigger browser audio blocks: no crackling when a frame runs late */
++#else
+     want.samples = 512;
++#endif
+     want.callback = NULL;
+     dev = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
+     if (dev == 0) {
+@@ -38,11 +48,15 @@ static int audio_sdl_buffered(void) {
+ }
+ 
+ static int audio_sdl_get_desired_buffered(void) {
++#ifdef TARGET_WEB
++    return 2200; /* keep more sound queued in the browser to ride out frame hiccups */
++#else
+     return 1100;
++#endif
+ }
+ 
+ static void audio_sdl_play(const uint8_t *buf, size_t len) {
+-    if (configOverallVolume > 0 && audio_sdl_buffered() < 6000) {
++    if (configOverallVolume > 0 && audio_sdl_buffered() < AUDIO_MAX_QUEUED) {
+ #if TARGET_MACOS
+         SDL_QueueAudio(dev, buf, len);
+ #else
 diff --git a/src/pc/gfx/gfx_opengl.c b/src/pc/gfx/gfx_opengl.c
-index eb0a192..d413c7a 100644
+index eb0a192..b3e4ad3 100644
 --- a/src/pc/gfx/gfx_opengl.c
 +++ b/src/pc/gfx/gfx_opengl.c
-@@ -25,7 +25,10 @@
+@@ -1,4 +1,7 @@
+ #include <stdint.h>
++#ifdef TARGET_WEB
++#include <emscripten/html5.h>
++#endif
+ #include <stdbool.h>
+ 
+ #ifndef _LANGUAGE_C
+@@ -25,7 +28,10 @@
  #include <stdio.h>
  #endif
  #define GL_GLEXT_PROTOTYPES 1
@@ -64,7 +118,7 @@ index eb0a192..d413c7a 100644
  #include <SDL2/SDL_opengles2.h>
  #endif
  #endif
-@@ -36,6 +39,12 @@
+@@ -36,6 +42,12 @@
  
  #include "./game/settings.h"
  
@@ -77,7 +131,24 @@ index eb0a192..d413c7a 100644
  struct ShaderProgram {
      uint32_t shader_id;
      GLuint opengl_program_id;
-@@ -144,13 +153,27 @@ static void create_framebuffer(GLuint* framebuffer, GLuint* texture, GLuint* ren
+@@ -117,6 +129,16 @@ static int get_display_index(void) {
+ 
+ // Get display dimensions based on fullscreen/windowed mode
+ static void get_display_dimensions(uint32_t *width, uint32_t *height) {
++#ifdef TARGET_WEB
++    {
++        int w, h;
++        if (emscripten_get_canvas_element_size("#canvas", &w, &h) == EMSCRIPTEN_RESULT_SUCCESS && w > 0 && h > 0) {
++            *width = w;
++            *height = h;
++            return;
++        }
++    }
++#endif
+     if (configFullscreen) {
+         SDL_DisplayMode mode;
+         int display_index = get_display_index();
+@@ -144,13 +166,27 @@ static void create_framebuffer(GLuint* framebuffer, GLuint* texture, GLuint* ren
      glGenFramebuffers(1, framebuffer);
      glBindFramebuffer(GL_FRAMEBUFFER, *framebuffer);
  
@@ -105,7 +176,7 @@ index eb0a192..d413c7a 100644
          glBindTexture(GL_TEXTURE_2D, *texture);
          glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
          glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-@@ -257,7 +280,7 @@ static GLuint create_shader_program(const char* vertex_shader_source, const char
+@@ -257,7 +293,7 @@ static GLuint create_shader_program(const char* vertex_shader_source, const char
  
  // Blit shader source code
  static const char* blit_vertex_shader_source =
@@ -114,7 +185,7 @@ index eb0a192..d413c7a 100644
  "attribute vec2 position;\n"
  "attribute vec2 texCoord;\n"
  "varying vec2 v_texCoord;\n"
-@@ -267,7 +290,7 @@ static const char* blit_vertex_shader_source =
+@@ -267,7 +303,7 @@ static const char* blit_vertex_shader_source =
  "}\n";
  
  static const char* blit_fragment_shader_source =
@@ -123,7 +194,7 @@ index eb0a192..d413c7a 100644
  "uniform sampler2D u_texture;\n"
  "varying vec2 v_texCoord;\n"
  "void main() {\n"
-@@ -312,7 +335,7 @@ static void destroy_blit_shader(void) {
+@@ -312,7 +348,7 @@ static void destroy_blit_shader(void) {
  
  // Blur shader source code
  static const char* blur_fragment_shader_source =
@@ -132,7 +203,7 @@ index eb0a192..d413c7a 100644
  "uniform sampler2D u_texture;\n"
  "uniform float u_screen_width;\n"
  "varying vec2 v_texCoord;\n"
-@@ -563,14 +586,20 @@ static struct ShaderProgram *gfx_opengl_create_and_load_new_shader(uint32_t shad
+@@ -563,14 +599,20 @@ static struct ShaderProgram *gfx_opengl_create_and_load_new_shader(uint32_t shad
      struct CCFeatures cc_features;
      gfx_cc_get_features(shader_id, &cc_features);
  
@@ -155,7 +226,7 @@ index eb0a192..d413c7a 100644
      append_line(vs_buf, &vs_len, "attribute vec4 aVtxPos;");
      if (cc_features.used_textures[0] || cc_features.used_textures[1]) {
          append_line(vs_buf, &vs_len, "attribute vec2 aTexCoord;");
-@@ -601,8 +630,12 @@ static struct ShaderProgram *gfx_opengl_create_and_load_new_shader(uint32_t shad
+@@ -601,8 +643,12 @@ static struct ShaderProgram *gfx_opengl_create_and_load_new_shader(uint32_t shad
      append_line(vs_buf, &vs_len, "}");
  
      // Fragment shader
@@ -169,7 +240,7 @@ index eb0a192..d413c7a 100644
      if (cc_features.used_textures[0] || cc_features.used_textures[1]) {
          append_line(fs_buf, &fs_len, "varying vec2 vTexCoord;");
      }
-@@ -949,9 +982,11 @@ static void gfx_opengl_init(void) {
+@@ -949,9 +995,11 @@ static void gfx_opengl_init(void) {
      glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
      
      // Enable multisampling if anti-aliasing is configured
@@ -182,10 +253,32 @@ index eb0a192..d413c7a 100644
  
  static void gfx_opengl_on_resize(void) {
 diff --git a/src/pc/gfx/gfx_sdl2.c b/src/pc/gfx/gfx_sdl2.c
-index 19f0af8..560d2fe 100644
+index 19f0af8..13ce0ea 100644
 --- a/src/pc/gfx/gfx_sdl2.c
 +++ b/src/pc/gfx/gfx_sdl2.c
-@@ -185,6 +185,12 @@ static void gfx_sdl_init(const char *game_name, bool start_in_fullscreen) {
+@@ -1,4 +1,8 @@
+ #include "../compat.h"
++#ifdef TARGET_WEB
++#include <emscripten.h>
++#include <emscripten/html5.h>
++#endif
+ 
+ #ifdef __MINGW32__
+ #define FOR_WINDOWS 1
+@@ -145,6 +149,12 @@ const SDL_Scancode scancode_rmapping_nonextended[][2] = {
+ };
+ 
+ static void set_fullscreen(bool on, bool call_callback) {
++#ifdef TARGET_WEB
++    /* The page has its own full screen button; SDL resizing the canvas here would
++       fight with the page, so the game's own option does nothing on the web */
++    (void)on; (void)call_callback;
++    return;
++#endif
+     if (fullscreen_state == on) {
+         return;
+     }
+@@ -185,13 +195,29 @@ static void gfx_sdl_init(const char *game_name, bool start_in_fullscreen) {
  
      SDL_Init(SDL_INIT_VIDEO);
  
@@ -198,6 +291,45 @@ index 19f0af8..560d2fe 100644
      SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
      SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
  
+     wnd = SDL_CreateWindow(game_name,
+             SDL_WINDOWPOS_UNDEFINED_DISPLAY(configDefaultMonitor-1),
+             SDL_WINDOWPOS_UNDEFINED_DISPLAY(configDefaultMonitor-1),
++#ifdef TARGET_WEB
++            /* No high-DPI scaling: the page decides the canvas size (see get_dimensions) */
++            window_width, window_height, SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN);
++    /* SDL just set the canvas to the configured window size; give it back the page's size */
++    EM_ASM({
++        var c = Module['canvas'];
++        if (c) { c.width = window.innerWidth; c.height = window.innerHeight; }
++    });
++#else
+             window_width, window_height, SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN | SDL_WINDOW_ALLOW_HIGHDPI);
++#endif
+ 
+ #if defined(_WIN32) || defined(_WIN64)
+     // Set window icon from embedded resources
+@@ -256,6 +282,10 @@ static void gfx_sdl_set_vsync(bool enable) {
+ }
+ 
+ static void gfx_sdl_set_window_size(uint32_t width, uint32_t height) {
++#ifdef TARGET_WEB
++    (void)width; (void)height;
++    return; /* the page sizes the canvas */
++#endif
+     window_width = width;
+     window_height = height;
+     if (!fullscreen_state) {
+@@ -307,6 +337,10 @@ static void gfx_sdl_main_loop(void (*run_one_game_iter)(void)) {
+ 
+ static void gfx_sdl_get_dimensions(uint32_t *width, uint32_t *height) {
+     int w, h;
++#ifdef TARGET_WEB
++    /* Always draw at the canvas's real size, whatever the page set it to */
++    if (emscripten_get_canvas_element_size("#canvas", &w, &h) != EMSCRIPTEN_RESULT_SUCCESS)
++#endif
+     SDL_GL_GetDrawableSize(wnd, &w, &h);
+     *width = w;
+     *height = h;
 diff --git a/src/pc/pc_main.c b/src/pc/pc_main.c
 index 8ef6500..70eff54 100644
 --- a/src/pc/pc_main.c

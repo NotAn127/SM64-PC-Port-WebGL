@@ -61,6 +61,8 @@ What the patch changes:
 - Build flags for current Emscripten (WebGL 2, SDL2 port, growable memory), and no `-march=native` on the web.
 - Renderer: WebGL 2 headers, GLSL ES shader headers, a multisample renderbuffer for anti-aliasing (WebGL 2 has no multisample textures), and bigger shader buffers (SM64 Plus's shaders overflowed the original 1024 bytes).
 - 60 FPS on the web: the in-between frame gets its own browser frame instead of being drawn and immediately replaced.
+- Screen size on the web: the game always draws at the canvas's real size (no high-DPI scaling or SDL resizing), so it fills the screen on phones and follows rotation.
+- Audio on the web: bigger browser audio blocks and more sound kept queued, so a late frame doesn't crackle.
 
 If `tools/skyconv` crashes with "buffer overflow detected" while building, rebuild it without fortify:
 `gcc -I tools -O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -o tools/skyconv tools/skyconv.c tools/n64graphics.c tools/utils.c`

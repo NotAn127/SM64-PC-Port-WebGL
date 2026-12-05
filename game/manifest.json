@@ -2,9 +2,9 @@
   "romSha1": "9bef1128717f958171a4afac3ed78ee2bb4e86ce",
   "wasm": {
     "file": "sm64plus.wasm.gz.x",
-    "size": 9428525,
-    "lockedSize": 4698986,
-    "sha256": "7c4177f4bfd9fd9cee608f9ba242a8641c44a77c34ee00d5826a4830b1fed0a6"
+    "size": 9427384,
+    "lockedSize": 4698721,
+    "sha256": "3bc869782b4c26a0834ef856ba71bec1605c6b9e58f6f86d68634fcc2581b2e9"
   },
   "textures": {
     "file": "textures.pack.gz.x",

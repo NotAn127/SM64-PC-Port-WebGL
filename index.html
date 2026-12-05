@@ -615,17 +615,21 @@ selectControl(null);
       }
 
       // Both locked files, downloaded together with one progress bar
-      var lockedFiles = fetch(GAME_DIR + 'manifest.json')
+      // The manifest is always fetched fresh; the other files carry its fingerprint
+      // in their address, so an update never mixes old and new files from the cache.
+      var gameVersion = '';
+      var lockedFiles = fetch(GAME_DIR + 'manifest.json', { cache: 'no-store' })
         .then(function(r) { if (!r.ok) throw new Error('manifest'); return r.json(); })
         .then(function(manifest) {
+          gameVersion = '?v=' + manifest.wasm.sha256.slice(0, 12);
           var total = manifest.wasm.lockedSize + manifest.textures.lockedSize;
           var got = { wasm: 0, textures: 0 };
           function progress() {
             setLoadingProgress(Math.min((got.wasm + got.textures) / total, 0.99) * 0.9);
           }
           return Promise.all([
-            downloadFile(GAME_DIR + manifest.wasm.file, function(n) { got.wasm = n; progress(); }),
-            downloadFile(GAME_DIR + manifest.textures.file, function(n) { got.textures = n; progress(); })
+            downloadFile(GAME_DIR + manifest.wasm.file + gameVersion, function(n) { got.wasm = n; progress(); }),
+            downloadFile(GAME_DIR + manifest.textures.file + '?v=' + manifest.textures.sha256.slice(0, 12), function(n) { got.textures = n; progress(); })
           ]).then(function(files) {
             return { manifest: manifest, wasm: files[0], textures: files[1] };
           });
@@ -1029,50 +1033,14 @@ selectControl(null);
           canvas.width = window.innerWidth;
           canvas.height = window.innerHeight;
 
-          // Auto-resize if the user rotates their phone (the game follows along on iPhone)
+          // Auto-resize when the window changes or the phone rotates; the game follows along
           window.addEventListener('resize', function() {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
           }, false);
 
-          // Safety net for when the game DOESN'T follow a resize (seen on Android when
-          // going fullscreen): it keeps drawing at its old size, leaving the picture in
-          // the bottom-left corner with black bars. We watch the size the game actually
-          // draws at; if it still doesn't match the canvas after a few frames, the canvas
-          // is set to the game's size and CSS stretches the picture to fill the screen.
-          (function watchGameDrawSize() {
-            var drawW = 0, drawH = 0, mismatchSince = 0;
-            var WAIT_MS = 500; // a game that follows resizes catches up well within this
-            [window.WebGLRenderingContext, window.WebGL2RenderingContext].forEach(function(GL) {
-              if (!GL || !GL.prototype.viewport) return;
-              var originalViewport = GL.prototype.viewport;
-              GL.prototype.viewport = function(x, y, w, h) {
-                if (this.canvas === canvas && x === 0 && y === 0) {
-                  if (w > drawW) drawW = w;
-                  if (h > drawH) drawH = h;
-                }
-                return originalViewport.call(this, x, y, w, h);
-              };
-            });
-            function checkFrame(now) {
-              var w = drawW, h = drawH;
-              drawW = drawH = 0;
-              if (w > 0 && h > 0 && (w !== canvas.width || h !== canvas.height)) {
-                // Give the game time to catch up after a resize before stepping in,
-                // so we never get in the way of a game that does follow along
-                if (!mismatchSince) mismatchSince = now;
-                if (now - mismatchSince >= WAIT_MS) {
-                  canvas.width = w;
-                  canvas.height = h;
-                  mismatchSince = 0;
-                }
-              } else {
-                mismatchSince = 0;
-              }
-              requestAnimationFrame(checkFrame);
-            }
-            requestAnimationFrame(checkFrame);
-          })();
+          // The game reads the canvas size every frame and draws to fit it, so the
+          // size set above (and on every resize) is all it needs.
 
           canvas.addEventListener("webglcontextlost", function(e) {
             alert('WebGL context lost. Please reload the page.');
@@ -1631,7 +1599,7 @@ selectControl(null);
           .then(function() {
             setLoadingProgress(0.98, 'Starting...');
             var script = document.createElement('script');
-            script.src = GAME_DIR + 'sm64plus.js';
+            script.src = GAME_DIR + 'sm64plus.js' + gameVersion;
             script.async = true;
             document.body.appendChild(script);
           })
