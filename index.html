@@ -397,6 +397,16 @@
         </div>
       </div>
 
+      <!-- Performance help: offered when the game runs slow on this device -->
+      <div id="perf-toast" role="alert" hidden>
+        <p id="perf-text"></p>
+        <div class="perf-actions">
+          <button type="button" id="perf-yes"></button>
+          <button type="button" id="perf-later">Not now</button>
+          <button type="button" id="perf-never">Don't ask again</button>
+        </div>
+      </div>
+
       <!-- Report pop-up: explains what reporting does before sending people to GitHub -->
       <div id="report-modal" class="modal" onclick="if (event.target === this) toggleReport()">
         <div class="modal-content report-content" role="dialog" aria-labelledby="report-title">
@@ -964,6 +974,7 @@ selectControl(null);
         document.getElementById('quick-btn').hidden = false;
         applyVolume();
         setTimeout(function() { startTips(false); }, 1800);
+        startPerfWatch();
         var screen = loadingScreen;
         loadingScreen = null;
         screen.classList.add('done');
@@ -2657,6 +2668,63 @@ selectControl(null);
       document.getElementById('tips-back').addEventListener('click', function() { if (tipIndex > 0) { tipIndex--; showTip(); } });
       document.getElementById('tips-skip').addEventListener('click', endTips);
       window.addEventListener('resize', function() { if (!document.getElementById('tips').hidden) showTip(); });
+
+      // ----- Automatic performance help -----
+      // Watches how smoothly the page is drawing while you play. If it keeps running slow,
+      // it offers a lighter setting (30 FPS first, then a lower resolution) with a restart.
+      var perf = { samples: [], last: 0, slowWindows: 0, startedAt: 0, snoozed: false };
+      function anyWindowOpen() {
+        return Array.prototype.some.call(document.querySelectorAll('.modal'), function(m) { return m.style.display === 'flex'; }) ||
+               !document.getElementById('tips').hidden || !document.getElementById('perf-toast').hidden || isEditMode;
+      }
+      function perfFrame(t) {
+        if (perf.last && document.visibilityState === 'visible' && !anyWindowOpen()) {
+          var dt = t - perf.last;
+          if (dt > 0 && dt < 500) perf.samples.push(dt);
+        }
+        perf.last = t;
+        requestAnimationFrame(perfFrame);
+      }
+      function perfSuggestion() {
+        var v = parseSettings(readSettingsText());
+        var fps60 = (v.frame_rate === undefined ? '1' : v.frame_rate) !== '0';
+        if (fps60) return { level: 'fps', limit: 40, text: 'The game is running a bit slow on this device. Switching to 30 FPS usually makes it smooth (the game itself always runs at 30).', button: 'Use 30 FPS', changes: { frame_rate: '0' } };
+        var res = Number(v.internal_resolution || 0), aa = Number(v.anti_aliasing === undefined ? 8 : v.anti_aliasing);
+        if (res === 0 || res > 1 || aa > 0) return { level: 'res', limit: 24, text: 'The game is still running slow. A lower resolution (240p, like the N64) with anti-aliasing off is much lighter for this device.', button: 'Use lighter graphics', changes: { internal_resolution: '1.000000', anti_aliasing: '0' } };
+        return null;
+      }
+      function perfCheck() {
+        if (perf.snoozed || !perf.startedAt || performance.now() - perf.startedAt < 15000) { perf.samples = []; return; }
+        var s = perf.samples; perf.samples = [];
+        if (s.length < 20) return; // paused, hidden, or a window was open
+        var avg = s.reduce(function(a, b) { return a + b; }, 0) / s.length, fps = 1000 / avg;
+        var tip = perfSuggestion();
+        if (!tip) return;
+        var never = ''; try { never = localStorage.getItem('sm64plus_perf_never') || ''; } catch (e) {}
+        if (never.indexOf(tip.level) !== -1) return;
+        perf.slowWindows = fps < tip.limit ? perf.slowWindows + 1 : 0;
+        if (perf.slowWindows < 3) return; // slow for about 15 seconds in a row
+        perf.slowWindows = 0;
+        var toast = document.getElementById('perf-toast');
+        document.getElementById('perf-text').textContent = tip.text + ' (About ' + Math.round(fps) + ' frames a second right now.)';
+        var yes = document.getElementById('perf-yes');
+        yes.textContent = tip.button + ' & restart';
+        yes.onclick = function() { writeSettingsChanges(tip.changes); location.reload(); };
+        document.getElementById('perf-never').onclick = function() {
+          try { localStorage.setItem('sm64plus_perf_never', never + ' ' + tip.level); } catch (e) {}
+          toast.hidden = true;
+        };
+        toast.hidden = false;
+      }
+      document.getElementById('perf-later').addEventListener('click', function() {
+        perf.snoozed = true; // not again this session
+        document.getElementById('perf-toast').hidden = true;
+      });
+      function startPerfWatch() {
+        perf.startedAt = performance.now();
+        requestAnimationFrame(perfFrame);
+        setInterval(perfCheck, 5000);
+      }
 
       // ----- Offline play -----
       // sw.js saves the site and the (locked) game files, so after one visit the game

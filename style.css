@@ -2707,3 +2707,25 @@ html.device-desktop:not(.touch-forced) [data-quick="edit"] {
 @media (max-height: 500px) {
   .save-qr-code { width: min(180px, 45vh); }
 }
+
+/* ===== Performance help ===== */
+#perf-toast {
+  position: absolute;
+  z-index: 75;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(460px, calc(100vw - 24px));
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 2px solid #ffc229;
+  background: linear-gradient(to bottom, rgba(18, 2, 0, 0.95), rgba(90, 10, 0, 0.95));
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+  color: #ffe0c2;
+  animation: quick-in 0.25s ease-out;
+}
+#perf-toast[hidden] { display: none; }
+#perf-toast p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.45; }
+.perf-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.perf-actions button { padding: 6px 12px; border-radius: 999px; font-family: inherit; font-size: 13px; cursor: pointer; border: 1px solid rgba(255, 194, 41, 0.6); background: transparent; color: #ffc229; }
+#perf-yes { border: 2px solid #ffc229; background: linear-gradient(180deg, #ff7a1a, #c22a00); color: #fff; }
