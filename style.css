@@ -833,6 +833,67 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
     50%      { transform: translateY(-7px); box-shadow: 0 22px 38px rgba(0, 174, 255, 0.16); }
 }
 
+/* Phones: a smaller, tighter pop-up that always fits on screen
+   (and scrolls if it ever doesn't) */
+@media (max-width: 600px), (max-height: 500px) {
+    #controls-modal .modal-content {
+        width: auto;
+        max-width: min(92vw, 560px);
+        max-height: calc(100% - 24px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 12px 16px;
+        border-radius: 18px;
+    }
+    #controls-modal .close-btn {
+        top: 6px;
+        right: 12px;
+        font-size: 1.6rem;
+        line-height: 1;
+        padding: 4px; /* easier to tap */
+    }
+    #controls-modal .header-logo {
+        max-width: 120px;
+        margin-bottom: 6px;
+    }
+    #controls-modal .instructions-grid {
+        gap: 14px;
+    }
+    #controls-modal h3 {
+        font-size: 14px;
+        margin-bottom: 6px;
+    }
+    #controls-modal ul {
+        font-size: 12px;
+        line-height: 1.5;
+        padding-left: 16px;
+        margin: 0;
+    }
+    #controls-modal p {
+        font-size: 12px;
+        margin: 0 0 6px;
+    }
+}
+
+/* Phones turned sideways: very little height, so shrink the logo more */
+@media (max-height: 500px) and (orientation: landscape) {
+    #controls-modal .header-logo {
+        max-width: 90px;
+        margin-bottom: 2px;
+    }
+    #controls-modal .modal-content {
+        padding: 8px 18px 10px;
+    }
+}
+
+/* Narrow phones: one column, controls first */
+@media (max-width: 360px) {
+    #controls-modal .instructions-grid {
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+
 /* Respect players who turn off animations in their phone settings */
 @media (prefers-reduced-motion: reduce) {
     #controls-modal .modal-content {
