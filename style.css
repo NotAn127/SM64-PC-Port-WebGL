@@ -2749,3 +2749,23 @@ html.big-ui #toolbar { zoom: 1.35; }
 html.big-ui #perf-toast, html.big-ui #backup-nudge, html.big-ui #rom-ui { zoom: 1.3; }
 html.big-ui #gp-hint { zoom: 1.4; }
 @media (max-height: 560px) { html.big-ui .modal-content { zoom: 1.12; } html.big-ui #toolbar { zoom: 1.1; } }
+
+/* Ready-made touch layouts */
+.layout-presets { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 194, 41, 0.3); }
+.layout-presets-label { font-size: 12px; color: #ffe0c2; opacity: 0.85; }
+.layout-preset-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.layout-preset-row button, #layout-preset-undo { padding: 4px 9px; border-radius: 8px; border: 1px solid rgba(255, 194, 41, 0.7); background: rgba(60, 12, 0, 0.85); color: #ffe0c2; font: inherit; font-size: 12px; cursor: pointer; }
+.layout-preset-row button:active { transform: scale(0.95); }
+#layout-preset-undo { align-self: flex-start; background: #ffc229; color: #2a0800; font-weight: bold; }
+#layout-preset-undo[hidden] { display: none; }
+/* Left-handed: the floating joystick lives on the right half */
+body.left-handed #joystick-zone { left: auto; right: 0; }
+
+/* Settings backup */
+.settings-backup { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 6px 0 2px; font-size: 12px; color: #ffe0c2; }
+.settings-backup button { padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(255, 194, 41, 0.7); background: rgba(60, 12, 0, 0.85); color: #ffe0c2; font: inherit; cursor: pointer; }
+.cfg-qr-view { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; border-radius: inherit; background: linear-gradient(to bottom, #2a0700, #120200); text-align: center; overflow-y: auto; }
+.cfg-qr-view[hidden] { display: none; }
+.cfg-qr-view .save-qr-code { width: min(260px, 60vw, 55vh); }
+/* The layout box scrolls on short screens so the ready-made layouts stay reachable */
+#layout-panel { max-height: calc(100vh - 90px); max-height: calc(100dvh - 90px); overflow-y: auto; overscroll-behavior: contain; }

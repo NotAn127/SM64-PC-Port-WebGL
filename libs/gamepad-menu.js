@@ -66,7 +66,7 @@
       back: function (el) {
         var modal = el.closest('.modal') || el;
         // A sub-view inside the window (like the QR code) goes back first
-        var qrBack = modal.querySelector('#save-qr-view:not([hidden]) #save-qr-back');
+        var qrBack = modal.querySelector('#save-qr-view:not([hidden]) #save-qr-back, .gp-subview:not([hidden]) .gp-back');
         if (qrBack) { qrBack.click(); return; }
         if (!clickIn(modal, '.close-btn')) modal.style.display = 'none';
       } },

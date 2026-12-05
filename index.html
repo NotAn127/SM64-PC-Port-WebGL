@@ -19,7 +19,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
-    <link rel="stylesheet" href="style.css?v=2b3874d074" />
+    <link rel="stylesheet" href="style.css?v=ae1951ef56" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <!-- Add to Home Screen: opens full screen like an app (Android and iPhone) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -175,6 +175,7 @@
               <p>Your progress saves automatically. Open "save file" to back it up, load a backup, or go back to an earlier save.</p>
               <p id="last-backup-info">Last backup: never</p>
               <p><a href="#" onclick="toggleInstructions(); startTips(true); return false;">Show first-time tips again</a></p>
+              <p><a href="#" id="auto-pause-link">Auto-pause: on</a> <span class="small-note">(pauses when you switch apps, lock the screen or a controller disconnects)</span></p>
               <p id="offline-info" class="offline-info">Offline play: getting ready...</p>
               <p id="install-info"><a href="#" id="install-link">Add to Home Screen</a> <span id="install-help"></span></p>
               <p><a href="feedback/" target="_blank" rel="noopener">Suggestions &amp; bug reports</a></p>
@@ -281,6 +282,22 @@
             <button type="button" data-preset="Recommended">Recommended</button>
             <button type="button" data-preset="Modern">Modern</button>
             <button type="button" id="settings-reset">Defaults</button>
+          </div>
+          <div class="settings-backup">
+            <span>Your settings, buttons &amp; touch layout:</span>
+            <button type="button" id="cfg-download">Download</button>
+            <button type="button" id="cfg-load">Load file</button>
+            <button type="button" id="cfg-qr">QR code</button>
+            <input type="file" id="cfg-file" accept=".json,application/json" hidden>
+          </div>
+          <div id="cfg-qr-view" class="cfg-qr-view gp-subview" hidden>
+            <p class="save-qr-lead">Scan this with your other device's camera to copy your settings, button mapping and touch layout there.</p>
+            <div id="cfg-qr-code" class="save-qr-code"></div>
+            <div class="save-actions">
+              <button type="button" id="cfg-qr-copy">Copy link</button>
+              <button type="button" id="cfg-qr-back" class="gp-back">Back</button>
+            </div>
+            <p class="save-small">Your save isn't included (use "save file" for that). The other device asks before changing anything.</p>
           </div>
           <div class="settings-footer">
             <p id="settings-note">Changes apply after a quick restart. Progress since your last in-game save is lost.</p>
@@ -477,6 +494,17 @@
               <input type="checkbox" id="touch-camstick">
             </label>
           <button id="layout-reset-one" class="layout-only-one" type="button">Reset this button</button>
+          <div class="layout-only-all layout-presets">
+            <span class="layout-presets-label">Ready-made layouts</span>
+            <div class="layout-preset-row">
+              <button type="button" data-layout-preset="standard">Standard</button>
+              <button type="button" data-layout-preset="lefty">Left-handed</button>
+              <button type="button" data-layout-preset="compact">Compact</button>
+              <button type="button" data-layout-preset="big">Big buttons</button>
+              <button type="button" data-layout-preset="clear">See-through</button>
+            </div>
+            <button type="button" id="layout-preset-undo" hidden>Undo</button>
+          </div>
         </div>
         <button id="layout-panel-show" type="button" aria-label="Show layout options">Layout options &#9652;</button>
 
@@ -735,6 +763,8 @@ function loadTouchStyle() {
             const camDeadzone = Number(saved.camDeadzone);
             if (camDeadzone >= 0 && camDeadzone <= 50) touchStyle.camDeadzone = camDeadzone;
             touchStyle.vibrate = saved.vibrate === true;
+            touchStyle.leftHanded = saved.leftHanded === true;
+            document.body.classList.toggle('left-handed', touchStyle.leftHanded);
             touchStyle.camStick = saved.camStick === true && !!document.getElementById('camstick-container');
             touchStyle.panelHidden = saved.panelHidden === true;
             if (saved.panelPos && isFinite(saved.panelPos.x) && isFinite(saved.panelPos.y)) {
@@ -806,6 +836,91 @@ document.getElementById('layout-reset-one').addEventListener('click', () => {
     applyTouchStyle();
     saveTouchStyle();
     saveLayout();
+});
+
+// ----- Ready-made layouts -----
+// Positions are worked out from where each button sits on this screen right now, so they fit
+// phones and tablets alike. The last layout is kept for one Undo.
+const PRESET_NAMES = { standard: 'Standard', lefty: 'Left-handed', compact: 'Compact', big: 'Big buttons', clear: 'See-through' };
+let presetUndo = null, presetUndoTimer = null;
+function captureLayoutState() {
+    const pos = {};
+    controls.forEach(c => { pos[c.id] = { x: parseFloat(c.dataset.layoutX) || 0, y: parseFloat(c.dataset.layoutY) || 0 }; });
+    return { pos, style: JSON.parse(JSON.stringify(touchStyle)) };
+}
+function restoreLayoutState(state) {
+    controls.forEach(c => {
+        const p = state.pos[c.id] || { x: 0, y: 0 };
+        if (p.x || p.y) { c.dataset.layoutX = p.x; c.dataset.layoutY = p.y; }
+        else { delete c.dataset.layoutX; delete c.dataset.layoutY; }
+    });
+    Object.assign(touchStyle, state.style);
+    document.body.classList.toggle('left-handed', !!touchStyle.leftHanded);
+    applyTouchStyle(); saveTouchStyle(); saveLayout();
+}
+function applyLayoutPreset(name) {
+    presetUndo = captureLayoutState();
+    // Start from the standard spots at the standard size
+    controls.forEach(c => { delete c.dataset.layoutX; delete c.dataset.layoutY; });
+    touchStyle.sizes = {};
+    touchStyle.size = 100;
+    touchStyle.opacity = 100;
+    touchStyle.leftHanded = false;
+    applyTouchStyle();
+    const W = window.innerWidth, H = window.innerHeight;
+    const homes = {};
+    controls.forEach(c => {
+        const r = c.getBoundingClientRect();
+        if (r.width) homes[c.id] = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    });
+    // Moves a button by pixels (saved in screen percentages, like the layout editor does)
+    const shift = (c, dx, dy) => { c.dataset.layoutX = (dx / W * 100).toFixed(2); c.dataset.layoutY = (dy / H * 100).toFixed(2); };
+    if (name === 'lefty') {
+        // Mirror everything: stick on the right, buttons on the left
+        touchStyle.leftHanded = true;
+        // The C buttons move as one group so their arrows still point the right way
+        const cIds = ['touch-c-up', 'touch-c-down', 'touch-c-left', 'touch-c-right'].filter(id => homes[id]);
+        const cMid = cIds.length ? cIds.reduce((sum, id) => sum + homes[id].x, 0) / cIds.length : 0;
+        controls.forEach(c => {
+            const h = homes[c.id]; if (!h) return;
+            shift(c, cIds.indexOf(c.id) !== -1 ? W - 2 * cMid : W - 2 * h.x, 0);
+        });
+    } else if (name === 'compact') {
+        // Smaller and tucked toward the corners, so more of the game shows
+        touchStyle.size = 80;
+        touchStyle.opacity = 80;
+        controls.forEach(c => {
+            const h = homes[c.id]; if (!h) return;
+            const toEdgeX = h.x < W / 2 ? -h.x : W - h.x;
+            const toEdgeY = H - h.y;
+            shift(c, toEdgeX * 0.18, toEdgeY * 0.18);
+        });
+    } else if (name === 'big') {
+        // Bigger buttons, spread a little apart so they don't overlap
+        touchStyle.size = 120;
+        controls.forEach(c => {
+            const h = homes[c.id]; if (!h) return;
+            const fromEdgeX = h.x < W / 2 ? h.x : W - h.x;
+            shift(c, (h.x < W / 2 ? 1 : -1) * Math.min(40, fromEdgeX * 0.12), -Math.min(30, (H - h.y) * 0.1));
+        });
+    } else if (name === 'clear') {
+        touchStyle.opacity = 45;
+        touchStyle.size = 95;
+    }
+    document.body.classList.toggle('left-handed', !!touchStyle.leftHanded);
+    applyTouchStyle(); saveTouchStyle(); saveLayout();
+    controls.forEach(c => playAnimation(c, 'layout-reset-flash'));
+    const undo = document.getElementById('layout-preset-undo');
+    undo.textContent = 'Undo ' + PRESET_NAMES[name];
+    undo.hidden = false;
+    clearTimeout(presetUndoTimer);
+    presetUndoTimer = setTimeout(() => { undo.hidden = true; }, 8000);
+}
+document.querySelectorAll('[data-layout-preset]').forEach(btn => btn.addEventListener('click', () => applyLayoutPreset(btn.dataset.layoutPreset)));
+document.getElementById('layout-preset-undo').addEventListener('click', () => {
+    if (presetUndo) restoreLayoutState(presetUndo);
+    presetUndo = null;
+    document.getElementById('layout-preset-undo').hidden = true;
 });
 
 // Vibration is an Android feature (iPhone browsers don't offer it), so only show it there
@@ -2717,6 +2832,114 @@ selectControl(null);
       document.getElementById('tips-skip').addEventListener('click', endTips);
       window.addEventListener('resize', function() { if (!document.getElementById('tips').hidden) showTip(); });
 
+      // ----- Backing up settings and controls -----
+      // Game settings (including button mapping), touch layout and page preferences, as a small
+      // file or a link/QR code. The save and texture pack aren't included.
+      var CFG_KEYS = ['sm64plus_settings', 'sm64_touch_style', 'sm64_touch_layout', 'sm64_volume', 'sm64_muted',
+                      'sm64_auto_pause', 'site_big_ui', 'sm64_toolbar_hidden', 'sm64_touch_on_pc'];
+      function collectConfig() {
+        var data = {};
+        CFG_KEYS.forEach(function(k) { try { var v = localStorage.getItem(k); if (v !== null) data[k] = v; } catch (e) {} });
+        return { app: 'sm64plus-web', kind: 'settings', version: 1, saved: new Date().toISOString(), data: data };
+      }
+      function applyConfig(cfg) {
+        if (!cfg || cfg.app !== 'sm64plus-web' || cfg.kind !== 'settings' || !cfg.data) throw new Error('bad');
+        var keys = Object.keys(cfg.data).filter(function(k) { return CFG_KEYS.indexOf(k) !== -1 && typeof cfg.data[k] === 'string'; });
+        if (!keys.length) throw new Error('bad');
+        if (!confirm('Use these settings on this device?\n\nGame settings, button mapping and touch layout here are replaced, then the game restarts. Your save stays as it is.')) return false;
+        keys.forEach(function(k) { localStorage.setItem(k, cfg.data[k]); });
+        location.replace(location.href.split('#')[0]);
+        return true;
+      }
+      document.getElementById('cfg-download').addEventListener('click', function() {
+        var blob = new Blob([JSON.stringify(collectConfig(), null, 2)], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'sm64plus-settings-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function() { URL.revokeObjectURL(a.href); }, 30000);
+      });
+      document.getElementById('cfg-load').addEventListener('click', function() { document.getElementById('cfg-file').click(); });
+      document.getElementById('cfg-file').addEventListener('change', function() {
+        var file = this.files[0]; this.value = '';
+        if (!file) return;
+        file.text().then(function(text) { applyConfig(JSON.parse(text)); })
+          .catch(function() { alert("That file isn't a settings backup from this site."); });
+      });
+      function makeConfigLink() {
+        var bytes = new TextEncoder().encode(JSON.stringify(collectConfig()));
+        var base = location.href.split('#')[0].split('?')[0];
+        if (typeof CompressionStream === 'undefined') return Promise.resolve(base + '#cfg=r.' + b64urlEncode(bytes));
+        return streamBytes(bytes, new CompressionStream('deflate-raw')).then(function(z) { return base + '#cfg=z.' + b64urlEncode(z); });
+      }
+      function importConfigLink(text) {
+        var m = String(text).match(/cfg=([rz])\.([A-Za-z0-9_-]+)/);
+        if (!m) return;
+        var raw = b64urlDecode(m[2]);
+        (m[1] === 'z' ? streamBytes(raw, new DecompressionStream('deflate-raw')) : Promise.resolve(raw))
+          .then(function(bytes) { applyConfig(JSON.parse(new TextDecoder().decode(bytes))); })
+          .catch(function() { alert('That settings link is damaged or incomplete. Try copying it again.'); });
+      }
+      if (/[#&]cfg=/.test(location.hash)) {
+        var incomingCfg = location.hash;
+        history.replaceState(null, '', location.href.split('#')[0]);
+        setTimeout(function() { importConfigLink(incomingCfg); }, 300);
+      }
+      function showConfigQr(show) {
+        var view = document.getElementById('cfg-qr-view'), box = document.getElementById('cfg-qr-code');
+        view.hidden = !show;
+        if (!show) return;
+        box.innerHTML = '';
+        makeConfigLink().then(function(link) {
+          view.dataset.link = link;
+          if (typeof qrcode !== 'function') { box.innerHTML = '<p class="save-small">The QR code couldn\'t load. Use Copy link instead.</p>'; return; }
+          try {
+            var qr = qrcode(0, 'L'); qr.addData(link); qr.make();
+            box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 3, scalable: true, alt: 'QR code for your settings' });
+          } catch (e) {
+            box.innerHTML = '<p class="save-small">Too many settings for a QR code. Use Copy link or Download instead.</p>';
+          }
+        });
+      }
+      document.getElementById('cfg-qr').addEventListener('click', function() { showConfigQr(true); });
+      document.getElementById('cfg-qr-back').addEventListener('click', function() { showConfigQr(false); });
+      document.getElementById('cfg-qr-copy').addEventListener('click', function() {
+        var link = document.getElementById('cfg-qr-view').dataset.link, btn = this;
+        if (!link) return;
+        function done() { btn.textContent = 'Copied!'; setTimeout(function() { btn.textContent = 'Copy link'; }, 1500); }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, function() { prompt('Copy this link:', link); });
+        else prompt('Copy this link:', link);
+      });
+
+      // ----- Auto-pause -----
+      // Leaving the tab, locking the phone or losing the controller asks the game to pause.
+      // The game only pauses where Start would (never closing an open pause menu), and the
+      // request is dropped if it can't happen within a few frames of coming back.
+      var autoPause = true;
+      try { autoPause = localStorage.getItem('sm64_auto_pause') !== '0'; } catch (e) {}
+      function requestGamePause() {
+        if (!autoPause || !window.Module || typeof Module._web_request_pause !== 'function') return;
+        try { Module._web_request_pause(); } catch (e) {}
+      }
+      function updateAutoPauseLink() {
+        document.getElementById('auto-pause-link').textContent = 'Auto-pause: ' + (autoPause ? 'on' : 'off');
+      }
+      document.getElementById('auto-pause-link').addEventListener('click', function(e) {
+        e.preventDefault();
+        autoPause = !autoPause;
+        try { localStorage.setItem('sm64_auto_pause', autoPause ? '1' : '0'); } catch (err) {}
+        updateAutoPauseLink();
+      });
+      updateAutoPauseLink();
+      document.addEventListener('visibilitychange', function() { if (document.hidden) requestGamePause(); });
+      window.addEventListener('pagehide', requestGamePause);
+      window.addEventListener('gamepaddisconnected', function(e) {
+        if (e.gamepad && /Virtual Touch/i.test(e.gamepad.id)) return;
+        // Only if no other real controller is still plugged in
+        var left = getRealGamepads().filter(function(p) { return p && p.connected && p.index !== e.gamepad.index; });
+        if (!left.length) requestGamePause();
+      });
+
       // ----- Automatic performance help -----
       // Watches how smoothly the page is drawing while you play. If it keeps running slow,
       // it offers a lighter setting (30 FPS first, then a lower resolution) with a restart.
@@ -3663,7 +3886,7 @@ selectControl(null);
     <script>
       window.GamepadMenuConfig = {};
     </script>
-    <script src="libs/gamepad-menu.js?v=cc1072b60c"></script>
+    <script src="libs/gamepad-menu.js?v=9ecbaa575c"></script>
     <script>
       function updateBigUiLink() { var l = document.getElementById('big-ui-link'); if (l) l.textContent = 'Bigger text: ' + (isBigUi() ? 'on' : 'off'); }
       updateBigUiLink();
