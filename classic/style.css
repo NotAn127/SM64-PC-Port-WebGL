@@ -1,73 +1,220 @@
-@font-face {
-  font-family: "Mario64";
-  src: url(../fonts/Mario64.ttf) format("truetype");
+/* ===== Classic port: N64-colored theme =====
+   Loaded after the shared ../style.css and only changes colors, so the
+   main site keeps its blue look. Charcoal plastic with red, green, blue
+   and yellow accents. */
+
+:root {
+  --n64-red: #e3262b;
+  --n64-green: #00a651;
+  --n64-blue: #1e64d2;
+  --n64-yellow: #ffc20e;
+  --n64-charcoal: #2b2b2f;
+  --n64-dark: #161618;
+  --n64-grey: #8e8e95;
+  --n64-light: #e8e8ec;
+  /* The four colors side by side, used for stripes and the loading bar */
+  --n64-stripe: linear-gradient(90deg,
+    var(--n64-red) 0 25%, var(--n64-green) 25% 50%,
+    var(--n64-blue) 50% 75%, var(--n64-yellow) 75% 100%);
 }
 
-@font-face {
-  font-family: "Mario64DS";
-  src: url(../fonts/Super-Mario-64-DS.ttf) format("truetype");
-  font-weight: normal;
+/* ----- Loading screen ----- */
+#loading-screen {
+  background: radial-gradient(circle at center, #34343a 0%, #0c0c0d 72%);
 }
 
-div {
-  align-items: center;
-  text-align: center;
-  border-radius: 25px;
-  height: 300px;
-  width: 1000px;
-  background: linear-gradient(to bottom, #000000 0%, #020094 100%);
+#loading-track {
+  border-color: var(--n64-grey);
+  background: rgba(255, 255, 255, 0.06);
 }
 
-body {
-  background-image: url("https://raw.githubusercontent.com/CoolAn127Gamer/SM64-PC-Port-Web/gh-pages/images/bg.jpg");
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-}
-h1 {
-  font-family: "Mario64DS", sans-serif;
-    align-items: center;
-    font-size: 5m;
-    color: #09ff00;
-    font-style: bold;
+/* The four colors fill in as it loads */
+#loading-bar {
+  background: linear-gradient(90deg, var(--n64-red), var(--n64-yellow), var(--n64-green), var(--n64-blue));
+  background-size: min(360px, 80vw) 100%;
+  box-shadow: 0 0 10px rgba(255, 194, 14, 0.45);
 }
 
-h2 {
-  font-family: "Mario64", sans-serif;
-    font-size: 5em;
-    color: #00aeff;
+#loading-text {
+  color: var(--n64-yellow);
 }
 
-li {
-  font-family: "Mario64", sans-serif;
-    font-size: 5m;
-    color: #00d0ff;
+/* ----- Insert ROM screen ----- */
+#rom-screen {
+  background: radial-gradient(circle at center, #3a3a40 0%, #1a1a1d 60%, #070708 100%);
 }
 
-h2 {
-  font-family: "Mario64", sans-serif;
-    font-size: 5m;
-    color: #007bff;
+#rom-vignette {
+  background:
+    radial-gradient(ellipse at center, rgba(14, 14, 16, 0.55) 0%, rgba(14, 14, 16, 0.15) 45%, rgba(0, 0, 0, 0.78) 100%);
 }
 
-h3 {
-  font-family: "Mario64", sans-serif;
-    font-size: 5m;
-    color: #00bfff;
+#rom-title {
+  color: #fff;
+  text-shadow: 0 2px 0 #000, -2px 0 10px rgba(227, 38, 43, 0.45), 2px 0 10px rgba(30, 100, 210, 0.45);
 }
-h4 {
-  font-family: "Mario64", sans-serif;
-    font-size: 5m;
-    color: #00e5ff;
+
+#rom-insert-btn {
+  border-color: var(--n64-yellow);
+  background: linear-gradient(180deg, #ff5459, #b8141a);
+  box-shadow: 0 0 16px rgba(227, 38, 43, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.3);
 }
-h1,
-h2 {
-  margin: 0;
+
+#rom-insert-btn:hover,
+#rom-insert-btn:focus-visible {
+  box-shadow: 0 0 26px rgba(227, 38, 43, 0.85), inset 0 2px 0 rgba(255, 255, 255, 0.3);
 }
-p {
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 1em;
-  text-align: center;
-  color: #00a2ff;
+
+#rom-screen.dragging #rom-insert-btn {
+  box-shadow: 0 0 30px rgba(255, 194, 14, 0.9), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+}
+
+#rom-hint {
+  color: #c4c4cb;
+}
+
+#rom-screen.dragging #rom-hint {
+  color: var(--n64-yellow);
+}
+
+#rom-message {
+  color: #3ddc84;
+}
+
+#rom-message.error {
+  color: #ff6b6b;
+}
+
+#rom-cart {
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 18px rgba(255, 255, 255, 0.12));
+}
+
+/* ----- Top toolbar ----- */
+#toolbar {
+  background: rgba(24, 24, 27, 0.75);
+  border-color: rgba(142, 142, 149, 0.35);
+}
+
+#toolbar button:not(#toolbar-toggle) {
+  background: linear-gradient(to bottom, #3c3c42, #232327);
+  color: var(--n64-light);
+  border: 1px solid #55555c;
+  border-bottom-width: 3px;
+}
+
+/* Each button gets one of the four colors, in order, repeating */
+#toolbar button:not(#toolbar-toggle):nth-of-type(4n+1) { border-bottom-color: var(--n64-red); }
+#toolbar button:not(#toolbar-toggle):nth-of-type(4n+2) { border-bottom-color: var(--n64-green); }
+#toolbar button:not(#toolbar-toggle):nth-of-type(4n+3) { border-bottom-color: var(--n64-blue); }
+#toolbar button:not(#toolbar-toggle):nth-of-type(4n+4) { border-bottom-color: var(--n64-yellow); }
+
+#toolbar button:not(#toolbar-toggle):hover {
+  background: #4a4a51;
+  color: #fff;
+}
+
+#toolbar-toggle {
+  border-color: rgba(142, 142, 149, 0.4);
+}
+
+#toolbar-toggle::before {
+  border-right-color: var(--n64-yellow);
+  border-bottom-color: var(--n64-yellow);
+}
+
+#toolbar.collapsed #toolbar-toggle {
+  border-top-color: rgba(142, 142, 149, 0.4);
+}
+
+/* ----- Backup reminder ----- */
+#backup-nudge {
+  background: rgba(22, 22, 24, 0.9);
+  color: #ffe08a;
+  border-color: var(--n64-yellow);
+}
+
+/* ----- Controls pop-up ----- */
+.modal-content {
+  /* Four-color stripe across the top of a charcoal panel */
+  background:
+    var(--n64-stripe) top / 100% 6px no-repeat,
+    linear-gradient(to bottom, #34343a 0%, #17171a 100%);
+  border: 2px solid #4d4d54;
+}
+
+#controls-modal .modal-content {
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+@keyframes modal-levitate {
+  0%, 100% { transform: translateY(0);    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6); }
+  50%      { transform: translateY(-7px); box-shadow: 0 22px 38px rgba(0, 0, 0, 0.45); }
+}
+
+.close-btn {
+  color: var(--n64-light);
+}
+
+.close-btn:hover {
+  color: var(--n64-red);
+}
+
+.instruction-box:nth-child(1) h3 { color: var(--n64-yellow); }
+.instruction-box:nth-child(2) h3 { color: #3ddc84; }
+
+ul {
+  color: #d6d6dc;
+}
+
+ul strong {
+  color: #6fa3ff;
+}
+
+.instruction-box p {
+  color: #d6d6dc;
+}
+
+a {
+  color: #3ddc84;
+}
+
+a:hover {
+  color: var(--n64-yellow);
+}
+
+/* ----- Touch layout editor ----- */
+body.edit-mode-active #edit-layout-btn {
+  background-color: rgba(255, 194, 14, 0.22);
+  border-color: var(--n64-yellow);
+  box-shadow: 0 0 12px rgba(255, 194, 14, 0.5);
+}
+
+#joystick-base::before {
+  border-color: rgba(255, 194, 14, 0.9);
+  background: rgba(255, 194, 14, 0.15);
+}
+
+#layout-panel {
+  background: rgba(24, 24, 27, 0.9);
+  border-color: #55555c;
+  color: var(--n64-light);
+}
+
+#layout-panel input[type="range"],
+#layout-panel .layout-toggle input {
+  accent-color: var(--n64-yellow);
+}
+
+#layout-select-all {
+  color: var(--n64-light);
+  border-color: #6a6a72;
+}
+
+#layout-hint {
+  color: rgba(232, 232, 236, 0.6);
+}
+
+body.edit-mode-active .touch-button.layout-selected {
+  border-color: var(--n64-yellow) !important;
+  box-shadow: 0 0 12px var(--n64-yellow);
 }
