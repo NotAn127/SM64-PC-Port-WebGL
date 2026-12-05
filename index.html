@@ -129,6 +129,7 @@
               <p id="last-backup-info">Last backup: never</p>
               <p><a href="https://notan127.github.io/SM64-PC-Port-WebGL/classic/" target="_blank">Switch to Classic Port</a></p>
               <p><a href="https://notan127.github.io/SM64-PC-Port-WebGL/Old%20Stuff/" target="_blank">Switch to Old Version</a></p>
+              <p><a href="#" onclick="ejectRom(); return false;">Eject ROM</a></p>
             </div>
           </div>
         </div>
@@ -1380,8 +1381,32 @@ selectControl(null);
         document.body.appendChild(script);
       }
 
+      // Remembers that this browser already inserted a valid ROM, so reloading
+      // the page goes straight to the game. Only a yes/no is saved, never the ROM.
+      var ROM_OK_KEY = 'sm64_rom_ok';
+      function isRomRemembered() {
+        try { return localStorage.getItem(ROM_OK_KEY) === '1'; } catch (e) { return false; }
+      }
+      function rememberRom() {
+        try { localStorage.setItem(ROM_OK_KEY, '1'); } catch (e) {}
+      }
+      // "Eject ROM" in the controls menu: forget it and show the insert screen again
+      function ejectRom() {
+        if (!confirm('Eject the ROM? You will need to insert it again to play.')) return;
+        try { localStorage.removeItem(ROM_OK_KEY); } catch (e) {}
+        location.reload();
+      }
+
       (function setupRomScreen() {
         var romScreen = document.getElementById('rom-screen');
+
+        if (isRomRemembered()) {
+          romScreen.remove();
+          document.getElementById('loading-screen').classList.remove('standby');
+          startGame();
+          return;
+        }
+
         var romInput = document.getElementById('rom-input');
         var insertBtn = document.getElementById('rom-insert-btn');
         var message = document.getElementById('rom-message');
@@ -1466,6 +1491,7 @@ selectControl(null);
             } else if (header.name !== 'SUPER MARIO 64' || header.code !== 'NSM') {
               showMessage('That ROM is "' + (header.name || 'unknown') + '", not Super Mario 64.', true);
             } else {
+              rememberRom();
               insertCartridge();
             }
           };
