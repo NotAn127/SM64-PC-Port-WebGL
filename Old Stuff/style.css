@@ -2014,3 +2014,48 @@ html.big-ui #toolbar { zoom: 1.35; }
 html.big-ui #backup-nudge, html.big-ui #rom-ui { zoom: 1.3; }
 html.big-ui #gp-hint { zoom: 1.4; }
 @media (max-height: 560px) { html.big-ui .modal-content { zoom: 1.12; } html.big-ui #toolbar { zoom: 1.1; } }
+
+:root { --sc-accent: #4a8cff; --sc-star: #ffd84a; --sc-star-glow: rgba(255, 216, 74, 0.7); --sc-text: #eef4ff; --sc-muted: rgba(220, 232, 255, 0.72); --sc-btn: rgba(10, 30, 80, 0.85); --sc-done: rgba(74, 140, 255, 0.2); }
+/* ----- Star checklist (inside the save file window) ----- */
+.save-content.showing-stars > :not(#save-stars-view):not(.close-btn) { display: none !important; }
+.save-stars-view[hidden] { display: none; }
+.save-stars-view { text-align: left; }
+.save-stars-back { margin: 0 0 8px; padding: 4px 12px; border-radius: 8px; font: inherit; font-size: 13px; cursor: pointer; border: 1px solid var(--sc-accent); background: var(--sc-btn); color: var(--sc-text); }
+.sc-head { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; margin-bottom: 6px; }
+.sc-file { font-size: 18px; font-weight: bold; color: var(--sc-text); }
+.sc-total { font-size: 16px; color: var(--sc-star); font-weight: bold; }
+.sc-bar { grid-column: 1 / 3; height: 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.45); overflow: hidden; }
+.sc-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--sc-accent), var(--sc-star)); }
+.sc-group { margin: 12px 0 4px; font-size: 13px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--sc-muted); }
+.sc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.sc-row { display: grid; grid-template-columns: 1fr auto 46px; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 8px; background: rgba(0, 0, 0, 0.3); font-size: 13px; color: var(--sc-text); }
+.sc-row.done { background: var(--sc-done); }
+.sc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-stars { display: flex; gap: 1px; }
+.sc-star { width: 16px; text-align: center; font-size: 15px; line-height: 1; color: rgba(255, 255, 255, 0.25); }
+.sc-star.on { color: var(--sc-star); text-shadow: 0 0 6px var(--sc-star-glow); }
+.sc-extra { text-align: right; font-size: 12px; color: var(--sc-muted); white-space: nowrap; }
+.sc-coin { color: #ffd84a; margin-right: 3px; font-size: 10px; vertical-align: 1px; }
+.sc-items { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.sc-item { padding: 3px 9px; border-radius: 999px; font-size: 12px; border: 1px solid rgba(255, 255, 255, 0.2); color: var(--sc-muted); }
+.sc-item.on { border-color: var(--sc-star); color: var(--sc-text); background: var(--sc-done); }
+.save-file.clickable { cursor: pointer; position: relative; transition: transform 0.12s ease, box-shadow 0.12s ease; }
+.save-file.clickable:hover, .save-file.clickable:focus-visible { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--sc-star); }
+.save-file-more { display: block; font-size: 10px; opacity: 0.75; margin-top: 2px; }
+@media (max-width: 520px) { .sc-row { grid-template-columns: 1fr auto; } .sc-extra { grid-column: 1 / 3; text-align: left; } .sc-star { width: 14px; font-size: 13px; } }
+
+/* Ready-made touch layouts */
+.layout-presets { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.25); }
+.layout-presets-label { font-size: 12px; opacity: 0.85; }
+.layout-preset-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.layout-preset-row button, #layout-preset-undo { padding: 4px 9px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.5); background: rgba(10, 30, 80, 0.85); color: #fff; font: inherit; font-size: 12px; cursor: pointer; }
+.layout-preset-row button:active { transform: scale(0.95); }
+#layout-preset-undo { align-self: flex-start; background: #ffd84a; color: #111; font-weight: bold; }
+#layout-preset-undo[hidden] { display: none; }
+body.left-handed #joystick-zone { left: auto; right: 0; }
+#layout-panel { max-height: calc(100vh - 90px); max-height: calc(100dvh - 90px); overflow-y: auto; overscroll-behavior: contain; }
+
+/* Touch layout QR code (inside info) */
+.cfg-qr-view { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; border-radius: inherit; background: linear-gradient(to bottom, #12204a, #070d22); text-align: center; overflow-y: auto; }
+.cfg-qr-view[hidden] { display: none; }
+.cfg-qr-view .save-qr-code { width: min(260px, 60vw, 55vh); }

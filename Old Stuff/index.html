@@ -18,7 +18,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 PC Web!🎩</title>
-    <link rel="stylesheet" href="style.css?v=11bc800fce" />
+    <link rel="stylesheet" href="style.css?v=54770dd9eb" />
     <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
   </head>
   <body>
@@ -128,6 +128,15 @@
       <!-- Instructions Overlay Modal -->
       <div id="controls-modal" class="modal">
         <div class="modal-content">
+          <div id="cfg-qr-view" class="cfg-qr-view gp-subview" hidden>
+            <p class="save-qr-lead">Scan this with your other device's camera to copy your touch layout there.</p>
+            <div id="cfg-qr-code" class="save-qr-code"></div>
+            <div class="save-actions">
+              <button type="button" id="cfg-qr-copy">Copy link</button>
+              <button type="button" id="cfg-qr-back" class="gp-back">Back</button>
+            </div>
+            <p class="save-small">Your save isn't included (use "save file" for that). The other device asks before changing anything.</p>
+          </div>
           <span class="close-btn" onclick="toggleInstructions()">&times;</span>
           <img src="../images/SuperMario64.png" alt="Super Mario 64" class="header-logo">
           
@@ -154,6 +163,8 @@
               <!-- Hidden until the feedback page is ready:
               <p><a href="../feedback/" target="_blank" rel="noopener">Suggestions &amp; bug reports</a></p>
               -->
+              <p>Touch layout: <a href="#" id="cfg-download">Download</a> · <a href="#" id="cfg-load">Load file</a> · <a href="#" id="cfg-qr">QR code</a> <span class="small-note">(move your buttons to another device)</span></p>
+              <input type="file" id="cfg-file" accept=".json,application/json" hidden>
               <p><a href="#" onclick="ejectRom(); return false;">Eject ROM</a></p>
             </div>
           </div>
@@ -291,6 +302,10 @@
             </div>
             <p class="save-small">The link holds a copy of this save. The other device asks before replacing its own save, and keeps that one in its history.</p>
           </div>
+          <div id="save-stars-view" class="save-stars-view gp-subview" hidden>
+            <button type="button" id="save-stars-back" class="save-stars-back gp-back">&lsaquo; Back</button>
+            <div id="save-stars-list" class="save-stars-list"></div>
+          </div>
           <div id="save-current" class="save-files"></div>
           <div class="save-actions">
             <button type="button" id="save-backup-btn">Back up</button>
@@ -391,6 +406,17 @@
             <input type="checkbox" id="touch-vibrate">
           </label>
           <button id="layout-reset-one" class="layout-only-one" type="button">Reset this button</button>
+          <div class="layout-only-all layout-presets">
+            <span class="layout-presets-label">Ready-made layouts</span>
+            <div class="layout-preset-row">
+              <button type="button" data-layout-preset="standard">Standard</button>
+              <button type="button" data-layout-preset="lefty">Left-handed</button>
+              <button type="button" data-layout-preset="compact">Compact</button>
+              <button type="button" data-layout-preset="big">Big buttons</button>
+              <button type="button" data-layout-preset="clear">See-through</button>
+            </div>
+            <button type="button" id="layout-preset-undo" hidden>Undo</button>
+          </div>
         </div>
         <button id="layout-panel-show" type="button" aria-label="Show layout options">Layout options &#9652;</button>
 
@@ -630,6 +656,8 @@ function loadTouchStyle() {
             const camDeadzone = Number(saved.camDeadzone);
             if (camDeadzone >= 0 && camDeadzone <= 50) touchStyle.camDeadzone = camDeadzone;
             touchStyle.vibrate = saved.vibrate === true;
+            touchStyle.leftHanded = saved.leftHanded === true;
+            document.body.classList.toggle('left-handed', touchStyle.leftHanded);
             touchStyle.camStick = saved.camStick === true && !!document.getElementById('camstick-container');
             touchStyle.panelHidden = saved.panelHidden === true;
             if (saved.panelPos && isFinite(saved.panelPos.x) && isFinite(saved.panelPos.y)) {
@@ -701,6 +729,91 @@ document.getElementById('layout-reset-one').addEventListener('click', () => {
     applyTouchStyle();
     saveTouchStyle();
     saveLayout();
+});
+
+// ----- Ready-made layouts -----
+// Positions are worked out from where each button sits on this screen right now, so they fit
+// phones and tablets alike. The last layout is kept for one Undo.
+const PRESET_NAMES = { standard: 'Standard', lefty: 'Left-handed', compact: 'Compact', big: 'Big buttons', clear: 'See-through' };
+let presetUndo = null, presetUndoTimer = null;
+function captureLayoutState() {
+    const pos = {};
+    controls.forEach(c => { pos[c.id] = { x: parseFloat(c.dataset.layoutX) || 0, y: parseFloat(c.dataset.layoutY) || 0 }; });
+    return { pos, style: JSON.parse(JSON.stringify(touchStyle)) };
+}
+function restoreLayoutState(state) {
+    controls.forEach(c => {
+        const p = state.pos[c.id] || { x: 0, y: 0 };
+        if (p.x || p.y) { c.dataset.layoutX = p.x; c.dataset.layoutY = p.y; }
+        else { delete c.dataset.layoutX; delete c.dataset.layoutY; }
+    });
+    Object.assign(touchStyle, state.style);
+    document.body.classList.toggle('left-handed', !!touchStyle.leftHanded);
+    applyTouchStyle(); saveTouchStyle(); saveLayout();
+}
+function applyLayoutPreset(name) {
+    presetUndo = captureLayoutState();
+    // Start from the standard spots at the standard size
+    controls.forEach(c => { delete c.dataset.layoutX; delete c.dataset.layoutY; });
+    touchStyle.sizes = {};
+    touchStyle.size = 100;
+    touchStyle.opacity = 100;
+    touchStyle.leftHanded = false;
+    applyTouchStyle();
+    const W = window.innerWidth, H = window.innerHeight;
+    const homes = {};
+    controls.forEach(c => {
+        const r = c.getBoundingClientRect();
+        if (r.width) homes[c.id] = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    });
+    // Moves a button by pixels (saved in screen percentages, like the layout editor does)
+    const shift = (c, dx, dy) => { c.dataset.layoutX = (dx / W * 100).toFixed(2); c.dataset.layoutY = (dy / H * 100).toFixed(2); };
+    if (name === 'lefty') {
+        // Mirror everything: stick on the right, buttons on the left
+        touchStyle.leftHanded = true;
+        // The C buttons move as one group so their arrows still point the right way
+        const cIds = ['touch-c-up', 'touch-c-down', 'touch-c-left', 'touch-c-right'].filter(id => homes[id]);
+        const cMid = cIds.length ? cIds.reduce((sum, id) => sum + homes[id].x, 0) / cIds.length : 0;
+        controls.forEach(c => {
+            const h = homes[c.id]; if (!h) return;
+            shift(c, cIds.indexOf(c.id) !== -1 ? W - 2 * cMid : W - 2 * h.x, 0);
+        });
+    } else if (name === 'compact') {
+        // Smaller and tucked toward the corners, so more of the game shows
+        touchStyle.size = 80;
+        touchStyle.opacity = 80;
+        controls.forEach(c => {
+            const h = homes[c.id]; if (!h) return;
+            const toEdgeX = h.x < W / 2 ? -h.x : W - h.x;
+            const toEdgeY = H - h.y;
+            shift(c, toEdgeX * 0.18, toEdgeY * 0.18);
+        });
+    } else if (name === 'big') {
+        // Bigger buttons, spread a little apart so they don't overlap
+        touchStyle.size = 120;
+        controls.forEach(c => {
+            const h = homes[c.id]; if (!h) return;
+            const fromEdgeX = h.x < W / 2 ? h.x : W - h.x;
+            shift(c, (h.x < W / 2 ? 1 : -1) * Math.min(40, fromEdgeX * 0.12), -Math.min(30, (H - h.y) * 0.1));
+        });
+    } else if (name === 'clear') {
+        touchStyle.opacity = 45;
+        touchStyle.size = 95;
+    }
+    document.body.classList.toggle('left-handed', !!touchStyle.leftHanded);
+    applyTouchStyle(); saveTouchStyle(); saveLayout();
+    controls.forEach(c => playAnimation(c, 'layout-reset-flash'));
+    const undo = document.getElementById('layout-preset-undo');
+    undo.textContent = 'Undo ' + PRESET_NAMES[name];
+    undo.hidden = false;
+    clearTimeout(presetUndoTimer);
+    presetUndoTimer = setTimeout(() => { undo.hidden = true; }, 8000);
+}
+document.querySelectorAll('[data-layout-preset]').forEach(btn => btn.addEventListener('click', () => applyLayoutPreset(btn.dataset.layoutPreset)));
+document.getElementById('layout-preset-undo').addEventListener('click', () => {
+    if (presetUndo) restoreLayoutState(presetUndo);
+    presetUndo = null;
+    document.getElementById('layout-preset-undo').hidden = true;
 });
 
 // Vibration is an Android feature (iPhone browsers don't offer it), so only show it there
@@ -2011,7 +2124,9 @@ selectControl(null);
       })();
     </script>
     <script src="../libs/qrcode.js"></script>
-    <script src="../libs/save-tools.js"></script>
+    <script src="../libs/star-checklist.js?v=54bacc2053"></script>
+    <script src="../libs/save-tools.js?v=33c6312181"></script>
+    <script src="../libs/layout-backup.js?v=0788e1bd75"></script>
     <script src="../libs/gamepad-menu.js?v=9ecbaa575c"></script>
     <script>
       function updateBigUiLink() { var l = document.getElementById('big-ui-link'); if (l) l.textContent = 'Bigger text: ' + (isBigUi() ? 'on' : 'off'); }

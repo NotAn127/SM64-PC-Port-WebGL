@@ -102,6 +102,7 @@ function renderSaveWindow() {
       box.appendChild(chip);
     });
   }
+  if (typeof makeFileChipsOpenStars === 'function') makeFileChipsOpenStars();
   document.getElementById('save-last-backup').textContent = 'Last backup: ' + describeLastBackup();
 
   var list = document.getElementById('save-history-list');
@@ -254,6 +255,7 @@ function toggleSaveWindow() {
     recordSaveSnapshot();
     renderSaveWindow();
     showSaveQr(false);
+    if (typeof showStarChecklist === 'function') showStarChecklist(null);
     document.querySelectorAll('.modal').forEach(function(m) { if (m !== modal) m.style.display = 'none'; });
   }
   modal.style.display = open ? 'flex' : 'none';
