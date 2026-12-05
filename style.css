@@ -1,0 +1,650 @@
+@font-face {
+  font-family: "Mario64";
+  src: url(fonts/Mario64.ttf) format("truetype");
+}
+
+@font-face {
+  font-family: "Mario64DS";
+  src: url(fonts/Super-Mario-64-DS.ttf) format("truetype");
+  font-weight: normal;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body, html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #000;
+  font-family: "Mario64", sans-serif;
+  color: #fff;
+}
+
+#game-container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #000;
+  overflow: hidden;
+}
+
+canvas.emscripten {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border: none;
+}
+
+/* Loading Screen */
+#loading-screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 55; /* above the touch controls, below the toolbar */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  background: radial-gradient(circle at center, #000a3a 0%, #000 70%);
+  transition: opacity 0.5s ease;
+}
+
+#loading-screen.done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-logo {
+  width: min(320px, 70vw);
+  height: auto;
+}
+
+#loading-track {
+  width: min(360px, 80vw);
+  height: 14px;
+  border: 1px solid #00aeff;
+  border-radius: 999px;
+  background: rgba(0, 174, 255, 0.12);
+  overflow: hidden;
+}
+
+#loading-bar {
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #00aeff, #00e5ff);
+  box-shadow: 0 0 10px #00e5ff;
+  transition: width 0.2s ease-out;
+}
+
+#loading-text {
+  color: #00e5ff;
+  font-size: 18px;
+  letter-spacing: 1px;
+  text-align: center;
+  max-width: 80vw;
+}
+
+#loading-screen.error #loading-bar {
+  width: 100% !important;
+  background: #ff3b3b;
+  box-shadow: none;
+}
+
+#loading-screen.error #loading-text {
+  color: #ff6b6b;
+}
+
+/* Toolbar Controls
+   Sizes scale with the screen's smaller side (vmin), so the bar is compact on
+   phones and roomier on tablets and computers, within sensible limits. */
+#toolbar {
+  --bar-top: max(6px, env(safe-area-inset-top));
+  --bar-font: clamp(10px, calc(1.6vmin + 4px), 14px);
+  position: absolute;
+  top: var(--bar-top);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 1vmin, 8px);
+  max-width: calc(100vw - 24px);
+  padding: clamp(3px, 0.8vmin, 6px) clamp(5px, 1.2vmin, 10px);
+  background: rgba(0, 0, 20, 0.6);
+  border: 1px solid rgba(0, 174, 255, 0.25);
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0.3;
+  transition: opacity 0.2s ease, transform 0.25s ease;
+}
+
+#toolbar:hover,
+#toolbar:focus-within {
+  opacity: 1;
+}
+
+#toolbar button:not(#toolbar-toggle) {
+  background: linear-gradient(to bottom, #0a14b8, #020094);
+  color: #00e5ff;
+  border: 1px solid #00aeff;
+  padding: clamp(3px, 0.7vmin, 6px) clamp(7px, 1.4vmin, 12px);
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--bar-font);
+  line-height: 1.1;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.08s ease;
+}
+
+#toolbar button:not(#toolbar-toggle):hover {
+  background: #00aeff;
+  color: #000;
+}
+
+#toolbar button:not(#toolbar-toggle):active {
+  transform: scale(0.94);
+}
+
+/* Narrow screens (phones held upright): labels may wrap onto two lines */
+@media (max-width: 520px) {
+  #toolbar button:not(#toolbar-toggle) {
+    white-space: normal;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+/* Pull tab hanging under the middle of the bar */
+#toolbar-toggle {
+  position: absolute;
+  top: calc(100% + 1px); /* just below the bar's bottom border */
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 16px;
+  padding: 0;
+  background: rgba(0, 0, 20, 0.6);
+  border: 1px solid rgba(0, 174, 255, 0.35);
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Bigger invisible touch area so the small tab is easy to hit */
+#toolbar-toggle::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  bottom: -10px;
+  left: -12px;
+  right: -12px;
+}
+
+/* Chevron: points up (hide) while the bar is shown */
+#toolbar-toggle::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid #00e5ff;
+  border-bottom: 2px solid #00e5ff;
+  transform: translate(-50%, -25%) rotate(-135deg);
+  transition: transform 0.25s ease;
+}
+
+/* Hidden: the bar slides up off the screen, leaving only the tab */
+#toolbar.collapsed {
+  transform: translate(-50%, calc(-100% - var(--bar-top)));
+  opacity: 0.55;
+}
+
+#toolbar.collapsed:hover {
+  opacity: 1;
+}
+
+/* ...and the chevron flips to point down (show) */
+#toolbar.collapsed #toolbar-toggle::before {
+  transform: translate(-50%, -75%) rotate(45deg);
+}
+
+/* Nothing in the hidden bar can be tapped by accident */
+#toolbar.collapsed button:not(#toolbar-toggle) {
+  visibility: hidden;
+}
+
+/* Instructions Modal */
+.modal {
+  display: none;
+  position: absolute;
+  z-index: 100;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.8);
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-content {
+  background: linear-gradient(to bottom, #000000 0%, #020094 100%);
+  border: 2px solid #00aeff;
+  border-radius: 25px;
+  padding: 20px;
+  width: 90%;
+  max-width: 700px;
+  position: relative;
+  text-align: center;
+}
+
+.close-btn {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  font-size: 2rem;
+  color: #fff;
+  cursor: pointer;
+}
+
+.header-logo {
+  max-width: 200px;
+  height: auto;
+  margin-bottom: 15px;
+}
+
+.instructions-grid {
+  display: flex;
+  gap: 20px;
+  text-align: left;
+}
+
+.instruction-box {
+  flex: 1;
+}
+
+h3 {
+  color: #00bfff;
+  margin-top: 0;
+}
+
+ul {
+  padding-left: 20px;
+  color: #00d0ff;
+  line-height: 1.6;
+}
+
+a {
+  color: #09ff00;
+}
+
+/* Touch Control Containers */
+#touch-controls {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* Reset t-btn defaults */
+.t-btn {
+  pointer-events: auto;
+  position: absolute;
+  background-color: transparent;
+  border: none;
+  color: transparent;
+  border-radius: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+
+/* Joystick Setup */
+#joystick-container {
+  position: absolute;
+  bottom: 40px;
+  left: 40px;
+  width: 140px;
+  height: 140px;
+  pointer-events: auto;
+}
+
+#joystick-base {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background-color: transparent;
+  border: none;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.15);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.5);
+  transition: background-color 0.1s, box-shadow 0.1s;
+}
+
+/* Joystick lights up a little while in use */
+#joystick-base.active {
+  background-color: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.8), 0 0 14px rgba(255, 255, 255, 0.25);
+}
+
+#joystick-knob {
+  width: 60px;
+  height: 60px;
+  position: absolute;
+  top: calc(50% - 30px);
+  left: calc(50% - 30px);
+  transform: translate(0px, 0px);
+  pointer-events: none;
+  background-color: rgba(200, 200, 200, 0.8);
+  border: none;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+#joystick-base.active #joystick-knob {
+  background-color: rgba(235, 235, 235, 0.92);
+}
+
+/* Action Button Container */
+#touch-actions {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  width: 250px;
+  height: 250px;
+}
+
+/* Action Button Positions & Sizes */
+.action-a { bottom: 10px; right: 10px; width: 60px; height: 60px; }
+.action-b { bottom: 10px; right: 80px; width: 50px; height: 50px; }
+.action-z { bottom: 80px; right: 10px; width: 50px; height: 50px; }
+.action-r { top: 0px; right: 10px; width: 70px; height: 40px; }
+.action-start { top: 0px; right: 90px; width: 70px; height: 35px; }
+
+/* C-Button Positions */
+.action-c-u { bottom: 130px; right: 120px; width: 40px; height: 40px; }
+.action-c-d { bottom: 50px; right: 120px; width: 40px; height: 40px; }
+.action-c-l { bottom: 90px; right: 160px; width: 40px; height: 40px; }
+.action-c-r { bottom: 90px; right: 80px; width: 40px; height: 40px; }
+
+/* ===== Buttons drawn in CSS (sharp at any size), N64 color scheme =====
+   The face is a pseudo-element so the pressed effect can shrink it without
+   touching the button's own transform (used for position and size). */
+.t-btn::before,
+.t-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: inherit;
+  transition: transform 0.06s ease-out, filter 0.06s ease-out, box-shadow 0.06s ease-out;
+}
+
+/* Face: domed plastic look (highlight top-left, darker edge) */
+.t-btn::before {
+  background: radial-gradient(circle at 35% 30%, var(--btn-light) 0%, var(--btn-base) 55%, var(--btn-dark) 100%);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.22), 0 3px 6px rgba(0, 0, 0, 0.35);
+}
+
+/* Label, in the website's Mario64 font */
+.t-btn::after {
+  content: var(--btn-label, "");
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-family: "Mario64", Arial, sans-serif;
+  font-size: var(--btn-font, 18px);
+  letter-spacing: 1px;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), 0 0 3px rgba(0, 0, 0, 0.35);
+  padding-top: 2px; /* the font sits a little high */
+}
+
+.t-btn { border-radius: 50%; }
+.action-start { border-radius: 999px; } /* pill */
+.action-r { border-radius: 10px 10px 8px 8px; } /* shoulder button */
+
+/* Colors: light (highlight), base, dark (edge), glow (when pressed) */
+.action-a {
+  --btn-light: rgba(120, 165, 255, 0.92); --btn-base: rgba(30, 90, 215, 0.85);
+  --btn-dark: rgba(15, 50, 140, 0.88); --btn-glow: rgba(70, 130, 255, 0.95);
+  --btn-label: "A"; --btn-font: 26px;
+}
+.action-b {
+  --btn-light: rgba(120, 220, 140, 0.92); --btn-base: rgba(25, 150, 65, 0.85);
+  --btn-dark: rgba(10, 90, 35, 0.88); --btn-glow: rgba(50, 200, 95, 0.95);
+  --btn-label: "B"; --btn-font: 21px;
+}
+.action-start {
+  --btn-light: rgba(255, 125, 125, 0.92); --btn-base: rgba(205, 35, 35, 0.85);
+  --btn-dark: rgba(130, 15, 15, 0.88); --btn-glow: rgba(245, 70, 70, 0.95);
+  --btn-label: "START"; --btn-font: 12px;
+}
+.action-z, .action-r {
+  --btn-light: rgba(155, 155, 160, 0.92); --btn-base: rgba(85, 85, 92, 0.85);
+  --btn-dark: rgba(45, 45, 50, 0.88); --btn-glow: rgba(210, 210, 220, 0.85);
+  --btn-font: 20px;
+}
+.action-z { --btn-label: "Z"; }
+.action-r { --btn-label: "R"; --btn-font: 18px; }
+
+/* C buttons: yellow with a dark triangle (drawn as a shape, so no font or emoji issues) */
+.action-c-u, .action-c-d, .action-c-l, .action-c-r {
+  --btn-light: rgba(255, 238, 130, 0.92); --btn-base: rgba(240, 190, 20, 0.85);
+  --btn-dark: rgba(165, 120, 0, 0.88); --btn-glow: rgba(255, 215, 50, 0.95);
+}
+.action-c-u::after, .action-c-d::after, .action-c-l::after, .action-c-r::after {
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 42%;
+}
+.action-c-u::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpolygon points='5,1.5 9.2,8.5 0.8,8.5' fill='%235a4300'/%3E%3C/svg%3E"); }
+.action-c-d::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpolygon points='5,8.5 9.2,1.5 0.8,1.5' fill='%235a4300'/%3E%3C/svg%3E"); }
+.action-c-l::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpolygon points='1.5,5 8.5,0.8 8.5,9.2' fill='%235a4300'/%3E%3C/svg%3E"); }
+.action-c-r::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpolygon points='8.5,5 1.5,0.8 1.5,9.2' fill='%235a4300'/%3E%3C/svg%3E"); }
+
+/* Pressed: shrinks slightly, brightens and glows while held */
+.t-btn.pressed::before {
+  transform: scale(0.88);
+  filter: brightness(1.3);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3), 0 0 14px var(--btn-glow);
+}
+
+.t-btn.pressed::after {
+  transform: scale(0.88);
+}
+
+/* Styling for the Edit and Reset icons */
+.layout-icon {
+    position: absolute;
+    z-index: 9999;
+    width: 45px;
+    height: 45px;
+    background-color: rgba(255, 255, 255, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    color: white;
+    font-size: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    pointer-events: auto;
+    touch-action: manipulation;
+}
+
+/* Pin them to the top right of the screen */
+#edit-layout-btn {
+    top: 20px;
+    right: 20px;
+}
+
+#reset-layout-btn {
+    top: 20px;
+    right: 75px; /* Sits exactly to the left of the pencil */
+}
+
+/* Dragging visuals for your game controls */
+.touch-button {
+    touch-action: none; /* Prevents screen scrolling on mobile while dragging */
+    position: absolute;
+    pointer-events: auto;
+}
+
+/* What the buttons look like while Edit Mode is active */
+body.edit-mode-active .touch-button {
+    border: 2px dashed rgba(255, 255, 255, 0.8) !important;
+    background-color: rgba(255, 255, 255, 0.4) !important;
+    cursor: grab;
+}
+
+body.edit-mode-active .touch-button:active {
+    cursor: grabbing;
+}
+
+/* Size & Opacity panel (Edit Mode only) */
+#layout-panel {
+    display: none;
+    position: absolute;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    width: min(320px, 80vw);
+    padding: 12px 18px;
+    flex-direction: column;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.75);
+    border: 1px solid #00aeff;
+    border-radius: 16px;
+    color: #00e5ff;
+    font-size: 16px;
+    pointer-events: auto;
+    touch-action: manipulation;
+}
+
+body.edit-mode-active #layout-panel {
+    display: flex;
+}
+
+#layout-panel label {
+    display: flex;
+    justify-content: space-between;
+}
+
+#layout-panel input[type="range"] {
+    width: 100%;
+    accent-color: #00e5ff;
+    margin: 0 0 6px;
+}
+
+#layout-selection {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #fff;
+}
+
+#layout-select-all {
+    visibility: hidden;
+    font-family: inherit;
+    font-size: 13px;
+    color: #00e5ff;
+    background: transparent;
+    border: 1px solid #00aeff;
+    border-radius: 10px;
+    padding: 3px 10px;
+    cursor: pointer;
+}
+
+#layout-hint {
+    font-size: 12px;
+    color: rgba(0, 229, 255, 0.6);
+    margin-bottom: 4px;
+}
+
+#layout-panel .layout-toggle {
+    align-items: center;
+    cursor: pointer;
+}
+
+#layout-panel .layout-toggle input {
+    width: 20px;
+    height: 20px;
+    accent-color: #00e5ff;
+    margin: 0;
+}
+
+/* The button picked for its own size */
+body.edit-mode-active .touch-button.layout-selected {
+    border: 2px solid #00e5ff !important;
+    box-shadow: 0 0 12px #00e5ff;
+}
+
+/* Floating joystick touch area: left half of the screen, under the buttons */
+#joystick-zone {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50%;
+    height: 100%;
+    pointer-events: auto;
+    touch-action: none;
+}
+
+body.floating-joystick:not(.edit-mode-active) #joystick-zone {
+    display: block;
+}
+
+/* Controls pop-up: pops in, then gently levitates */
+#controls-modal .modal-content {
+    animation:
+        modal-pop 0.35s ease-out,
+        modal-levitate 4s ease-in-out 0.35s infinite;
+    box-shadow: 0 12px 28px rgba(0, 174, 255, 0.28);
+}
+
+@keyframes modal-pop {
+    from { opacity: 0; transform: translateY(12px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* As it rises, its glow underneath spreads and softens, like it's floating higher */
+@keyframes modal-levitate {
+    0%, 100% { transform: translateY(0);    box-shadow: 0 12px 28px rgba(0, 174, 255, 0.28); }
+    50%      { transform: translateY(-7px); box-shadow: 0 22px 38px rgba(0, 174, 255, 0.16); }
+}
+
+/* Respect players who turn off animations in their phone settings */
+@media (prefers-reduced-motion: reduce) {
+    #controls-modal .modal-content {
+        animation: none;
+    }
+}
