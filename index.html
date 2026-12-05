@@ -19,7 +19,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
-    <link rel="stylesheet" href="style.css?v=dd77c1df1c" />
+    <link rel="stylesheet" href="style.css?v=ed6018ed98" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <!-- Add to Home Screen: opens full screen like an app (Android and iPhone) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -29,6 +29,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="SM64 Plus">
     <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png">
+    <!-- QR codes for moving a save to another device (qrcode-generator by Kazuhiko Arase, MIT) -->
+    <script src="libs/qrcode.js" defer></script>
   </head>
   <body>
 
@@ -101,6 +103,14 @@
             <div id="rom-title">Insert your ROM to play</div>
             <button id="rom-insert-btn" type="button">Insert ROM</button>
             <div id="rom-hint">or drop a .z64, .n64 or .v64 file here</div>
+            <div id="rom-req" class="rom-req">
+              <span class="rom-req-label">You need:</span>
+              <span class="rom-chip">Super Mario 64 (USA)</span><span class="rom-chip">Original, not modded</span><span class="rom-chip">.z64 / .n64 / .v64 &middot; 8 MB</span>
+              <details class="rom-req-more"><summary>More about the ROM</summary>
+                <p>Make it from your own cartridge. It has to be the unmodified US version, because the game files here are locked to it: Japanese, European, Shindou and hacked ROMs won't unlock them. Any byte order works (.z64, .n64 or .v64).</p>
+                <p class="rom-sha">SHA-1: 9bef1128717f958171a4afac3ed78ee2bb4e86ce</p>
+              </details>
+            </div>
             <div id="rom-message" role="status" aria-live="polite"></div>
             <div id="rom-note">Your ROM unlocks the game right here in your browser. It's never uploaded.</div>
             <div id="rom-credits">
@@ -316,13 +326,34 @@
       <div id="save-modal" class="modal" onclick="if (event.target === this) toggleSaveWindow()">
         <div class="modal-content save-content" role="dialog" aria-labelledby="save-title">
           <span class="close-btn" onclick="toggleSaveWindow()" aria-label="Close">&times;</span>
+          <button type="button" id="save-qr-btn" class="save-qr-btn" aria-label="Move this save to another device with a QR code" title="QR code: move this save to another device">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM5 5v4h4V5zM13 3h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zM13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3zM15.5 15.5h3v3h-3z"/></svg>
+          </button>
           <h2 id="save-title" class="save-title">Save File</h2>
+          <div id="save-qr-view" class="save-qr-view" hidden>
+            <p class="save-qr-lead">Scan this with your other device's camera to copy your save there.</p>
+            <div id="save-qr-code" class="save-qr-code"></div>
+            <p id="save-qr-summary" class="save-small"></p>
+            <div class="save-actions">
+              <button type="button" id="save-qr-copy">Copy link</button>
+              <button type="button" id="save-qr-back">Back</button>
+            </div>
+            <p class="save-small">The link holds a copy of this save. The other device asks before replacing its own save, and keeps that one in its history.</p>
+          </div>
           <div id="save-current" class="save-files"></div>
           <div class="save-actions">
             <button type="button" id="save-backup-btn">Back up</button>
             <button type="button" id="save-load-btn">Load a backup</button>
           </div>
           <p id="save-last-backup" class="save-small">Last backup: never</p>
+          <details class="save-paste">
+            <summary>Got a save link from another device?</summary>
+            <div class="save-paste-row">
+              <input type="text" id="save-paste-input" placeholder="Paste the save link here" autocomplete="off" spellcheck="false">
+              <button type="button" id="save-paste-load">Load</button>
+            </div>
+            <p class="save-small">Useful on iPhone: a home screen app can't open links, so copy the link in Safari and paste it here.</p>
+          </details>
           <h3 class="save-history-title">Save history</h3>
           <p class="save-small">Kept automatically every time the game saves (the last 10). Restore one to go back to it.</p>
           <ul id="save-history-list" class="save-history"></ul>
@@ -2350,12 +2381,106 @@ selectControl(null);
         location.reload();
       }
 
+      // ----- Moving a save with a QR code or link -----
+      // The 512-byte save is compressed (mostly zeros) and put after #save= in a link to
+      // this site. Opening the link on another device offers to load it.
+      function b64urlEncode(bytes) {
+        var bin = ''; for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+      function b64urlDecode(text) {
+        var b = text.replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '=';
+        var bin = atob(b), out = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+      function streamBytes(bytes, transform) {
+        return new Response(new Blob([bytes]).stream().pipeThrough(transform)).arrayBuffer().then(function(b) { return new Uint8Array(b); });
+      }
+      function makeSaveLink(data) {
+        var bytes = saveBytes(data);
+        var base = location.href.split('#')[0].split('?')[0];
+        if (typeof CompressionStream === 'undefined') return Promise.resolve(base + '#save=r.' + b64urlEncode(bytes));
+        return streamBytes(bytes, new CompressionStream('deflate-raw')).then(function(z) { return base + '#save=z.' + b64urlEncode(z); });
+      }
+      function readSaveLink(text) {
+        var m = String(text).match(/save=([rz])\.([A-Za-z0-9_-]+)/);
+        if (!m) return Promise.reject(new Error('no-save'));
+        var raw = b64urlDecode(m[2]);
+        var p = m[1] === 'z' ? streamBytes(raw, new DecompressionStream('deflate-raw')) : Promise.resolve(raw);
+        return p.then(function(bytes) {
+          if (bytes.length !== 512) throw new Error('bad-save');
+          var bin = ''; for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+          return btoa(bin);
+        });
+      }
+      // Loads a save from a link, after asking. reloadAfter: restart the game to load it
+      function importSaveLink(text, reloadAfter) {
+        return readSaveLink(text).then(function(data) {
+          if (data === currentSaveData()) { alert('That save is already the one on this device.'); return false; }
+          if (!confirm('Load this save from your other device?\n\n' + summaryText(saveSummary(data)) +
+                       '\n\nThe save on this device stays in its save history, so you can switch back.')) return false;
+          recordSaveSnapshot();
+          localStorage.setItem(SAVE_KEY, data);
+          var h = readSaveHistory(); h.unshift({ t: Date.now(), d: data }); writeSaveHistory(h);
+          if (reloadAfter) location.reload();
+          return true;
+        }).catch(function(err) {
+          alert(err && err.message === 'no-save' ? "That doesn't look like a save link." : "That save link is damaged or incomplete. Try copying it again.");
+          return false;
+        });
+      }
+      // Opened from a save link: offer it before the game starts (no restart needed)
+      var pendingSaveImport = Promise.resolve();
+      if (/[#&]save=/.test(location.hash)) {
+        var incoming = location.hash;
+        history.replaceState(null, '', location.href.split('#')[0]);
+        pendingSaveImport = importSaveLink(incoming, false); // the game waits for this
+      }
+
+      function showSaveQr(show) {
+        var view = document.getElementById('save-qr-view');
+        var parts = ['save-current', 'save-last-backup'].map(function(id) { return document.getElementById(id); });
+        var others = document.querySelectorAll('#save-modal .save-actions:not(#save-qr-view .save-actions), #save-modal .save-paste, #save-modal .save-history-title, #save-modal .save-history, #save-modal .save-history-title + .save-small');
+        view.hidden = !show;
+        parts.concat(Array.from(others)).forEach(function(el) { if (el && !view.contains(el)) el.hidden = show; });
+        document.getElementById('save-qr-btn').classList.toggle('active', show);
+        if (!show) return;
+        var data = currentSaveData(), box = document.getElementById('save-qr-code');
+        box.innerHTML = '';
+        if (!data) { box.innerHTML = '<p class="save-small">No save yet. Play until the game saves first.</p>'; return; }
+        document.getElementById('save-qr-summary').textContent = summaryText(saveSummary(data));
+        makeSaveLink(data).then(function(link) {
+          view.dataset.link = link;
+          if (typeof qrcode !== 'function') { box.innerHTML = '<p class="save-small">The QR code couldn\'t load. Use Copy link instead.</p>'; return; }
+          var qr = qrcode(0, 'M'); qr.addData(link); qr.make();
+          box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 3, scalable: true, alt: 'QR code for your save' });
+        });
+      }
+      document.getElementById('save-qr-btn').addEventListener('click', function() {
+        showSaveQr(document.getElementById('save-qr-view').hidden);
+      });
+      document.getElementById('save-qr-back').addEventListener('click', function() { showSaveQr(false); });
+      document.getElementById('save-qr-copy').addEventListener('click', function() {
+        var link = document.getElementById('save-qr-view').dataset.link, btn = this;
+        if (!link) return;
+        function done() { btn.textContent = 'Copied!'; setTimeout(function() { btn.textContent = 'Copy link'; }, 1500); }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, function() { prompt('Copy this link:', link); });
+        else prompt('Copy this link:', link);
+      });
+      document.getElementById('save-paste-load').addEventListener('click', function() {
+        var input = document.getElementById('save-paste-input');
+        if (!input.value.trim()) return;
+        importSaveLink(input.value.trim(), true);
+      });
+
       function toggleSaveWindow() {
         var modal = document.getElementById('save-modal');
         var open = modal.style.display !== 'flex';
         if (open) {
           recordSaveSnapshot();
           renderSaveWindow();
+          showSaveQr(false);
           document.querySelectorAll('.modal').forEach(function(m) { if (m !== modal) m.style.display = 'none'; });
         }
         modal.style.display = open ? 'flex' : 'none';
@@ -3245,6 +3370,7 @@ selectControl(null);
         gameStarted = true;
         unlockGame(rom)
           .then(loadTexturePackFiles) // the player's own texture pack, if they added one
+          .then(function() { return pendingSaveImport; }) // a save link being loaded goes in first
           .then(function() {
             setLoadingProgress(0.98, 'Starting...');
             var script = document.createElement('script');

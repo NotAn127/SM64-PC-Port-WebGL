@@ -73,6 +73,7 @@ If `tools/skyconv` crashes with "buffer overflow detected" while building, rebui
 
 - [Super Mario 64 Plus](https://github.com/MorsGames/sm64plus) by MorsGames, a fork of [sm64-port](https://github.com/sm64-port/sm64-port), based on the [Super Mario 64 decompilation](https://github.com/n64decomp/sm64).
 - The idea of locking the build with the ROM comes from [sm64-binds](https://github.com/Gumbo64/sm64-binds).
+- QR codes: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT), in `libs/qrcode.js`.
 - Web version and site by NotAn127 and Claude (Anthropic).
 
 Super Mario 64 is © Nintendo. This is a fan project, not affiliated with or endorsed by Nintendo.

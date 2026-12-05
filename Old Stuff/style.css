@@ -1859,3 +1859,41 @@ html.device-desktop:not(.touch-forced) [data-quick="touch"],
 html.device-desktop:not(.touch-forced) [data-quick="edit"] {
   display: none !important;
 }
+
+/* Insert screen: which ROM is needed */
+.rom-req {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 5px 6px;
+  max-width: min(520px, 88vw);
+  font-size: 12px;
+}
+.rom-req-label { color: rgba(255, 255, 255, 0.7); }
+.rom-chip {
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  white-space: nowrap;
+}
+.rom-req-more { flex-basis: 100%; text-align: center; color: rgba(255, 255, 255, 0.75); }
+.rom-req-more summary { cursor: pointer; text-decoration: underline; font-size: 12px; list-style: none; }
+.rom-req-more summary::-webkit-details-marker { display: none; }
+.rom-req-more p {
+  margin: 6px auto 0;
+  max-width: 460px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.55);
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: left;
+}
+.rom-req-more .rom-sha { margin-top: 4px; font-size: 10.5px; word-break: break-all; color: rgba(255, 255, 255, 0.6); }
+@media (orientation: landscape) and (max-height: 520px) {
+  .rom-req { max-width: 40vw; font-size: 11px; }
+  .rom-chip { padding: 1px 7px; }
+}

@@ -18,7 +18,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Classic Web!🎩</title>
-    <link rel="stylesheet" href="../Old%20Stuff/style.css?v=a0a33e68dd" />
+    <link rel="stylesheet" href="../Old%20Stuff/style.css?v=42db8ac8a1" />
     <!-- N64-colored theme for the classic port (colors only) -->
     <link rel="stylesheet" href="style.css?v=0ecfb378b3" />
     <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
@@ -94,6 +94,13 @@
             <div id="rom-title">Insert your ROM to play</div>
             <button id="rom-insert-btn" type="button">Insert ROM</button>
             <div id="rom-hint">or drop a .z64, .n64 or .v64 file here</div>
+            <div id="rom-req" class="rom-req">
+              <span class="rom-req-label">You need:</span>
+              <span class="rom-chip">A Super Mario 64 ROM</span><span class="rom-chip">Any region</span><span class="rom-chip">.z64 / .n64 / .v64 &middot; 8 MB</span>
+              <details class="rom-req-more"><summary>More about the ROM</summary>
+                <p>Make it from your own cartridge. This version only checks that it's Super Mario 64 (USA, Japan or Europe all work), in any byte order. Want SM64 Plus on the main port? That one needs the unmodified US ROM.</p>
+              </details>
+            </div>
             <div id="rom-message" role="status" aria-live="polite"></div>
             <div id="rom-note">Your ROM is only checked on your device. It's never uploaded.</div>
           </div>
