@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
-    <link rel="stylesheet" href="style.css?v=b20841accd" />
+    <link rel="stylesheet" href="style.css?v=d8bb6d61a0" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <!-- Add to Home Screen: opens full screen like an app (Android and iPhone) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -110,8 +110,7 @@
         <button id="btn-settings" onclick="toggleSettings()">settings</button>
         <button id="btn-other-ports" onclick="togglePorts()">other ports</button>
         <button id="btn-versions" onclick="toggleVersions()">versions</button>
-        <button id="btn-export-save" onclick="exportSave()">backup save</button>
-        <button id="btn-import-save" onclick="document.getElementById('file-input').click()">load save</button>
+        <button id="btn-save" onclick="toggleSaveWindow()">save file</button>
         <button id="btn-touch">toggle touch</button>
         <button id="btn-report" onclick="toggleReport()">report</button>
         <input type="file" id="file-input" style="display:none;" onchange="importSave(event)" accept=".bin">
@@ -148,7 +147,7 @@
               <h3>Features & Info</h3>
               <p>This is <a href="https://github.com/MorsGames/sm64plus" target="_blank" rel="noopener">Super Mario 64 Plus</a> by MorsGames, built for the web and unlocked by your own ROM. Web version by NotAn127 and Claude (Anthropic).</p>
               <p>Gamepad Supported, just plug in and play.</p>
-              <p>Your progress saves automatically. Use "backup save" to keep a copy or move it to another device.</p>
+              <p>Your progress saves automatically. Open "save file" to back it up, load a backup, or go back to an earlier save.</p>
               <p id="last-backup-info">Last backup: never</p>
               <p id="install-info"><a href="#" id="install-link">Add to Home Screen</a> <span id="install-help"></span></p>
               <p><a href="feedback/" target="_blank" rel="noopener">Suggestions &amp; bug reports</a></p>
@@ -294,6 +293,23 @@
             </div>
           </div>
           <p class="versions-note">All versions share the same save file, so your progress comes with you.</p>
+        </div>
+      </div>
+
+      <!-- Save file pop-up: backup, load, and automatic save history -->
+      <div id="save-modal" class="modal" onclick="if (event.target === this) toggleSaveWindow()">
+        <div class="modal-content save-content" role="dialog" aria-labelledby="save-title">
+          <span class="close-btn" onclick="toggleSaveWindow()" aria-label="Close">&times;</span>
+          <h2 id="save-title" class="save-title">Save File</h2>
+          <div id="save-current" class="save-files"></div>
+          <div class="save-actions">
+            <button type="button" id="save-backup-btn">Back up</button>
+            <button type="button" id="save-load-btn">Load a backup</button>
+          </div>
+          <p id="save-last-backup" class="save-small">Last backup: never</p>
+          <h3 class="save-history-title">Save history</h3>
+          <p class="save-small">Kept automatically every time the game saves (the last 10). Restore one to go back to it.</p>
+          <ul id="save-history-list" class="save-history"></ul>
         </div>
       </div>
 
@@ -1265,6 +1281,15 @@ selectControl(null);
           FS.writeFile(path, t.subarray(base + f[1], base + f[1] + f[2]));
         });
         unlockedGame.textures = null; // free the memory
+        // The player's texture pack goes on top, replacing the matching game textures
+        if (customTextureFiles) {
+          customTextureFiles.forEach(function(f) {
+            var path = '/gfx/' + f.path;
+            FS.mkdirTree(path.substring(0, path.lastIndexOf('/')));
+            FS.writeFile(path, f.data);
+          });
+          customTextureFiles = null;
+        }
         FS.writeFile('/settings.ini', loadPlusSettings());
         keepPlusSettings();
       }
@@ -1304,6 +1329,12 @@ selectControl(null);
       // because SM64 Plus only reads its settings when it starts.
       var PLUS_SETTINGS = [{"title":"Audio","items":[{"k":"overall_volume","n":"Overall Volume","d":"Sets the base volume for the game's audio output.","eb":-1,"db":-1,"t":"pct","def":1,"g":"FLOAT"},{"k":"music_volume","n":"Music Volume","d":"Sets the volume of the in-game background music.","eb":0,"db":-1,"t":"pct","def":1,"g":"FLOAT"},{"k":"jingle_volume","n":"Jingle Volume","d":"Sets the volume of various in-game jingles.","eb":0,"db":-1,"t":"pct","def":1,"g":"FLOAT"},{"k":"sound_volume","n":"Sound Volume","d":"Sets the volume of the sound effects.","eb":0,"db":-1,"t":"pct","def":1,"g":"FLOAT"}]},{"title":"Graphics","items":[{"k":"internal_resolution","n":"Internal Resolution","d":"Sets the multiplier for the internal resolution. 1x is 240p, 2x is 480p, and so on. Set it to \"Display Resolution\" to use the same resolution as your display.","eb":-1,"db":-1,"t":"choice","c":[[0,"Display resolution"],[0.5,"0.5x"],[1,"1x (240p)"],[1.5,"1.5x"],[2,"2x"],[3,"3x"],[4,"4x"]],"def":0.0,"g":"FLOAT"},{"k":"aspect_ratio","n":"Aspect Ratio","d":"Sets the game's aspect ratio. Set it to \"Auto\" to use the aspect ratio of your display.","eb":-1,"db":-1,"t":"choice","c":[[0,"Auto"],[1,"Force 4:3"],[2,"Force 16:9"]],"def":0,"g":"UINT"},{"k":"frame_rate","n":"Frame Rate","d":"Sets the frame rate the game renders at. Animation interpolation is used for higher frame rates, and the game logic always runs at 30 FPS.","eb":-1,"db":-1,"t":"choice","c":[[0,"30 FPS"],[1,"60 FPS"]],"def":1,"g":"UINT"},{"k":"anti_aliasing","n":"Anti-Aliasing","d":"Enables multisample anti-aliasing to reduce jagged edges. Higher values provide better quality.","eb":-1,"db":-1,"t":"choice","c":[[0,"Off"],[2,"2x"],[4,"4x"],[8,"8x"]],"def":8,"g":"UINT"},{"k":"draw_distance","n":"Draw Distance","d":"Changes the draw distance for certain objects. Changes to this setting may affect the gameplay in subtle ways, and lead to minor graphical issues.","eb":-1,"db":-1,"t":"choice","c":[[0,"Infinite"],[0.5,"0.5x"],[1,"1x (original)"],[1.5,"1.5x"],[2,"2x"],[3,"3x"]],"def":0.0,"g":"FLOAT"},{"k":"level_of_detail","n":"Level of Detail","d":"Sets the level of detail for certain in-game models.","eb":-1,"db":-1,"t":"choice","c":[[0,"Auto"],[1,"Low"],[2,"High"]],"def":2,"g":"UINT"},{"k":"texture_filtering","n":"Texture Filtering","d":"Changes the way the textures are filtered. \"3 Point\" filtering is what the original hardware uses.","eb":-1,"db":-1,"t":"choice","c":[[-1,"Nearest neighbor (sharp)"],[0,"3 point (N64)"],[1,"Bilinear"]],"def":0,"g":"SINT"},{"k":"anisotropic_filtering","n":"Anisotropic Filtering","d":"Enables anisotropic filtering to improve texture quality at oblique angles.","eb":6,"db":-1,"t":"choice","c":[[0,"Off"],[2,"2x"],[4,"4x"],[8,"8x"],[16,"16x"]],"def":16,"g":"UINT"},{"k":"noise_type","n":"Noise Type","d":"Changes the type of noise used for transparency effects at higher internal resolutions. \"Chunky\" gives the most accurate results.","eb":-1,"db":-1,"t":"choice","c":[[0,"Chunky"],[1,"High-res"],[2,"Transparency"]],"def":0,"g":"UINT"},{"k":"n64_blur","n":"N64 Blur","d":"Adds a horizontal blur to the image, similar to the original Nintendo 64 hardware (though not completely accurate).","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"}]},{"title":"Controls","items":[{"k":"improved_controls","n":"Improved Controls","d":"Applies various tweaks to the controls, making them feel tighter and more precise overall.","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"improved_swimming","n":"Improved Swimming","d":"Applies minor tweaks to the swimming controls, also making them more precise.","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"improved_hanging","n":"Improved Hanging","d":"Improves hanging on ceilings by making the movement faster and removing the requirement of holding A.","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"enemy_bouncing","n":"Enemy Bouncing","d":"Allows you to bounce off the enemies higher by holding A, just like in most other Mario games.","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"dpad_controls","n":"D-Pad Controls","d":"Allows you to control Mario and navigate the menus with the D-Pad.","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"full_air_control","n":"Full Air Control","d":"Gives you near full control over Mario's direction in air. This setting significantly alters the way the controls feel and is not recommended for first-time players.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"}]},{"title":"Gameplay","items":[{"k":"fix_gameplay_bugs","n":"Fix Gameplay Bugs","d":"Fixes various gameplay issues present in the original game. Fixing collision issues and exploits will make certain speedrunning tricks impossible.","eb":-1,"db":-1,"t":"choice","c":[[0,"None"],[1,"Only simple ones"],[2,"Including collisions"],[3,"Including exploits"]],"def":1,"g":"UINT"},{"k":"save_lives_to_save_file","n":"Save Lives to Save File","d":"Saves the number of lives you have to the currently selected save file. In the original game, the number of lives resets each time you load a save file.","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"make_items_respawn","n":"Make Items Respawn","d":"Makes Koopa shells and blue coin switches respawn after use.","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"remove_inconvenient_warps","n":"Remove Inconvenient Warps","d":"Disables warps that send you back to outside Peach's Castle. This setting also prevents you from getting game overs from those warps to prevent them from becoming unfair.","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"improved_powerups","n":"Improved Powerups","d":"Makes underwater shells last longer, makes Metal Mario sink faster, and makes Metal Mario's interactions with various objects more consistent.","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"improved_enemies","n":"Improved Enemies","d":"Fixes some inconsistencies in the behaviors of some enemies. Specifically Boos, Clams, and Tiny Goombas.","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"improved_npcs","n":"Improved NPCs","d":"Makes talking to the NPCs easier and more consistent.","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"improved_blast_away_the_wall","n":"Improved \"Blast Away the Wall\"","d":"Prevents you from taking damage after hitting the breakable wall required for the \"Blast Away the Wall\" mission. Recommended when playing with the \"Permadeath Mode\" enabled.","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"bring_mips_back","n":"Bring MIPS Back","d":"Makes MIPS return to the castle after you collect 120 Power Stars, with a special message.","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"disable_fall_damage","n":"Disable Fall Damage","d":"Prevents you from taking damage after falling from a distance.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"allow_leaving_the_course_at_any_time","n":"Allow Leaving the Course at Any Time","d":"Allows you to leave a course from the pause menu without having to stand still. Do not use this to cheat, that wouldn't be very nice!","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"}]},{"title":"Progression","items":[{"k":"tie_bowsers_sub_to_missions","n":"Tie Bowser's Sub to Missions","d":"Makes Bowser's submarine always appear in the first mission of Dire Dire Docks, and never in the later ones. It's recommended to leave this enabled if you have no idea what any of this is about.","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"always_stay_in_course","n":"Always Stay in Course","d":"Allows you to continue playing the game after a getting a Power Star, and makes gameplay changes to make it all work.","eb":-1,"db":-1,"t":"choice","c":[[0,"No"],[1,"Always ask"],[2,"Yes"],[3,"Legacy"]],"def":0,"g":"UINT"},{"k":"skip_mission_select","n":"Skip Mission Select","d":"Skips the mission select screen and always chooses the next available mission. Completing all 6 main missions in a course enables the mission select screen again.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"auto_switch_to_the_next_mission","n":"Auto Switch to the Next Mission","d":"Makes completing a mission automatically start the next available one.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"skip_cutscenes","n":"Skip Cutscenes","d":"Skips some cutscenes that could become repetitive during repeat playthroughs. Not recommended for the first-time players.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"}]},{"title":"Camera","items":[{"k":"default_camera_mode","n":"Default Camera Mode","d":"Changes the default camera mode.\nThe default mode in the original game is \"Lakitu Cam\".","eb":-1,"db":-1,"t":"choice","c":[[0,"Lakitu Cam"],[1,"Mario Cam"],[2,"Custom Cam"]],"def":0,"g":"UINT"},{"k":"alternate_camera_mode","n":"Alternate Camera Mode","d":"Changes the alternate camera mode that you can switch to in-game.\nThe default mode in the original game is \"Mario Cam\".","eb":-1,"db":-1,"t":"choice","c":[[0,"Lakitu Cam"],[1,"Mario Cam"],[2,"Custom Cam"]],"def":2,"g":"UINT"},{"k":"horizontal_analog_camera","n":"Horizontal Analog Camera","d":"Allows horizontal analog camera movement using the right analog stick and removes most camera movement limits.","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"vertical_analog_camera","n":"Vertical Analog Camera","d":"Allows you to tilt the camera vertically using the right analog stick in the \"Custom\" camera mode.","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"improved_cbutton_camera","n":"Improved C-Button Camera","d":"Allows you to rotate the camera with more precision with the C-Buttons.","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"center_camera_button","n":"Center Camera Button","d":"Allows you to center the camera behind Mario by pressing L, similarly to the DS version. Doesn't work when the camera is locked.","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"invert_horizontal_camera_controls","n":"Invert Horizontal Camera Controls","d":"Inverts horizontal camera controls when either the \"Horizontal Analog Camera\" or \"Improved C-Button Camera\" setting is enabled.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"invert_vertical_camera_controls","n":"Invert Vertical Camera Controls","d":"Inverts vertical camera controls when the \"Vertical Analog Camera\" setting is enabled.","eb":3,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"analog_camera_speed","n":"Analog Camera Speed","d":"Sets the movement speed of the analog camera. Also applies to the improved C-Button camera.\nThe default value is 32.","eb":-1,"db":-1,"t":"num","r":[1,100,1],"def":32.0,"int":false,"g":"FLOAT"},{"k":"additional_camera_distance","n":"Additional Camera Distance","d":"Pans the camera further away, regardless of the camera mode.\nThe default value is 0.","eb":-1,"db":-1,"t":"num","r":[-500,2000,50],"def":0.0,"int":false,"g":"FLOAT"},{"k":"additional_fov","n":"Additional FoV","d":"Adds additional field of view over the original.\nThe default value is 0.","eb":-1,"db":-1,"t":"num","r":[-30,60,1],"def":0.0,"int":false,"g":"FLOAT"}]},{"title":"HUD & UI","items":[{"k":"fix_text_typos","n":"Fix Text Typos","d":"Fixes various typos in the game's text, including Yoshi's infamous \"Mario!!! It that really you???\".","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"add_quit_option","n":"Add Quit Option","d":"Adds an \"Exit to Desktop\" option to the pause menu. It's the little things that make a difference...","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"hud_layout","n":"HUD Layout","d":"Redesigns the HUD to make better use of the widescreen resolution.","eb":-1,"db":-1,"t":"choice","c":[[0,"Default"],[1,"Enhanced"],[2,"Modern"]],"def":2,"g":"UINT"},{"k":"4by3_hud","n":"4:3 HUD","d":"Centers the HUD as if the screen ratio is 4:3. Makes no practical difference when the \"Aspect Ratio\" is set to \"Force 4:3\".","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"show_the_collected_stars","n":"Show the Collected Stars","d":"Shows the stars you've collected in a course in the HUD. Goes well with the \"Always Stay in Course\" setting.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"add_zeroes_to_counters","n":"Add Zeroes to Counters","d":"Adds leading zeroes to things like coin and star counters in the HUD.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"always_show_the_100_coin_star","n":"Always Show the 100 Coin Star","d":"Always shows the indicator for the 100 coin star in both the mission select screen, and the HUD while the \"Show the Collected Stars\" setting is enabled.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"always_show_the_health_meter","n":"Always Show the Health Meter","d":"Prevents the health bar from hiding automatically. Makes no difference when the \"Modern\" HUD layout is used.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"hud_filtering","n":"HUD Filtering","d":"Applies texture filtering to the HUD elements. Not recommended with default textures.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"hide_hud","n":"Hide HUD","d":"Hides the HUD completely.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"}]},{"title":"Extra Moves","items":[{"k":"wall_sliding","n":"Wall Sliding","d":"Introduces wall sliding from later Mario titles and changes how wall jumping works accordingly.","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"ground_pound_jump","n":"Ground Pound Jump","d":"Allows you to perform a high jump right after a ground pound, like in recent 3D Mario titles.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"sunshine_dive_hop","n":"Sunshine Dive Hop","d":"Allows you to do short hops and continue sliding after diving by pressing B, just like in Super Mario Sunshine.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"odyssey_ground_pound_dive","n":"Odyssey Ground Pound Dive","d":"Allows you to perform the dive move the same way as in Super Mario Odyssey.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"odyssey_rolling","n":"Odyssey Rolling","d":"Keep on rollin' baby, you know what time it is.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"flashback_ground_pound","n":"Flashback Ground Pound","d":"Gives Mario a small bounce after landing from a ground pound. You can cancel the bounce by holding Z, or perform a slide by holding a direction. Borrowed from Super Mario Flashback.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"}]},{"title":"Restorations","items":[{"k":"enable_the_unused_pyramid_cutscene","n":"Enable the Unused Pyramid Cutscene","d":"Restores the unused pyramid explosion cutscene in Shifting Sand Land.","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"restore_unused_sound_effects","n":"Restore Unused Sound Effects","d":"Restores the Bowser defeat cutscene sound effects, and the unused the trapdoor sound effect for the first star door.","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"restore_mother_penguins_sad_eyes","n":"Restore Mother Penguin's Sad Eyes","d":"Restores the unused sad-looking eye texture for the mother penguin, as seen in the Shoshinkai 1995 beta footage.","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"replace_triple_jump_with_twirl","n":"Replace Triple Jump w/ Twirl","d":"Replaces the regular triple jump with the twirl move, as seen in early gameplay footage.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"use_beta_like_camera","n":"Use Beta-like Camera","d":"Makes the camera behave more like how it did in early gameplay footage, and restores some unused functionality. Might not be 100% accurate.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"make_mario_sparkle_at_course_start","n":"Make Mario Sparkle at Course Start","d":"Makes Mario sparkle when starting a course, like seen in early gameplay footage.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"replace_keys_with_stars_when_collected","n":"Replace Keys w/ Stars When Collected","d":"Restores a bug from the Japanese version of the game where it shows a star when you grab a key after defeating Bowser.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"}]},{"title":"Bonus Modes","items":[{"k":"casual_mode","n":"Casual Mode","d":"Makes Mario not lose any health when underwater, and reduces all damage taken by half.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"infinite_lives_mode","n":"Infinite Lives Mode","d":"Disables the lives system and makes it impossible to get a Game Over.","eb":-1,"db":-1,"t":"choice","c":[[0,"Off"],[1,"On"],[2,"On, with death counter"]],"def":0,"g":"UINT"},{"k":"encore_mode","n":"Encore Mode","d":"Gives every stage an alternate look via different color palettes, and mirrors them all horizontally. A fun way to replay the original game!","eb":-1,"db":-1,"t":"choice","c":[[0,"Off"],[1,"On"],[2,"Palette only"],[3,"Mirroring only"]],"def":0,"g":"UINT"},{"k":"invisible_mode","n":"Invisible Mode","d":"Makes Mario completely invisible, making it hard to exactly tell where he is.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"no_healing_mode","n":"No Healing Mode","d":"Makes it so that the only way to heal Mario is to collect a Power Star. Also removes all Spinning Hearts.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"green_demon_mode","n":"Green Demon Mode","d":"Makes it so that 1-Up Mushrooms kill you instantly. Based on the popular challenge with same name.","eb":-1,"db":-1,"t":"choice","c":[[0,"Off"],[1,"On"],[2,"Constant chase!"],[3,"Unfair chase!!!"]],"def":0,"g":"UINT"},{"k":"hard_mode","n":"Hard Mode","d":"Not only removes Mario's cap so he takes more damage, but also makes the bosses and races harder. Perfect for those who are looking for a bit more challenge!\nWARNING: If you start a game, or save to an existing save slot with Hard Mode on that save slot will forever be locked at Hard Mode!","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"daredevil_mode","n":"Daredevil Mode","d":"You have only 1 hit point! All you need to die is to get hit once, so be careful! At least you can swim as much as you want...\nWARNING: If you start a game, or save to an existing save slot with Daredevil Mode on that save slot will forever be locked at Daredevil Mode!","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"permadeath_mode","n":"Permadeath Mode","d":"You have only 1 life! Once you die, your save data gets deleted, with no way to restore it. Only for those who want the ultimate challenge!\nWARNING: If you start a game, or save to an existing save slot with Permadeath Mode on that save slot will forever be locked at Permadeath Mode!","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"}]},{"title":"Colors","items":[{"k":"color_palette","n":"Color Palette","d":"Allows you to use a predefined color palette.\nSetting this to anything other than \"Custom\" will override your custom color values the next time the game is launched.","eb":-1,"db":-1,"t":"choice","c":[[0,"Custom (colors below)"],[1,"Default Mario"],[2,"Mario tweaked"],[3,"Fire Mario"],[4,"Classic Mario"],[5,"SMW Mario"],[6,"Luigi"],[7,"Fire Luigi"],[8,"Classic Luigi"],[9,"SMW Luigi"],[10,"Wario"],[11,"Waluigi"]],"def":2,"g":"UINT"},{"k":"color_cap_main","n":"Cap Colors Main","d":"Main color of Mario's cap.","eb":-1,"db":0,"t":"color","def":"#ff2700","g":"UINT"},{"k":"color_cap_shading","n":"Cap Colors Shading","d":"Shading color of Mario's cap.","eb":-1,"db":0,"t":"color","def":"#6f0017","g":"UINT"},{"k":"color_shirt_main","n":"Shirt Colors Main","d":"Main color of Mario's clothes.","eb":-1,"db":0,"t":"color","def":"#ff2700","g":"UINT"},{"k":"color_shirt_shading","n":"Shirt Colors Shading","d":"Shading color of Mario's clothes.","eb":-1,"db":0,"t":"color","def":"#6f0017","g":"UINT"},{"k":"color_overalls_main","n":"Overall Colors Main","d":"Main color of Mario's overalls.","eb":-1,"db":0,"t":"color","def":"#005fff","g":"UINT"},{"k":"color_overalls_shading","n":"Overall Colors Shading","d":"Shading color of Mario's overalls.","eb":-1,"db":0,"t":"color","def":"#17007f","g":"UINT"},{"k":"color_gloves_main","n":"Glove Colors Main","d":"Main color of Mario's gloves.","eb":-1,"db":0,"t":"color","def":"#ffffff","g":"UINT"},{"k":"color_gloves_shading","n":"Glove Colors Shading","d":"Shading color of Mario's gloves.","eb":-1,"db":0,"t":"color","def":"#7f7f7f","g":"UINT"},{"k":"color_shoes_main","n":"Shoe Colors Main","d":"Main color of Mario's shoes.","eb":-1,"db":0,"t":"color","def":"#7f3f0d","g":"UINT"},{"k":"color_shoes_shading","n":"Shoe Colors Shading","d":"Shading color of Mario's shoes.","eb":-1,"db":0,"t":"color","def":"#3f0b03","g":"UINT"},{"k":"color_skin_main","n":"Skin Colors Main","d":"Main color of Mario's skin.","eb":-1,"db":0,"t":"color","def":"#fec77f","g":"UINT"},{"k":"color_skin_shading","n":"Skin Colors Shading","d":"Shading color of Mario's skin.","eb":-1,"db":0,"t":"color","def":"#915b37","g":"UINT"},{"k":"color_hair_main","n":"Hair Colors Main","d":"Main color of Mario's hair.","eb":-1,"db":0,"t":"color","def":"#732b00","g":"UINT"},{"k":"color_hair_shading","n":"Hair Colors Shading","d":"Shading color of Mario's hair.","eb":-1,"db":0,"t":"color","def":"#3f0b00","g":"UINT"},{"k":"show_cap_logo","n":"Show Cap Logo","d":"Makes the \"M\" logo appear on Mario's cap, as usual. You might want to disable this if you're using custom colors, but hey, I'm not your mom.","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"}]},{"title":"Cheats","items":[{"k":"level_select","n":"Level Select","d":"Enables the unused debug level select menu.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"debug_movement_mode","n":"Debug Movement Mode","d":"Enables the unused debug movement mode. Press L on air to enter the debug movement mode and use the D-Pad and the analog stick to move freely on air. Enabling this disables \"D-Pad Controls\".","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"debug_cap_changer","n":"Debug Cap Changer","d":"Enables the unused debug cap changer. Hold L and press a D-Pad direction to change your current cap.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"debug_object_spawner","n":"Debug Object Spawner","d":"Enables the unused debug object spawner. Hold L and press a D-Pad direction to spawn shells or blocks.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"moon_jump","n":"Moon Jump","d":"Allows you to hold L to float. \"Classic\" mimics how the old moon jump GameShark code worked back in the day, while \"Fixed\" fixes the issues with it.","eb":-1,"db":-1,"t":"choice","c":[[0,"Off"],[1,"Classic"],[2,"Fixed"]],"def":0,"g":"UINT"},{"k":"blj_everywhere","n":"BLJ Everywhere","d":"Allows you to perform a BLJ anywhere, everywhere. Shoutouts to Kaze.","eb":-1,"db":-1,"t":"choice","c":[[0,"Off"],[1,"On"],[2,"Grounded longer"],[3,"Rapidfire mode"]],"def":0,"g":"UINT"},{"k":"god_mode","n":"God Mode","d":"IDDQD","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"hyperspeed_mode","n":"Hyperspeed Mode","d":"The problem of being faster than light is that you can only live in darkness.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"easy_bowser_throws","n":"Easy Bowser Throws","d":"Makes throwing Bowser easier. For little babies who cannot get the timing right. (Me. That's me.)","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"make_secrets_visible","n":"Make Secrets Visible","d":"Adds a sparkle effect to all secrets to make them easier to find.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"no_cannon_limits","n":"No Cannon Limits","d":"Allows you to rotate the cannons more than you're supposed to.","eb":-1,"db":-1,"t":"bool","def":false,"g":"BOOL"},{"k":"coins_required_for_the_coin_stars","n":"Coins Required for the Coin Stars","d":"Allows you to change the amount of coins required for the coin stars.\nThe default value is 100, anything higher is not recommended.","eb":-1,"db":-1,"t":"num","r":[0,500,10],"def":100,"int":true,"g":"UINT"}]},{"title":"Mouse","items":[{"k":"mouse_support","n":"Mouse Support","d":"Allows you to navigate the menus with your mouse. Also works with the camera if you enable the \"Analog Camera\" settings, and works best with the \"Custom\" camera mode.","eb":-1,"db":-1,"t":"bool","def":true,"g":"BOOL"},{"k":"mouse_sensitivity","n":"Mouse Sensitivity","d":"Sets the mouse sensitivity when the \"Mouse Support\" setting is on.\nThe default value is 4.","eb":0,"db":-1,"t":"num","r":[0.5,20,0.5],"def":4.0,"int":false,"g":"FLOAT"},{"k":"left_mouse_button_action","n":"Left Mouse Button Action","d":"Sets the action assigned to the left mouse button when \"Mouse Support\" is on.","eb":0,"db":-1,"t":"choice","c":[[0,"None"],[32768,"A (Jump)"],[16384,"B (Punch)"],[4096,"Start (Pause)"],[32,"L (Center camera)"],[16,"R (Change camera)"],[8192,"Z (Crouch)"],[8,"C-Up (Zoom in)"],[4,"C-Down (Zoom out)"],[2,"C-Left (Rotate left)"],[1,"C-Right (Rotate right)"]],"def":32768,"g":"UINT"},{"k":"right_mouse_button_action","n":"Right Mouse Button Action","d":"Sets the action assigned to the right mouse button when \"Mouse Support\" is on.","eb":0,"db":-1,"t":"choice","c":[[0,"None"],[32768,"A (Jump)"],[16384,"B (Punch)"],[4096,"Start (Pause)"],[32,"L (Center camera)"],[16,"R (Change camera)"],[8192,"Z (Crouch)"],[8,"C-Up (Zoom in)"],[4,"C-Down (Zoom out)"],[2,"C-Left (Rotate left)"],[1,"C-Right (Rotate right)"]],"def":16384,"g":"UINT"},{"k":"middle_mouse_button_action","n":"Middle Mouse Button Action","d":"Sets the action assigned to the middle mouse button when \"Mouse Support\" is on.","eb":0,"db":-1,"t":"choice","c":[[0,"None"],[32768,"A (Jump)"],[16384,"B (Punch)"],[4096,"Start (Pause)"],[32,"L (Center camera)"],[16,"R (Change camera)"],[8192,"Z (Crouch)"],[8,"C-Up (Zoom in)"],[4,"C-Down (Zoom out)"],[2,"C-Left (Rotate left)"],[1,"C-Right (Rotate right)"]],"def":8192,"g":"UINT"},{"k":"mouse_wheel_up_action","n":"Mouse Wheel Up Action","d":"Sets the action assigned to scrolling the mouse wheel up when \"Mouse Support\" is on.","eb":0,"db":-1,"t":"choice","c":[[0,"None"],[32768,"A (Jump)"],[16384,"B (Punch)"],[4096,"Start (Pause)"],[32,"L (Center camera)"],[16,"R (Change camera)"],[8192,"Z (Crouch)"],[8,"C-Up (Zoom in)"],[4,"C-Down (Zoom out)"],[2,"C-Left (Rotate left)"],[1,"C-Right (Rotate right)"]],"def":8,"g":"UINT"},{"k":"mouse_wheel_down_action","n":"Mouse Wheel Down Action","d":"Sets the action assigned to scrolling the mouse wheel down when \"Mouse Support\" is on.","eb":0,"db":-1,"t":"choice","c":[[0,"None"],[32768,"A (Jump)"],[16384,"B (Punch)"],[4096,"Start (Pause)"],[32,"L (Center camera)"],[16,"R (Change camera)"],[8192,"Z (Crouch)"],[8,"C-Up (Zoom in)"],[4,"C-Down (Zoom out)"],[2,"C-Left (Rotate left)"],[1,"C-Right (Rotate right)"]],"def":4,"g":"UINT"}]}];
       var PLUS_PRESETS = {"Vanilla":{"desc":"Settings that match perfectly to the original game on the original hardware.","values":{"fullscreen":"true","default_monitor":"1","vsync":"true","window_width":"1280","window_height":"720","fullscreen_display_mode":"0","graphics_backend":"0","overall_volume":"1.000000","music_volume":"1.000000","jingle_volume":"1.000000","sound_volume":"1.000000","internal_resolution":"1.000000","aspect_ratio":"1","frame_rate":"0","anti_aliasing":"2","draw_distance":"1.000000","level_of_detail":"0","texture_filtering":"0","anisotropic_filtering":"0","noise_type":"0","n64_blur":"true","improved_controls":"false","improved_swimming":"false","improved_hanging":"false","enemy_bouncing":"false","dpad_controls":"false","full_air_control":"false","fix_gameplay_bugs":"0","save_lives_to_save_file":"false","make_items_respawn":"false","remove_inconvenient_warps":"false","improved_powerups":"false","improved_enemies":"false","improved_npcs":"false","improved_blast_away_the_wall":"false","bring_mips_back":"false","disable_fall_damage":"false","allow_leaving_the_course_at_any_time":"false","tie_bowsers_sub_to_missions":"false","always_stay_in_course":"0","skip_mission_select":"false","auto_switch_to_the_next_mission":"false","skip_cutscenes":"false","default_camera_mode":"0","alternate_camera_mode":"1","horizontal_analog_camera":"false","vertical_analog_camera":"false","improved_cbutton_camera":"false","center_camera_button":"false","invert_horizontal_camera_controls":"false","invert_vertical_camera_controls":"false","analog_camera_speed":"32.000000","additional_camera_distance":"0.000000","additional_fov":"0.000000","fix_text_typos":"false","add_quit_option":"false","hud_layout":"0","4by3_hud":"false","show_the_collected_stars":"false","add_zeroes_to_counters":"false","always_show_the_100_coin_star":"false","always_show_the_health_meter":"false","hud_filtering":"false","hide_hud":"false","wall_sliding":"false","ground_pound_jump":"false","sunshine_dive_hop":"false","odyssey_ground_pound_dive":"false","odyssey_rolling":"false","flashback_ground_pound":"false","enable_the_unused_pyramid_cutscene":"false","restore_unused_sound_effects":"false","restore_mother_penguins_sad_eyes":"false","replace_triple_jump_with_twirl":"false","use_beta_like_camera":"false","make_mario_sparkle_at_course_start":"false","replace_keys_with_stars_when_collected":"false","casual_mode":"false","infinite_lives_mode":"0","encore_mode":"0","invisible_mode":"false","no_healing_mode":"false","green_demon_mode":"0","hard_mode":"false","daredevil_mode":"false","permadeath_mode":"false","color_palette":"1","color_cap_main_r":"255","color_cap_main_g":"0","color_cap_main_b":"0","color_cap_shading_r":"127","color_cap_shading_g":"0","color_cap_shading_b":"0","color_shirt_main_r":"255","color_shirt_main_g":"0","color_shirt_main_b":"0","color_shirt_shading_r":"127","color_shirt_shading_g":"0","color_shirt_shading_b":"0","color_overalls_main_r":"0","color_overalls_main_g":"0","color_overalls_main_b":"255","color_overalls_shading_r":"0","color_overalls_shading_g":"0","color_overalls_shading_b":"127","color_gloves_main_r":"255","color_gloves_main_g":"255","color_gloves_main_b":"255","color_gloves_shading_r":"127","color_gloves_shading_g":"127","color_gloves_shading_b":"127","color_shoes_main_r":"114","color_shoes_main_g":"28","color_shoes_main_b":"14","color_shoes_shading_r":"57","color_shoes_shading_g":"14","color_shoes_shading_b":"7","color_skin_main_r":"254","color_skin_main_g":"193","color_skin_main_b":"121","color_skin_shading_r":"127","color_skin_shading_g":"96","color_skin_shading_b":"60","color_hair_main_r":"115","color_hair_main_g":"6","color_hair_main_b":"0","color_hair_shading_r":"57","color_hair_shading_g":"3","color_hair_shading_b":"0","show_cap_logo":"true","level_select":"false","debug_movement_mode":"false","debug_cap_changer":"false","debug_object_spawner":"false","moon_jump":"0","blj_everywhere":"0","god_mode":"false","hyperspeed_mode":"false","easy_bowser_throws":"false","make_secrets_visible":"false","no_cannon_limits":"false","coins_required_for_the_coin_stars":"100","rock_paper_scissors":"false","mad_penguin":"false","paper_mode":"false","fx_mode":"false","disable_lighting":"false","show_debug_display":"false","show_debug_profiler":"false","custom_camera_distance":"100.000000","zoomed_out_custom_camera_distance":"150.000000","button_a":"2","button_b":"8","button_start":"128","button_l":"1024","button_r":"2048","button_z":"12582912","button_cup":"16","button_cdown":"4","button_cleft":"0","button_cright":"0","left_analog_stick_deadzone":"512","right_analog_stick_deadzone":"512","rumble_strength":"0.0","block_non_xinput_controllers":"false","key_a":"38","key_b":"51","key_start":"57","key_l":"46","key_r":"54","key_z":"37","key_cup":"328","key_cdown":"336","key_cleft":"331","key_cright":"333","key_stickup":"17","key_stickdown":"31","key_stickleft":"30","key_stickright":"32","key_walktrigger":"42","mouse_support":"false","mouse_sensitivity":"4.000000","left_mouse_button_action":"32768","right_mouse_button_action":"16384","middle_mouse_button_action":"8192","mouse_wheel_up_action":"8","mouse_wheel_down_action":"4"}},"Recommended":{"desc":"Settings that keep the core gameplay intact, while adding a bunch of quality of life improvements. Recommended for most players.","values":{"fullscreen":"true","default_monitor":"1","vsync":"true","window_width":"1280","window_height":"720","fullscreen_display_mode":"0","graphics_backend":"0","overall_volume":"1.000000","music_volume":"1.000000","jingle_volume":"1.000000","sound_volume":"1.000000","internal_resolution":"1.000000","aspect_ratio":"0","frame_rate":"1","anti_aliasing":"8","draw_distance":"0.000000","level_of_detail":"2","texture_filtering":"0","anisotropic_filtering":"16","noise_type":"0","n64_blur":"false","improved_controls":"true","improved_swimming":"true","improved_hanging":"true","enemy_bouncing":"true","dpad_controls":"true","full_air_control":"false","fix_gameplay_bugs":"2","save_lives_to_save_file":"true","make_items_respawn":"true","remove_inconvenient_warps":"true","improved_powerups":"true","improved_enemies":"true","improved_npcs":"true","improved_blast_away_the_wall":"true","bring_mips_back":"true","disable_fall_damage":"false","allow_leaving_the_course_at_any_time":"false","tie_bowsers_sub_to_missions":"true","always_stay_in_course":"0","skip_mission_select":"false","auto_switch_to_the_next_mission":"false","skip_cutscenes":"false","default_camera_mode":"0","alternate_camera_mode":"2","horizontal_analog_camera":"true","vertical_analog_camera":"true","improved_cbutton_camera":"true","center_camera_button":"true","invert_horizontal_camera_controls":"false","invert_vertical_camera_controls":"false","analog_camera_speed":"32.000000","additional_camera_distance":"0.000000","additional_fov":"0.000000","fix_text_typos":"true","add_quit_option":"true","hud_layout":"2","4by3_hud":"false","show_the_collected_stars":"false","add_zeroes_to_counters":"false","always_show_the_100_coin_star":"false","always_show_the_health_meter":"false","hud_filtering":"false","hide_hud":"false","wall_sliding":"true","ground_pound_jump":"false","sunshine_dive_hop":"false","odyssey_ground_pound_dive":"false","odyssey_rolling":"false","flashback_ground_pound":"false","enable_the_unused_pyramid_cutscene":"true","restore_unused_sound_effects":"true","restore_mother_penguins_sad_eyes":"true","replace_triple_jump_with_twirl":"false","use_beta_like_camera":"false","make_mario_sparkle_at_course_start":"false","replace_keys_with_stars_when_collected":"false","casual_mode":"false","infinite_lives_mode":"0","encore_mode":"0","invisible_mode":"false","no_healing_mode":"false","green_demon_mode":"0","hard_mode":"false","daredevil_mode":"false","permadeath_mode":"false","color_palette":"2","color_cap_main_r":"255","color_cap_main_g":"39","color_cap_main_b":"0","color_cap_shading_r":"111","color_cap_shading_g":"0","color_cap_shading_b":"23","color_shirt_main_r":"255","color_shirt_main_g":"39","color_shirt_main_b":"0","color_shirt_shading_r":"111","color_shirt_shading_g":"0","color_shirt_shading_b":"23","color_overalls_main_r":"0","color_overalls_main_g":"95","color_overalls_main_b":"255","color_overalls_shading_r":"23","color_overalls_shading_g":"0","color_overalls_shading_b":"127","color_gloves_main_r":"255","color_gloves_main_g":"255","color_gloves_main_b":"255","color_gloves_shading_r":"127","color_gloves_shading_g":"127","color_gloves_shading_b":"127","color_shoes_main_r":"127","color_shoes_main_g":"63","color_shoes_main_b":"13","color_shoes_shading_r":"63","color_shoes_shading_g":"11","color_shoes_shading_b":"3","color_skin_main_r":"254","color_skin_main_g":"199","color_skin_main_b":"127","color_skin_shading_r":"145","color_skin_shading_g":"91","color_skin_shading_b":"55","color_hair_main_r":"115","color_hair_main_g":"43","color_hair_main_b":"0","color_hair_shading_r":"63","color_hair_shading_g":"11","color_hair_shading_b":"0","show_cap_logo":"true","level_select":"false","debug_movement_mode":"false","debug_cap_changer":"false","debug_object_spawner":"false","moon_jump":"0","blj_everywhere":"0","god_mode":"false","hyperspeed_mode":"false","easy_bowser_throws":"false","make_secrets_visible":"false","no_cannon_limits":"false","coins_required_for_the_coin_stars":"100","rock_paper_scissors":"false","mad_penguin":"false","paper_mode":"false","fx_mode":"false","disable_lighting":"false","show_debug_display":"false","show_debug_profiler":"false","custom_camera_distance":"100.000000","zoomed_out_custom_camera_distance":"150.000000","button_a":"2","button_b":"8","button_start":"128","button_l":"1024","button_r":"2048","button_z":"12582912","button_cup":"16","button_cdown":"4","button_cleft":"0","button_cright":"0","left_analog_stick_deadzone":"512","right_analog_stick_deadzone":"512","rumble_strength":"0.25","block_non_xinput_controllers":"false","key_a":"38","key_b":"51","key_start":"57","key_l":"46","key_r":"54","key_z":"37","key_cup":"328","key_cdown":"336","key_cleft":"331","key_cright":"333","key_stickup":"17","key_stickdown":"31","key_stickleft":"30","key_stickright":"32","key_walktrigger":"42","mouse_support":"true","mouse_sensitivity":"4.000000","left_mouse_button_action":"32768","right_mouse_button_action":"16384","middle_mouse_button_action":"8192","mouse_wheel_up_action":"8","mouse_wheel_down_action":"4"}},"Modern":{"desc":"A bunch of enhancements and gameplay tweaks to make the game feel more 'modern'. Not recommended for the first-time players, but it's a great way to re-experience the game.","values":{"fullscreen":"true","default_monitor":"1","vsync":"true","window_width":"1280","window_height":"720","fullscreen_display_mode":"0","graphics_backend":"0","overall_volume":"1.000000","music_volume":"1.000000","jingle_volume":"1.000000","sound_volume":"1.000000","internal_resolution":"0.000000","aspect_ratio":"0","frame_rate":"1","anti_aliasing":"8","draw_distance":"0.000000","level_of_detail":"2","texture_filtering":"1","anisotropic_filtering":"16","noise_type":"2","n64_blur":"false","improved_controls":"true","improved_swimming":"true","improved_hanging":"true","enemy_bouncing":"true","dpad_controls":"true","full_air_control":"false","fix_gameplay_bugs":"2","save_lives_to_save_file":"true","make_items_respawn":"true","remove_inconvenient_warps":"true","improved_powerups":"true","improved_enemies":"true","improved_npcs":"true","improved_blast_away_the_wall":"true","bring_mips_back":"true","disable_fall_damage":"true","allow_leaving_the_course_at_any_time":"false","tie_bowsers_sub_to_missions":"true","always_stay_in_course":"2","skip_mission_select":"true","auto_switch_to_the_next_mission":"true","skip_cutscenes":"false","default_camera_mode":"0","alternate_camera_mode":"2","horizontal_analog_camera":"true","vertical_analog_camera":"true","improved_cbutton_camera":"true","center_camera_button":"true","invert_horizontal_camera_controls":"false","invert_vertical_camera_controls":"false","analog_camera_speed":"32.000000","additional_camera_distance":"0.000000","additional_fov":"0.000000","fix_text_typos":"true","add_quit_option":"true","hud_layout":"2","4by3_hud":"false","show_the_collected_stars":"true","add_zeroes_to_counters":"false","always_show_the_100_coin_star":"false","always_show_the_health_meter":"false","hud_filtering":"false","hide_hud":"false","wall_sliding":"true","ground_pound_jump":"true","sunshine_dive_hop":"true","odyssey_ground_pound_dive":"true","odyssey_rolling":"true","flashback_ground_pound":"false","enable_the_unused_pyramid_cutscene":"true","restore_unused_sound_effects":"true","restore_mother_penguins_sad_eyes":"true","replace_triple_jump_with_twirl":"false","use_beta_like_camera":"false","make_mario_sparkle_at_course_start":"false","replace_keys_with_stars_when_collected":"false","casual_mode":"false","infinite_lives_mode":"1","encore_mode":"0","invisible_mode":"false","no_healing_mode":"false","green_demon_mode":"0","hard_mode":"false","daredevil_mode":"false","permadeath_mode":"false","color_palette":"2","color_cap_main_r":"255","color_cap_main_g":"39","color_cap_main_b":"0","color_cap_shading_r":"111","color_cap_shading_g":"0","color_cap_shading_b":"23","color_shirt_main_r":"255","color_shirt_main_g":"39","color_shirt_main_b":"0","color_shirt_shading_r":"111","color_shirt_shading_g":"0","color_shirt_shading_b":"23","color_overalls_main_r":"0","color_overalls_main_g":"95","color_overalls_main_b":"255","color_overalls_shading_r":"23","color_overalls_shading_g":"0","color_overalls_shading_b":"127","color_gloves_main_r":"255","color_gloves_main_g":"255","color_gloves_main_b":"255","color_gloves_shading_r":"127","color_gloves_shading_g":"127","color_gloves_shading_b":"127","color_shoes_main_r":"127","color_shoes_main_g":"63","color_shoes_main_b":"13","color_shoes_shading_r":"63","color_shoes_shading_g":"11","color_shoes_shading_b":"3","color_skin_main_r":"254","color_skin_main_g":"199","color_skin_main_b":"127","color_skin_shading_r":"145","color_skin_shading_g":"91","color_skin_shading_b":"55","color_hair_main_r":"115","color_hair_main_g":"43","color_hair_main_b":"0","color_hair_shading_r":"63","color_hair_shading_g":"11","color_hair_shading_b":"0","show_cap_logo":"true","level_select":"false","debug_movement_mode":"false","debug_cap_changer":"false","debug_object_spawner":"false","moon_jump":"0","blj_everywhere":"0","god_mode":"false","hyperspeed_mode":"false","easy_bowser_throws":"false","make_secrets_visible":"false","no_cannon_limits":"false","coins_required_for_the_coin_stars":"100","rock_paper_scissors":"false","mad_penguin":"false","paper_mode":"false","fx_mode":"false","disable_lighting":"false","show_debug_display":"false","show_debug_profiler":"false","custom_camera_distance":"100.000000","zoomed_out_custom_camera_distance":"150.000000","button_a":"2","button_b":"8","button_start":"128","button_l":"1024","button_r":"2048","button_z":"12582912","button_cup":"16","button_cdown":"4","button_cleft":"0","button_cright":"0","left_analog_stick_deadzone":"512","right_analog_stick_deadzone":"512","rumble_strength":"0.25","block_non_xinput_controllers":"false","key_a":"38","key_b":"51","key_start":"57","key_l":"46","key_r":"54","key_z":"37","key_cup":"328","key_cdown":"336","key_cleft":"331","key_cright":"333","key_stickup":"17","key_stickdown":"31","key_stickleft":"30","key_stickright":"32","key_walktrigger":"42","mouse_support":"true","mouse_sensitivity":"4.000000","left_mouse_button_action":"32768","right_mouse_button_action":"16384","middle_mouse_button_action":"8192","mouse_wheel_up_action":"8","mouse_wheel_down_action":"4"}}};
+      // Two extra tabs that aren't plain lists: button mapping and texture packs
+      (function addCustomTabs() {
+        function at(title) { for (var i = 0; i < PLUS_SETTINGS.length; i++) if (PLUS_SETTINGS[i].title === title) return i + 1; return PLUS_SETTINGS.length; }
+        PLUS_SETTINGS.splice(at('Controls'), 0, { title: 'Buttons', custom: 'buttons', items: [] });
+        PLUS_SETTINGS.splice(at('Graphics'), 0, { title: 'Textures', custom: 'textures', items: [] });
+      })();
       // Not offered on the web: quitting would just freeze the page
       var WEB_HIDDEN_SETTINGS = { add_quit_option: true };
       var settingsTab = 0;
@@ -1420,6 +1451,12 @@ selectControl(null);
           void list.offsetWidth; // restart the animation even when switching quickly
           list.classList.add('slide-from-' + slideFrom);
         }
+        if (cat.custom) {
+          if (cat.custom === 'buttons') renderButtonsTab(list);
+          if (cat.custom === 'textures') renderTexturesTab(list);
+          list.scrollTop = slideFrom ? 0 : keepScroll;
+          return;
+        }
         cat.items.forEach(function(item, idx) {
           if (WEB_HIDDEN_SETTINGS[item.k]) return;
           var row = document.createElement('div');
@@ -1514,9 +1551,11 @@ selectControl(null);
           document.getElementById('ports-modal').style.display = 'none';
           document.getElementById('report-modal').style.display = 'none';
           document.getElementById('versions-modal').style.display = 'none';
+          document.getElementById('save-modal').style.display = 'none';
         }
         modal.style.display = open ? 'flex' : 'none';
         if (open) renderSettingsTabs(); // now that it's visible, the tab row can measure itself
+        else if (typeof stopCapture === 'function') stopCapture();
       }
 
       // Keys the presets may change: everything shown here except graphics, audio and
@@ -1647,6 +1686,548 @@ selectControl(null);
         modal.style.display = open ? 'flex' : 'none';
       }
 
+      // ----- Custom texture packs -----
+      // A pack is a .zip of PNGs laid out like the game's gfx folder (packs made for
+      // sm64ex / Render96 work). It's kept in this browser (IndexedDB), never uploaded,
+      // and put on top of the game's own textures each time the game starts.
+      var TEX_DB = 'sm64plus_textures', customTextureFiles = null;
+      function texDb() {
+        return new Promise(function(resolve, reject) {
+          var req = indexedDB.open(TEX_DB, 1);
+          req.onupgradeneeded = function() { req.result.createObjectStore('pack'); };
+          req.onsuccess = function() { resolve(req.result); };
+          req.onerror = function() { reject(req.error); };
+        });
+      }
+      function texDbDo(mode, fn) {
+        return texDb().then(function(db) {
+          return new Promise(function(resolve, reject) {
+            var tx = db.transaction('pack', mode), store = tx.objectStore('pack'), result;
+            var r = fn(store);
+            if (r) r.onsuccess = function() { result = r.result; };
+            tx.oncomplete = function() { db.close(); resolve(result); };
+            tx.onerror = function() { db.close(); reject(tx.error); };
+          });
+        });
+      }
+      function getTexturePack() { return texDbDo('readonly', function(st) { return st.get('current'); }).catch(function() { return null; }); }
+      function saveTexturePack(pack) { return texDbDo('readwrite', function(st) { return st.put(pack, 'current'); }); }
+      function removeTexturePack() { return texDbDo('readwrite', function(st) { return st.delete('current'); }); }
+
+      // Where a file in the zip goes inside the game's gfx folder (null = not a texture)
+      function texturePathFor(name) {
+        if (!/\.png$/i.test(name) || /(^|\/)(__MACOSX|\.)/.test(name)) return null;
+        var n = name.replace(/\\/g, '/');
+        var i = n.toLowerCase().lastIndexOf('gfx/');
+        if (i >= 0) return n.slice(i + 4);
+        var m = n.match(/(^|\/)((actors|levels|textures)\/.+)$/);
+        return m ? m[2] : null;
+      }
+
+      // Minimal zip reader: lists the files and inflates the ones we want
+      function readZipEntries(buf) {
+        var dv = new DataView(buf), u8 = new Uint8Array(buf), eocd = -1;
+        for (var i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 65557); i--) {
+          if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+        }
+        if (eocd < 0) throw new Error('not-zip');
+        var count = dv.getUint16(eocd + 10, true), off = dv.getUint32(eocd + 16, true), entries = [];
+        var dec = new TextDecoder();
+        for (var k = 0; k < count; k++) {
+          if (dv.getUint32(off, true) !== 0x02014b50) throw new Error('bad-zip');
+          var method = dv.getUint16(off + 10, true), csize = dv.getUint32(off + 20, true), usize = dv.getUint32(off + 24, true);
+          var nlen = dv.getUint16(off + 28, true), xlen = dv.getUint16(off + 30, true), clen = dv.getUint16(off + 32, true);
+          var local = dv.getUint32(off + 42, true);
+          var name = dec.decode(u8.subarray(off + 46, off + 46 + nlen));
+          entries.push({ name: name, method: method, csize: csize, usize: usize, local: local });
+          off += 46 + nlen + xlen + clen;
+        }
+        return entries;
+      }
+      function inflateZipEntry(buf, e) {
+        var dv = new DataView(buf);
+        var start = e.local + 30 + dv.getUint16(e.local + 26, true) + dv.getUint16(e.local + 28, true);
+        var raw = new Uint8Array(buf, start, e.csize);
+        if (e.method === 0) return Promise.resolve(raw.slice());
+        if (e.method !== 8) return Promise.reject(new Error('unsupported'));
+        var stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        return new Response(stream).arrayBuffer().then(function(b) { return new Uint8Array(b); });
+      }
+
+      // Called while the game starts: unpacks the saved pack (if any) for prepareGameFiles
+      function loadTexturePackFiles() {
+        if (!window.indexedDB || typeof DecompressionStream === 'undefined') return;
+        return getTexturePack().then(function(pack) {
+          if (!pack || !pack.zip) return;
+          setLoadingProgress(0.95, 'Loading your texture pack...');
+          return pack.zip.arrayBuffer().then(function(buf) {
+            var wanted = readZipEntries(buf).filter(function(e) { return texturePathFor(e.name); });
+            var files = [], i = 0;
+            function next() {
+              if (i >= wanted.length) { customTextureFiles = files; return; }
+              var e = wanted[i++];
+              return inflateZipEntry(buf, e).then(function(data) {
+                files.push({ path: texturePathFor(e.name), data: data });
+                if (i % 50 === 0) setLoadingProgress(0.95, 'Loading your texture pack... ' + Math.round(100 * i / wanted.length) + '%');
+              }, function() {}).then(next);
+            }
+            return next();
+          });
+        }).catch(function(err) { console.warn('Texture pack skipped:', err); });
+      }
+
+
+      // ----- Button mapping (keyboard + gamepad) and texture pack tabs -----
+      // Keyboard keys are stored the way SM64 Plus does (DirectInput scancodes).
+      var DIK_KEYS = {
+        Escape:[0x01,'Esc'], Digit1:[0x02,'1'], Digit2:[0x03,'2'], Digit3:[0x04,'3'], Digit4:[0x05,'4'], Digit5:[0x06,'5'],
+        Digit6:[0x07,'6'], Digit7:[0x08,'7'], Digit8:[0x09,'8'], Digit9:[0x0A,'9'], Digit0:[0x0B,'0'], Minus:[0x0C,'-'],
+        Equal:[0x0D,'='], Backspace:[0x0E,'Backspace'], Tab:[0x0F,'Tab'], KeyQ:[0x10,'Q'], KeyW:[0x11,'W'], KeyE:[0x12,'E'],
+        KeyR:[0x13,'R'], KeyT:[0x14,'T'], KeyY:[0x15,'Y'], KeyU:[0x16,'U'], KeyI:[0x17,'I'], KeyO:[0x18,'O'], KeyP:[0x19,'P'],
+        BracketLeft:[0x1A,'['], BracketRight:[0x1B,']'], Enter:[0x1C,'Enter'], ControlLeft:[0x1D,'Left Ctrl'],
+        KeyA:[0x1E,'A'], KeyS:[0x1F,'S'], KeyD:[0x20,'D'], KeyF:[0x21,'F'], KeyG:[0x22,'G'], KeyH:[0x23,'H'], KeyJ:[0x24,'J'],
+        KeyK:[0x25,'K'], KeyL:[0x26,'L'], Semicolon:[0x27,';'], Quote:[0x28,"'"], Backquote:[0x29,'`'], ShiftLeft:[0x2A,'Left Shift'],
+        Backslash:[0x2B,'\\'], KeyZ:[0x2C,'Z'], KeyX:[0x2D,'X'], KeyC:[0x2E,'C'], KeyV:[0x2F,'V'], KeyB:[0x30,'B'], KeyN:[0x31,'N'],
+        KeyM:[0x32,'M'], Comma:[0x33,','], Period:[0x34,'.'], Slash:[0x35,'/'], ShiftRight:[0x36,'Right Shift'],
+        NumpadMultiply:[0x37,'Num *'], AltLeft:[0x38,'Left Alt'], Space:[0x39,'Space'], CapsLock:[0x3A,'Caps Lock'],
+        Numpad7:[0x47,'Num 7'], Numpad8:[0x48,'Num 8'], Numpad9:[0x49,'Num 9'], NumpadSubtract:[0x4A,'Num -'],
+        Numpad4:[0x4B,'Num 4'], Numpad5:[0x4C,'Num 5'], Numpad6:[0x4D,'Num 6'], NumpadAdd:[0x4E,'Num +'],
+        Numpad1:[0x4F,'Num 1'], Numpad2:[0x50,'Num 2'], Numpad3:[0x51,'Num 3'], Numpad0:[0x52,'Num 0'], NumpadDecimal:[0x53,'Num .'],
+        NumpadEnter:[0x11C,'Num Enter'], ControlRight:[0x11D,'Right Ctrl'], NumpadDivide:[0x135,'Num /'], AltRight:[0x138,'Right Alt'],
+        Home:[0x147,'Home'], ArrowUp:[0x148,'Up'], PageUp:[0x149,'Page Up'], ArrowLeft:[0x14B,'Left'], ArrowRight:[0x14D,'Right'],
+        End:[0x14F,'End'], ArrowDown:[0x150,'Down'], PageDown:[0x151,'Page Down'], Insert:[0x152,'Insert'], Delete:[0x153,'Delete']
+      };
+      var DIK_TO_CODE = {};
+      Object.keys(DIK_KEYS).forEach(function(code) { DIK_TO_CODE[DIK_KEYS[code][0]] = code; });
+      function keyLabel(dik) {
+        var code = DIK_TO_CODE[Number(dik)];
+        return Number(dik) === 0 ? 'None' : code ? DIK_KEYS[code][1] : 'Key ' + dik;
+      }
+
+      // Gamepad buttons: SM64 Plus stores a bit per button (SDL button + 1; 22/23 = triggers).
+      // Browser "standard" gamepad button -> that bit, and a name for each.
+      var PAD_BITS = [
+        [0, 1, 'A / \u2715 (bottom)'], [1, 2, 'B / \u25cb (right)'], [2, 3, 'X / \u25a1 (left)'], [3, 4, 'Y / \u25b3 (top)'],
+        [4, 10, 'Left bumper'], [5, 11, 'Right bumper'], [6, 22, 'Left trigger'], [7, 23, 'Right trigger'],
+        [8, 5, 'Back / Select'], [9, 7, 'Start'], [10, 8, 'Left stick press'], [11, 9, 'Right stick press'],
+        [12, 12, 'D-pad up'], [13, 13, 'D-pad down'], [14, 14, 'D-pad left'], [15, 15, 'D-pad right'], [16, 6, 'Home / Guide']
+      ];
+      function padLabel(mask) {
+        mask = Number(mask) >>> 0;
+        if (!mask) return 'None';
+        var names = PAD_BITS.filter(function(b) { return mask & (1 << b[1]); }).map(function(b) { return b[2]; });
+        return names.length ? names.join(' or ') : 'Custom';
+      }
+
+      // What can be mapped, with SM64 Plus's own defaults
+      var MAP_ROWS = [
+        { id: 'a', name: 'A', key: 'key_a', keyDef: 0x26, pad: 'button_a', padDef: 2, touch: 'touch-a' },
+        { id: 'b', name: 'B', key: 'key_b', keyDef: 0x33, pad: 'button_b', padDef: 8, touch: 'touch-b' },
+        { id: 'z', name: 'Z', key: 'key_z', keyDef: 0x25, pad: 'button_z', padDef: 12582912, touch: 'touch-z' },
+        { id: 'start', name: 'Start', key: 'key_start', keyDef: 0x39, pad: 'button_start', padDef: 128, touch: 'touch-start' },
+        { id: 'l', name: 'L', key: 'key_l', keyDef: 0x2E, pad: 'button_l', padDef: 1024, touch: 'touch-l' },
+        { id: 'r', name: 'R', key: 'key_r', keyDef: 0x36, pad: 'button_r', padDef: 2048, touch: 'touch-r' },
+        { id: 'cup', name: 'C-Up', key: 'key_cup', keyDef: 0x148, pad: 'button_cup', padDef: 16, touch: 'touch-c-up' },
+        { id: 'cdown', name: 'C-Down', key: 'key_cdown', keyDef: 0x150, pad: 'button_cdown', padDef: 4, touch: 'touch-c-down' },
+        { id: 'cleft', name: 'C-Left', key: 'key_cleft', keyDef: 0x14B, pad: 'button_cleft', padDef: 0, touch: 'touch-c-left' },
+        { id: 'cright', name: 'C-Right', key: 'key_cright', keyDef: 0x14D, pad: 'button_cright', padDef: 0, touch: 'touch-c-right' },
+        { id: 'stickup', name: 'Stick up', key: 'key_stickup', keyDef: 0x11, group: 'stick' },
+        { id: 'stickdown', name: 'Stick down', key: 'key_stickdown', keyDef: 0x1F, group: 'stick' },
+        { id: 'stickleft', name: 'Stick left', key: 'key_stickleft', keyDef: 0x1E, group: 'stick' },
+        { id: 'stickright', name: 'Stick right', key: 'key_stickright', keyDef: 0x20, group: 'stick' },
+        { id: 'walk', name: 'Walk', key: 'key_walktrigger', keyDef: 0x2A, group: 'stick' }
+      ];
+      function mapValue(values, key, def) { return values[key] === undefined ? def : Number(values[key]); }
+
+      // Touch buttons press whatever keyboard key the game listens for, so they keep
+      // working after a key is remapped
+      function applyTouchKeyMapping() {
+        var values = parseSettings(loadPlusSettings());
+        MAP_ROWS.forEach(function(row) {
+          if (!row.touch) return;
+          var btn = document.getElementById(row.touch), code = DIK_TO_CODE[mapValue(values, row.key, row.keyDef)];
+          if (btn && code) btn.setAttribute('data-key', code);
+        });
+      }
+      applyTouchKeyMapping();
+
+      // Info window: show the keys as they're mapped now
+      function refreshKeyboardHelp() {
+        var values = parseSettings(readSettingsText());
+        function k(id) { var r = MAP_ROWS.filter(function(x) { return x.id === id; })[0]; return keyLabel(mapValue(values, r.key, r.keyDef)); }
+        var list = document.querySelector('#controls-modal .instruction-box ul');
+        if (!list) return;
+        var items = [['Move', k('stickup') + k('stickleft') + k('stickdown') + k('stickright')], ['A (Jump)', k('a')], ['B (Attack)', k('b')],
+          ['Z (Crouch)', k('z')], ['R (Camera)', k('r')], ['L', k('l')], ['Walk', k('walk')], ['Start', k('start')],
+          ['C-Buttons', [k('cup'), k('cdown'), k('cleft'), k('cright')].join(' ')]];
+        list.innerHTML = '';
+        items.forEach(function(it) {
+          var li = document.createElement('li');
+          var b = document.createElement('strong'); b.textContent = it[0] + ':';
+          li.appendChild(b); li.appendChild(document.createTextNode(' ' + it[1]));
+          list.appendChild(li);
+        });
+      }
+      document.getElementById('btn-instructions').addEventListener('click', refreshKeyboardHelp);
+
+      // N64-style controller drawing; each part can be tapped to find its mapping
+      var CONTROLLER_SVG =
+        '<svg viewBox="0 0 320 210" class="n64-pad" role="img" aria-label="Controller: tap a button to change it">' +
+        '<path class="pad-body" d="M40 62 Q40 30 80 30 L240 30 Q280 30 280 62 L282 100 Q284 130 262 150 L246 168 Q232 182 222 168 L204 132 Q196 118 184 128 L176 150 Q168 200 160 202 Q152 200 144 150 L136 128 Q124 118 116 132 L98 168 Q88 182 74 168 L58 150 Q36 130 38 100 Z"/>' +
+        '<rect data-n64="l" class="pad-btn pad-shoulder" x="48" y="18" width="62" height="16" rx="7"/><text x="79" y="30" class="pad-label">L</text>' +
+        '<rect data-n64="r" class="pad-btn pad-shoulder" x="210" y="18" width="62" height="16" rx="7"/><text x="241" y="30" class="pad-label">R</text>' +
+        '<g data-n64="stick" class="pad-btn"><circle cx="160" cy="140" r="17" class="pad-stick-base"/><circle cx="160" cy="140" r="9" class="pad-stick"/></g>' +
+        '<g class="pad-dpad"><rect x="70" y="66" width="12" height="34" rx="2"/><rect x="59" y="77" width="34" height="12" rx="2"/></g>' +
+        '<circle data-n64="start" class="pad-btn pad-start" cx="160" cy="78" r="9"/><text x="160" y="98" class="pad-small">START</text>' +
+        '<circle data-n64="b" class="pad-btn pad-b" cx="214" cy="96" r="10"/><text x="214" y="100" class="pad-label">B</text>' +
+        '<circle data-n64="a" class="pad-btn pad-a" cx="230" cy="114" r="11"/><text x="230" y="118" class="pad-label">A</text>' +
+        '<circle data-n64="cup" class="pad-btn pad-c" cx="248" cy="62" r="8"/><path d="M248 58 l4 6 h-8z" class="pad-tri"/>' +
+        '<circle data-n64="cdown" class="pad-btn pad-c" cx="248" cy="90" r="8"/><path d="M248 94 l4 -6 h-8z" class="pad-tri"/>' +
+        '<circle data-n64="cleft" class="pad-btn pad-c" cx="234" cy="76" r="8"/><path d="M230 76 l6 -4 v8z" class="pad-tri"/>' +
+        '<circle data-n64="cright" class="pad-btn pad-c" cx="262" cy="76" r="8"/><path d="M266 76 l-6 -4 v8z" class="pad-tri"/>' +
+        '<rect data-n64="z" class="pad-btn pad-z" x="148" y="166" width="24" height="12" rx="4"/><text x="160" y="176" class="pad-label pad-label-dark">Z</text>' +
+        '</svg>';
+
+      var captureCleanup = null;
+      function stopCapture() { if (captureCleanup) { captureCleanup(); captureCleanup = null; } }
+
+      function setMapping(key, value) {
+        settingsValues[key] = String(value);
+        settingsChanged[key] = true;
+        document.getElementById('settings-save').disabled = false;
+      }
+
+      function captureKey(row, btn) {
+        stopCapture();
+        btn.textContent = 'Press a key...';
+        btn.classList.add('capturing');
+        function onKey(e) {
+          e.preventDefault(); e.stopImmediatePropagation();
+          if (e.code === 'Escape') { stopCapture(); renderSettingsList(); return; }
+          var entry = DIK_KEYS[e.code];
+          if (!entry) { btn.textContent = "Can't use that key"; return; }
+          setMapping(row.key, entry[0]);
+          stopCapture(); renderSettingsList();
+        }
+        window.addEventListener('keydown', onKey, true);
+        captureCleanup = function() { window.removeEventListener('keydown', onKey, true); };
+      }
+
+      function captureGamepadButton(row, btn) {
+        stopCapture();
+        var pads = getRealGamepads().filter(function(p) { return p && p.connected; });
+        if (!pads.length) { btn.textContent = 'Plug in a controller first'; setTimeout(function() { renderSettingsList(); }, 1600); return; }
+        btn.textContent = 'Press a button...';
+        btn.classList.add('capturing');
+        var baseline = {}, started = performance.now(), timer;
+        pads.forEach(function(p) { baseline[p.index] = p.buttons.map(function(b) { return b.value > 0.5 || b.pressed; }); });
+        timer = setInterval(function() {
+          var now = getRealGamepads();
+          for (var i = 0; i < now.length; i++) {
+            var p = now[i]; if (!p || !p.connected) continue;
+            for (var j = 0; j < p.buttons.length && j < PAD_BITS.length; j++) {
+              var down = p.buttons[j].value > 0.5 || p.buttons[j].pressed;
+              if (down && !(baseline[p.index] && baseline[p.index][j])) {
+                var bit = PAD_BITS.filter(function(b) { return b[0] === j; })[0];
+                if (bit) { setMapping(row.pad, (1 << bit[1]) >>> 0); stopCapture(); renderSettingsList(); return; }
+              }
+            }
+          }
+          if (performance.now() - started > 10000) { stopCapture(); renderSettingsList(); }
+        }, 50);
+        captureCleanup = function() { clearInterval(timer); };
+      }
+
+      function renderButtonsTab(list) {
+        stopCapture();
+        var intro = document.createElement('p');
+        intro.className = 'map-intro';
+        intro.textContent = 'Tap a button on the controller (or in the list) to change its keyboard key or gamepad button. Touch buttons follow your keyboard keys.';
+        list.appendChild(intro);
+        var padWrap = document.createElement('div');
+        padWrap.className = 'n64-pad-wrap';
+        padWrap.innerHTML = CONTROLLER_SVG;
+        list.appendChild(padWrap);
+        var rowsBox = document.createElement('div');
+        rowsBox.className = 'map-rows';
+        MAP_ROWS.forEach(function(row) {
+          var r = document.createElement('div');
+          r.className = 'map-row map-' + row.id + (row.group ? ' map-stick' : '');
+          r.id = 'map-row-' + row.id;
+          var name = document.createElement('span');
+          name.className = 'map-name';
+          name.textContent = row.name;
+          r.appendChild(name);
+          var kb = document.createElement('button');
+          kb.type = 'button';
+          kb.className = 'map-field';
+          kb.innerHTML = '<small>Key</small> ' + keyLabel(mapValue(settingsValues, row.key, row.keyDef));
+          kb.addEventListener('click', function() { captureKey(row, kb); });
+          r.appendChild(kb);
+          if (row.pad) {
+            var gp = document.createElement('button');
+            gp.type = 'button';
+            gp.className = 'map-field';
+            gp.innerHTML = '<small>Pad</small> ' + padLabel(mapValue(settingsValues, row.pad, row.padDef));
+            gp.addEventListener('click', function() { captureGamepadButton(row, gp); });
+            r.appendChild(gp);
+          } else {
+            var note = document.createElement('span');
+            note.className = 'map-note';
+            note.textContent = row.id === 'walk' ? 'Keyboard only' : 'Pad: left stick';
+            r.appendChild(note);
+          }
+          rowsBox.appendChild(r);
+        });
+        list.appendChild(rowsBox);
+        var reset = document.createElement('button');
+        reset.type = 'button';
+        reset.className = 'map-reset';
+        reset.textContent = 'Reset all buttons to default';
+        reset.addEventListener('click', function() {
+          MAP_ROWS.forEach(function(row) { setMapping(row.key, row.keyDef); if (row.pad) setMapping(row.pad, row.padDef); });
+          renderSettingsList();
+        });
+        list.appendChild(reset);
+        // Tapping the controller jumps to that button's row
+        padWrap.querySelectorAll('[data-n64]').forEach(function(part) {
+          part.addEventListener('click', function() {
+            var id = part.getAttribute('data-n64');
+            var target = document.getElementById('map-row-' + (id === 'stick' ? 'stickup' : id));
+            if (!target) return;
+            padWrap.querySelectorAll('.picked').forEach(function(x) { x.classList.remove('picked'); });
+            part.classList.add('picked');
+            list.querySelectorAll('.map-row.flash').forEach(function(x) { x.classList.remove('flash'); });
+            target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            void target.offsetWidth; target.classList.add('flash');
+          });
+        });
+      }
+
+      function formatBytes(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+
+      function renderTexturesTab(list) {
+        var box = document.createElement('div');
+        box.className = 'tex-box';
+        box.innerHTML =
+          '<p class="map-intro">Swap the game\'s textures with a texture pack: a .zip of PNG files laid out like the game\'s gfx folder. Packs made for sm64ex and Render96 work. The pack stays in this browser and is never uploaded.</p>' +
+          '<div class="tex-status" id="tex-status">Checking...</div>' +
+          '<div class="tex-actions"><button type="button" id="tex-load">Load texture pack (.zip)</button>' +
+          '<button type="button" id="tex-remove" hidden>Remove pack</button></div>' +
+          '<p class="tex-warn">Big HD packs use a lot of memory and can make phones slow or crash. Smaller packs work best on phones.</p>' +
+          '<input type="file" id="tex-file" accept=".zip,application/zip" hidden>';
+        list.appendChild(box);
+        var status = box.querySelector('#tex-status'), removeBtn = box.querySelector('#tex-remove'), fileInput = box.querySelector('#tex-file');
+        function showPack() {
+          if (!window.indexedDB) { status.textContent = "This browser can't store a texture pack."; return; }
+          getTexturePack().then(function(pack) {
+            if (!document.body.contains(status)) return;
+            if (pack && pack.zip) {
+              status.innerHTML = '<strong></strong><br><span></span>';
+              status.querySelector('strong').textContent = pack.name;
+              status.querySelector('span').textContent = pack.count + ' textures \u00b7 ' + formatBytes(pack.zip.size);
+              status.classList.add('on');
+              removeBtn.hidden = false;
+            } else {
+              status.textContent = 'No texture pack: using the original textures.';
+              status.classList.remove('on');
+              removeBtn.hidden = true;
+            }
+          });
+        }
+        showPack();
+        function offerRestart(msg) {
+          if (confirm(msg + '\n\nRestart the game now to apply it? (Progress since your last in-game save is lost.)')) location.reload();
+        }
+        box.querySelector('#tex-load').addEventListener('click', function() { fileInput.click(); });
+        fileInput.addEventListener('change', function() {
+          var file = fileInput.files[0];
+          fileInput.value = '';
+          if (!file) return;
+          if (typeof DecompressionStream === 'undefined') { alert('This browser is too old for texture packs. Try updating it.'); return; }
+          status.textContent = 'Reading ' + file.name + '...';
+          file.arrayBuffer().then(function(buf) {
+            var count = readZipEntries(buf).filter(function(e) { return texturePathFor(e.name); }).length;
+            if (!count) throw new Error('no-textures');
+            return saveTexturePack({ name: file.name, count: count, zip: new Blob([buf], { type: 'application/zip' }), added: Date.now() })
+              .then(function() { showPack(); offerRestart('Texture pack saved: ' + count + ' textures.'); });
+          }).catch(function(err) {
+            showPack();
+            alert(err && err.message === 'no-textures'
+              ? "That zip doesn't have any textures in it. A pack needs PNG files inside a gfx folder (or actors, levels and textures folders)."
+              : err && err.message === 'not-zip' ? "That file isn't a .zip. Texture packs need to be zip files."
+              : "Couldn't save the texture pack. It may be too big for this browser's storage.");
+          });
+        });
+        removeBtn.addEventListener('click', function() {
+          if (!confirm('Remove the texture pack and go back to the original textures?')) return;
+          removeTexturePack().then(function() { showPack(); offerRestart('Texture pack removed.'); });
+        });
+      }
+
+      // ----- Save file pop-up and save history -----
+      // The game keeps its 512-byte save in localStorage (sm64_save_file). Every time
+      // it changes, a copy goes into a short history so an earlier save can be restored.
+      var SAVE_KEY = 'sm64_save_file', HISTORY_KEY = 'sm64_save_history', HISTORY_MAX = 10;
+
+      function readSaveHistory() {
+        try { var h = JSON.parse(localStorage.getItem(HISTORY_KEY)); return Array.isArray(h) ? h : []; } catch (e) { return []; }
+      }
+      function writeSaveHistory(h) {
+        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0, HISTORY_MAX))); } catch (e) {}
+      }
+      function currentSaveData() {
+        try { return localStorage.getItem(SAVE_KEY) || ''; } catch (e) { return ''; }
+      }
+      // Adds the current save to the history if it changed since the last copy
+      function recordSaveSnapshot() {
+        var data = currentSaveData();
+        if (!data) return;
+        var h = readSaveHistory();
+        if (h.length && h[0].d === data) return;
+        h.unshift({ t: Date.now(), d: data });
+        writeSaveHistory(h);
+        var modal = document.getElementById('save-modal');
+        if (modal && modal.style.display === 'flex') renderSaveWindow();
+      }
+      recordSaveSnapshot();
+      setInterval(recordSaveSnapshot, 5000);
+      window.addEventListener('pagehide', recordSaveSnapshot);
+
+      // Reads the star count of each of the four files from a save (null = empty file)
+      function saveSummary(data) {
+        var bytes;
+        try { var bin = atob(data); bytes = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); }
+        catch (e) { return null; }
+        if (bytes.length !== 512) return null;
+        function popcount7(v) { v &= 0x7f; var c = 0; while (v) { c += v & 1; v >>= 1; } return c; }
+        var files = [];
+        for (var f = 0; f < 4; f++) {
+          var found = null;
+          for (var copy = 0; copy < 2 && !found; copy++) {
+            var o = f * 112 + copy * 56;
+            var le = bytes[o + 52] === 0x41 && bytes[o + 53] === 0x44; // signature "DA"
+            var be = bytes[o + 52] === 0x44 && bytes[o + 53] === 0x41;
+            if (!le && !be) continue;
+            var flags = le ? (bytes[o + 8] | bytes[o + 9] << 8 | bytes[o + 10] << 16 | bytes[o + 11] << 24) >>> 0
+                           : (bytes[o + 8] << 24 | bytes[o + 9] << 16 | bytes[o + 10] << 8 | bytes[o + 11]) >>> 0;
+            if (!(flags & 1)) { found = { empty: true }; break; }
+            var stars = popcount7(flags >>> 24);
+            for (var c = 0; c < 25; c++) stars += popcount7(bytes[o + 12 + c]);
+            found = { stars: stars };
+          }
+          files.push(found && !found.empty ? found.stars : null);
+        }
+        return files;
+      }
+      function summaryText(files) {
+        if (!files) return 'Save data';
+        var used = files.map(function(s, i) { return s === null ? null : 'ABCD'[i] + ': ' + s + '\u2605'; }).filter(Boolean);
+        return used.length ? used.join('  ') : 'No files started';
+      }
+      function whenText(t) {
+        var d = new Date(t), now = new Date();
+        var time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        var startToday = new Date(); startToday.setHours(0, 0, 0, 0);
+        if (t >= startToday.getTime()) return 'Today, ' + time;
+        if (t >= startToday.getTime() - 86400000) return 'Yesterday, ' + time;
+        return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + time;
+      }
+      function saveBytes(data) {
+        var bin = atob(data), out = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+      function downloadSaveBytes(bytes, name) {
+        var blob = new Blob([bytes], { type: 'application/octet-stream' });
+        var link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = name;
+        link.click();
+      }
+
+      function renderSaveWindow() {
+        var current = currentSaveData();
+        var files = current ? saveSummary(current) : null;
+        var box = document.getElementById('save-current');
+        box.innerHTML = '';
+        if (!current) {
+          box.innerHTML = '<p class="save-small">No save yet. Play until the game saves, and it will show up here.</p>';
+        } else {
+          ['A', 'B', 'C', 'D'].forEach(function(letter, i) {
+            var stars = files ? files[i] : null;
+            var chip = document.createElement('div');
+            chip.className = 'save-file' + (stars === null ? ' empty' : '');
+            chip.innerHTML = '<span class="save-file-name">Mario ' + letter + '</span><span class="save-file-stars">' +
+              (stars === null ? 'New' : stars + ' \u2605') + '</span>';
+            box.appendChild(chip);
+          });
+        }
+        document.getElementById('save-last-backup').textContent = 'Last backup: ' + describeLastBackup();
+
+        var list = document.getElementById('save-history-list');
+        list.innerHTML = '';
+        var h = readSaveHistory();
+        if (!h.length) {
+          list.innerHTML = '<li class="save-small">Nothing yet. Your first save will appear here.</li>';
+          return;
+        }
+        h.forEach(function(entry, idx) {
+          var li = document.createElement('li');
+          var isCurrent = entry.d === current;
+          var info = document.createElement('div');
+          info.className = 'save-entry-info';
+          info.innerHTML = '<span class="save-entry-when">' + whenText(entry.t) + (isCurrent ? ' <em>current</em>' : '') +
+            '</span><span class="save-entry-stars">' + summaryText(saveSummary(entry.d)) + '</span>';
+          li.appendChild(info);
+          var actions = document.createElement('div');
+          actions.className = 'save-entry-actions';
+          if (!isCurrent) {
+            var restore = document.createElement('button');
+            restore.type = 'button';
+            restore.textContent = 'Restore';
+            restore.addEventListener('click', function() { restoreSaveSnapshot(entry); });
+            actions.appendChild(restore);
+          }
+          var dl = document.createElement('button');
+          dl.type = 'button';
+          dl.textContent = 'Download';
+          dl.addEventListener('click', function() {
+            var d = new Date(entry.t);
+            var stamp = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) +
+              '_' + ('0' + d.getHours()).slice(-2) + ('0' + d.getMinutes()).slice(-2);
+            downloadSaveBytes(saveBytes(entry.d), 'sm64_save_file_' + stamp + '.bin');
+          });
+          actions.appendChild(dl);
+          li.appendChild(actions);
+          list.appendChild(li);
+        });
+      }
+
+      function restoreSaveSnapshot(entry) {
+        if (!confirm('Go back to the save from ' + whenText(entry.t) + '?\n\n' + summaryText(saveSummary(entry.d)) +
+                     '\n\nYour current save stays in the history, so you can switch back. The game restarts to load it.')) return;
+        recordSaveSnapshot(); // make sure the current save is in the history first
+        try { localStorage.setItem(SAVE_KEY, entry.d); } catch (e) { alert('Could not restore the save: ' + e.message); return; }
+        var h = readSaveHistory();
+        h.unshift({ t: Date.now(), d: entry.d }); // the restored save becomes the newest entry
+        writeSaveHistory(h);
+        location.reload();
+      }
+
+      function toggleSaveWindow() {
+        var modal = document.getElementById('save-modal');
+        var open = modal.style.display !== 'flex';
+        if (open) {
+          recordSaveSnapshot();
+          renderSaveWindow();
+          document.querySelectorAll('.modal').forEach(function(m) { if (m !== modal) m.style.display = 'none'; });
+        }
+        modal.style.display = open ? 'flex' : 'none';
+      }
+      document.getElementById('save-backup-btn').addEventListener('click', function() { exportSave(); setTimeout(renderSaveWindow, 500); });
+      document.getElementById('save-load-btn').addEventListener('click', function() { document.getElementById('file-input').click(); });
+
       // ----- Report pop-up -----
       function describeDeviceForReport() {
         var ua = navigator.userAgent;
@@ -1675,7 +2256,7 @@ selectControl(null);
       function toggleReport() {
         var modal = document.getElementById('report-modal');
         var open = modal.style.display !== 'flex';
-        if (open) ['controls-modal', 'ports-modal', 'settings-modal', 'versions-modal'].forEach(function(id) {
+        if (open) ['controls-modal', 'ports-modal', 'settings-modal', 'versions-modal', 'save-modal'].forEach(function(id) {
           document.getElementById(id).style.display = 'none';
         });
         modal.style.display = open ? 'flex' : 'none';
@@ -1731,7 +2312,7 @@ selectControl(null);
         var open = modal.style.display !== 'flex';
         modal.style.display = open ? 'flex' : 'none';
         document.querySelectorAll('.port-card.choosing').forEach(function(card) { card.classList.remove('choosing'); });
-        if (open) { document.getElementById('controls-modal').style.display = 'none'; document.getElementById('settings-modal').style.display = 'none'; document.getElementById('report-modal').style.display = 'none'; document.getElementById('versions-modal').style.display = 'none'; }
+        if (open) { document.getElementById('controls-modal').style.display = 'none'; document.getElementById('settings-modal').style.display = 'none'; document.getElementById('report-modal').style.display = 'none'; document.getElementById('versions-modal').style.display = 'none'; document.getElementById('save-modal').style.display = 'none'; }
       }
 
       document.querySelectorAll('.port-card').forEach(function(card) {
@@ -1751,7 +2332,7 @@ selectControl(null);
       function toggleInstructions() {
         var modal = document.getElementById('controls-modal');
         modal.style.display = (modal.style.display === 'flex') ? 'none' : 'flex';
-        if (modal.style.display === 'flex') { document.getElementById('ports-modal').style.display = 'none'; document.getElementById('settings-modal').style.display = 'none'; document.getElementById('report-modal').style.display = 'none'; document.getElementById('versions-modal').style.display = 'none'; }
+        if (modal.style.display === 'flex') { document.getElementById('ports-modal').style.display = 'none'; document.getElementById('settings-modal').style.display = 'none'; document.getElementById('report-modal').style.display = 'none'; document.getElementById('versions-modal').style.display = 'none'; document.getElementById('save-modal').style.display = 'none'; }
       }
 
       function exportSave() {
@@ -1849,7 +2430,7 @@ selectControl(null);
         return !last || (Date.now() - last) >= BACKUP_REMIND_DAYS * DAY_MS;
       }
 
-      // Updates the controls-panel line and the little dot on "backup save"
+      // Updates the info-window line and the little dot on "save file"
       function updateBackupStatus() {
         document.getElementById('last-backup-info').textContent = 'Last backup: ' + describeLastBackup();
         document.getElementById('toolbar').classList.toggle('backup-due', isBackupDue());
@@ -1899,6 +2480,7 @@ selectControl(null);
             binary += String.fromCharCode(data[i]);
           }
 
+          recordSaveSnapshot(); // the save being replaced stays in the history
           try {
             localStorage.setItem('sm64_save_file', btoa(binary));
           } catch (err) {
@@ -2218,7 +2800,12 @@ selectControl(null);
           x = dx / distance * strength; y = dy / distance * strength;
         }
         if (virtualPadEnabled) { setVirtualCamStick(x, y); return; }
-        var want = { ArrowLeft: x < -0.4, ArrowRight: x > 0.4, ArrowUp: y < -0.4, ArrowDown: y > 0.4 };
+        function cKey(id, fallback) { var b = document.getElementById(id); return (b && b.getAttribute('data-key')) || fallback; }
+        var want = {};
+        want[cKey('touch-c-left', 'ArrowLeft')] = x < -0.4;
+        want[cKey('touch-c-right', 'ArrowRight')] = x > 0.4;
+        want[cKey('touch-c-up', 'ArrowUp')] = y < -0.4;
+        want[cKey('touch-c-down', 'ArrowDown')] = y > 0.4;
         for (var k in want) {
           if (want[k] && !camStickKeys[k]) { pressTouchKey(k); camStickKeys[k] = true; }
           else if (!want[k] && camStickKeys[k]) { releaseTouchKey(k); camStickKeys[k] = false; }
@@ -2325,6 +2912,7 @@ selectControl(null);
         if (gameStarted) return;
         gameStarted = true;
         unlockGame(rom)
+          .then(loadTexturePackFiles) // the player's own texture pack, if they added one
           .then(function() {
             setLoadingProgress(0.98, 'Starting...');
             var script = document.createElement('script');
