@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
-    <link rel="stylesheet" href="style.css?v=aec45079ff" />
+    <link rel="stylesheet" href="style.css?v=d643515482" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <!-- Add to Home Screen: opens full screen like an app (Android and iPhone) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -106,12 +106,13 @@
       <!-- Floating Top Toolbar -->
       <div id="toolbar">
         <button id="btn-fullscreen" onclick="toggleFullscreen()">full screen</button>
-        <button id="btn-instructions" onclick="toggleInstructions()">controls</button>
+        <button id="btn-instructions" onclick="toggleInstructions()">info</button>
         <button id="btn-settings" onclick="toggleSettings()">settings</button>
         <button id="btn-other-ports" onclick="togglePorts()">other ports</button>
         <button id="btn-export-save" onclick="exportSave()">backup save</button>
         <button id="btn-import-save" onclick="document.getElementById('file-input').click()">load save</button>
         <button id="btn-touch">toggle touch</button>
+        <button id="btn-report" onclick="toggleReport()">report</button>
         <input type="file" id="file-input" style="display:none;" onchange="importSave(event)" accept=".bin">
         <!-- Pull tab under the bar: hides / shows the whole top bar -->
         <button id="toolbar-toggle" type="button" aria-label="Hide top bar" title="Hide top bar"></button>
@@ -261,6 +262,26 @@
             <button type="button" id="settings-save" disabled>Save &amp; restart</button>
           </div>
           <p class="settings-credit">Options and descriptions from the <a href="https://github.com/MorsGames/sm64plus-launcher" target="_blank" rel="noopener">SM64 Plus launcher</a> by MorsGames.</p>
+        </div>
+      </div>
+
+      <!-- Report pop-up: explains what reporting does before sending people to GitHub -->
+      <div id="report-modal" class="modal" onclick="if (event.target === this) toggleReport()">
+        <div class="modal-content report-content" role="dialog" aria-labelledby="report-title">
+          <span class="close-btn" onclick="toggleReport()" aria-label="Close">&times;</span>
+          <h2 id="report-title" class="report-title">Report</h2>
+          <p class="report-lead">Found a bug, or have an idea to make the game better?</p>
+          <ul class="report-steps">
+            <li>Opens a short form on <strong>GitHub</strong> in a new tab.</li>
+            <li>Pick bug or idea, then describe it. Screenshots and videos are welcome.</li>
+            <li>Your device and browser are filled in for you.</li>
+            <li>You'll need a free GitHub account to send it.</li>
+          </ul>
+          <p class="report-note">Please don't share or ask for ROM files.</p>
+          <div class="report-actions">
+            <a id="report-open" class="report-go" href="https://github.com/NotAn127/SM64-PC-Port-WebGL/issues/new?template=feedback.yml" target="_blank" rel="noopener">Open the form</a>
+            <a class="report-alt" href="https://github.com/NotAn127/SM64-PC-Port-WebGL/issues" target="_blank" rel="noopener">See existing reports</a>
+          </div>
         </div>
       </div>
 
@@ -1456,6 +1477,7 @@ selectControl(null);
           openSettings();
           document.getElementById('controls-modal').style.display = 'none';
           document.getElementById('ports-modal').style.display = 'none';
+          document.getElementById('report-modal').style.display = 'none';
         }
         modal.style.display = open ? 'flex' : 'none';
         if (open) renderSettingsTabs(); // now that it's visible, the tab row can measure itself
@@ -1581,6 +1603,40 @@ selectControl(null);
         }
       };
 
+      // ----- Report pop-up -----
+      function describeDeviceForReport() {
+        var ua = navigator.userAgent;
+        var device =
+          /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "iPad" :
+          /iPhone/.test(ua) ? "iPhone" :
+          /Android/.test(ua) ? (/Mobile/.test(ua) ? "Android phone" : "Android tablet") :
+          /CrOS/.test(ua) ? "Chromebook" :
+          /Windows/.test(ua) ? "Windows PC" :
+          /Macintosh/.test(ua) ? "Mac" :
+          /Linux/.test(ua) ? "Linux PC" : "Unknown device";
+        var browser =
+          /Edg\//.test(ua) ? "Edge" :
+          /SamsungBrowser/.test(ua) ? "Samsung Internet" :
+          /OPR\/|Opera/.test(ua) ? "Opera" :
+          /Firefox\/|FxiOS/.test(ua) ? "Firefox" :
+          /CriOS|Chrome\//.test(ua) ? "Chrome" :
+          /Safari\//.test(ua) ? "Safari" : "Unknown browser";
+        return device + ", " + browser + ", screen " + screen.width + "\u00d7" + screen.height;
+      }
+      document.getElementById('report-open').href =
+        'https://github.com/NotAn127/SM64-PC-Port-WebGL/issues/new?template=feedback.yml' +
+        '&port=' + encodeURIComponent('Main port (SM64 Plus)') +
+        '&device=' + encodeURIComponent(describeDeviceForReport());
+
+      function toggleReport() {
+        var modal = document.getElementById('report-modal');
+        var open = modal.style.display !== 'flex';
+        if (open) ['controls-modal', 'ports-modal', 'settings-modal'].forEach(function(id) {
+          document.getElementById(id).style.display = 'none';
+        });
+        modal.style.display = open ? 'flex' : 'none';
+      }
+
       // ----- Add to Home Screen -----
       // Android (Chrome) offers its own install prompt; iPhone needs Share > Add to Home Screen.
       var installPrompt = null;
@@ -1631,7 +1687,7 @@ selectControl(null);
         var open = modal.style.display !== 'flex';
         modal.style.display = open ? 'flex' : 'none';
         document.querySelectorAll('.port-card.choosing').forEach(function(card) { card.classList.remove('choosing'); });
-        if (open) { document.getElementById('controls-modal').style.display = 'none'; document.getElementById('settings-modal').style.display = 'none'; }
+        if (open) { document.getElementById('controls-modal').style.display = 'none'; document.getElementById('settings-modal').style.display = 'none'; document.getElementById('report-modal').style.display = 'none'; }
       }
 
       document.querySelectorAll('.port-card').forEach(function(card) {
@@ -1651,7 +1707,7 @@ selectControl(null);
       function toggleInstructions() {
         var modal = document.getElementById('controls-modal');
         modal.style.display = (modal.style.display === 'flex') ? 'none' : 'flex';
-        if (modal.style.display === 'flex') { document.getElementById('ports-modal').style.display = 'none'; document.getElementById('settings-modal').style.display = 'none'; }
+        if (modal.style.display === 'flex') { document.getElementById('ports-modal').style.display = 'none'; document.getElementById('settings-modal').style.display = 'none'; document.getElementById('report-modal').style.display = 'none'; }
       }
 
       function exportSave() {
