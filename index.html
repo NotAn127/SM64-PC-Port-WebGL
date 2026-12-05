@@ -19,7 +19,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
-    <link rel="stylesheet" href="style.css?v=ed6018ed98" />
+    <link rel="stylesheet" href="style.css?v=c77d5e74d1" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <!-- Add to Home Screen: opens full screen like an app (Android and iPhone) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -420,6 +420,8 @@
             <li>You'll need a free GitHub account to send it.</li>
           </ul>
           <p class="report-note">Please don't share or ask for ROM files.</p>
+          <label class="report-include"><input type="checkbox" id="report-include" checked> Add technical details (helps fix bugs faster)</label>
+          <details class="report-details"><summary>See what's added</summary><pre id="report-details-text">Gathering...</pre></details>
           <div class="report-actions">
             <a id="report-open" class="report-go" href="https://github.com/NotAn127/SM64-PC-Port-WebGL/issues/new?template=feedback.yml" target="_blank" rel="noopener">Open the form</a>
             <a class="report-alt" href="https://github.com/NotAn127/SM64-PC-Port-WebGL/issues" target="_blank" rel="noopener">See existing reports</a>
@@ -517,6 +519,18 @@
     </div>
 
     <script type='text/javascript'>
+
+// Keeps the last few errors so a bug report can include them
+var recentErrors = [];
+function noteError(msg) {
+  msg = String(msg || '').replace(/\s+/g, ' ').slice(0, 220);
+  if (!msg) return;
+  recentErrors.push(new Date().toTimeString().slice(0, 8) + ' ' + msg);
+  if (recentErrors.length > 6) recentErrors.shift();
+}
+window.addEventListener('error', function(e) { noteError((e.message || 'Error') + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : '')); });
+window.addEventListener('unhandledrejection', function(e) { noteError('Unhandled: ' + (e.reason && (e.reason.message || e.reason))); });
+(function() { var orig = console.error; console.error = function() { try { noteError(Array.prototype.slice.call(arguments).join(' ')); } catch (e) {} return orig.apply(console, arguments); }; })();
 
 const controls = document.querySelectorAll('.touch-button');
 let isEditMode = false;
@@ -2524,9 +2538,42 @@ selectControl(null);
         '&port=' + encodeURIComponent('Main port (SM64 Plus)') +
         '&device=' + encodeURIComponent(describeDeviceForReport());
 
+      // Technical details for bug reports: what's needed to reproduce a problem, nothing personal
+      function gatherReportDetails() {
+        var v = parseSettings(readSettingsText());
+        function val(k, d) { return v[k] === undefined ? d : v[k]; }
+        var res = Number(val('internal_resolution', 0));
+        var pads = (typeof getRealGamepads === 'function' ? getRealGamepads() : []).filter(function(p) { return p && p.connected; });
+        var lines = [
+          'Game build: ' + (gameVersion ? gameVersion.slice(3) : 'unknown') + ' (page style ' + ((document.querySelector('link[href^="style.css"]') || {}).href || '').split('v=')[1] + ')',
+          'Device: ' + describeDeviceForReport() + ', pixel ratio ' + (window.devicePixelRatio || 1) + ', window ' + innerWidth + '\u00d7' + innerHeight,
+          'Playing in: ' + (runningAsApp ? 'home screen app' : 'browser tab') + ', ' + (document.documentElement.classList.contains('device-mobile') ? 'phone/tablet layout' : 'computer layout'),
+          'Touch controls: ' + (isTouchControlsVisible() ? 'on' + (touchStyle.camStick ? ' (camera stick on)' : '') : 'off') + ', controller: ' + (pads.length ? pads[0].id.replace(/\s*\(.*$/, '') : 'none'),
+          'Settings: ' + (val('frame_rate', '1') !== '0' ? '60' : '30') + ' FPS, resolution ' + (res ? res + 'x' : 'screen') + ', anti-aliasing ' + val('anti_aliasing', '8') + 'x, aspect ' + ['auto', '4:3', '16:9'][Number(val('aspect_ratio', 0))] ,
+          'Offline play: ' + ((document.getElementById('offline-info') || {}).textContent || '').replace('Offline play: ', '').split('.')[0]
+        ];
+        return getTexturePack().then(function(pack) {
+          lines.push('Texture pack: ' + (pack && pack.zip ? pack.count + ' textures (' + formatBytes(pack.zip.size) + ')' : 'none'));
+          lines.push('Recent errors: ' + (recentErrors.length ? '\n  ' + recentErrors.join('\n  ') : 'none'));
+          return lines.join('\n');
+        });
+      }
+      function updateReportLink() {
+        var base = 'https://github.com/NotAn127/SM64-PC-Port-WebGL/issues/new?template=feedback.yml' +
+          '&port=' + encodeURIComponent('Main port (SM64 Plus)') + '&device=' + encodeURIComponent(describeDeviceForReport());
+        var link = document.getElementById('report-open'), include = document.getElementById('report-include');
+        link.href = base;
+        gatherReportDetails().then(function(text) {
+          document.getElementById('report-details-text').textContent = text;
+          link.href = include.checked ? base + '&logs=' + encodeURIComponent(text) : base;
+        });
+      }
+      document.getElementById('report-include').addEventListener('change', updateReportLink);
+
       function toggleReport() {
         var modal = document.getElementById('report-modal');
         var open = modal.style.display !== 'flex';
+        if (open) updateReportLink();
         if (open) ['controls-modal', 'ports-modal', 'settings-modal', 'versions-modal', 'save-modal'].forEach(function(id) {
           document.getElementById(id).style.display = 'none';
         });

@@ -63,6 +63,15 @@ body:
       required: false
 
   - type: textarea
+    id: logs
+    attributes:
+      label: Technical details
+      description: Filled in for you when you report from the game (settings, device, recent errors). Remove anything you don't want to share.
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
     id: screenshots
     attributes:
       label: Screenshots or video (optional)

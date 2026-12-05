@@ -2729,3 +2729,8 @@ html.device-desktop:not(.touch-forced) [data-quick="edit"] {
 .perf-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .perf-actions button { padding: 6px 12px; border-radius: 999px; font-family: inherit; font-size: 13px; cursor: pointer; border: 1px solid rgba(255, 194, 41, 0.6); background: transparent; color: #ffc229; }
 #perf-yes { border: 2px solid #ffc229; background: linear-gradient(180deg, #ff7a1a, #c22a00); color: #fff; }
+.report-include { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 6px; font-size: 13px; color: #ffe0c2; cursor: pointer; }
+.report-include input { width: 18px; height: 18px; accent-color: #ffc229; }
+.report-details { margin: 0 0 10px; font-size: 12px; color: rgba(255, 224, 194, 0.8); text-align: center; }
+.report-details summary { cursor: pointer; text-decoration: underline; }
+.report-details pre { margin: 6px 0 0; padding: 8px 10px; max-height: 140px; overflow: auto; border-radius: 8px; background: rgba(0, 0, 0, 0.45); color: #ffe0c2; font-size: 11px; line-height: 1.4; text-align: left; white-space: pre-wrap; word-break: break-word; }
