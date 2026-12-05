@@ -40,13 +40,15 @@
 }
 
 /* ----- Insert ROM screen ----- */
+/* Blurred sea-and-sky picture (a pre-blurred copy of images/IMG_0204.jpeg),
+   darkened so the text on top stays easy to read */
 #rom-screen {
-  background: radial-gradient(circle at center, #3a3a40 0%, #1a1a1d 60%, #070708 100%);
+  background: #0d2f5c url(../images/rom-screen/sea-blur.jpg) center / cover no-repeat;
 }
 
 #rom-vignette {
   background:
-    radial-gradient(ellipse at center, rgba(14, 14, 16, 0.55) 0%, rgba(14, 14, 16, 0.15) 45%, rgba(0, 0, 0, 0.78) 100%);
+    radial-gradient(ellipse at center, rgba(0, 10, 30, 0.62) 0%, rgba(0, 10, 30, 0.45) 50%, rgba(0, 0, 0, 0.7) 100%);
 }
 
 #rom-title {
@@ -82,7 +84,18 @@
 }
 
 #rom-message.error {
-  color: #ff6b6b;
+  color: #ff8f8f;
+}
+
+/* A soft dark shadow behind the small text so it stays sharp on the picture */
+#rom-hint,
+#rom-message,
+#rom-note {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+#rom-note {
+  color: rgba(255, 255, 255, 0.75);
 }
 
 #rom-cart {
