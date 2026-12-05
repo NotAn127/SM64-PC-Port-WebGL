@@ -78,5 +78,5 @@ Super Mario 64 is © Nintendo. This is a fan project, not affiliated with or end
 
 ### Older versions
 
-- **Old version** ([Old Stuff](https://notan127.github.io/SM64-PC-Port-WebGL/Old%20Stuff/)): the previous main port, kept for anyone who still wants it. Same save as the main port.
+- **PC Port Web** ([Old Stuff](https://notan127.github.io/SM64-PC-Port-WebGL/Old%20Stuff/)): the previous port before SM64 Plus, kept for anyone who still wants it. Same save as the main port.
 - **Classic** ([classic](https://notan127.github.io/SM64-PC-Port-WebGL/classic/)): the classic port with the N64 theme.

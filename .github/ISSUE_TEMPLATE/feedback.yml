@@ -24,7 +24,7 @@ body:
       label: Which version?
       options:
         - Main port (SM64 Plus)
-        - Old version (previous main port)
+        - PC Port Web (previous port before SM64 Plus)
         - Classic port
         - Not sure
     validations:
