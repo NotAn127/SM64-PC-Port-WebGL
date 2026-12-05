@@ -18,6 +18,18 @@ body:
     validations:
       required: true
 
+  - type: dropdown
+    id: port
+    attributes:
+      label: Which version?
+      options:
+        - Main port (SM64 Plus)
+        - Old version (previous main port)
+        - Classic port
+        - Not sure
+    validations:
+      required: true
+
   - type: textarea
     id: details
     attributes:
