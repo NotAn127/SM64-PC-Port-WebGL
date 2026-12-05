@@ -1,0 +1,264 @@
+diff --git a/Makefile b/Makefile
+index eec314e..7bf530d 100644
+--- a/Makefile
++++ b/Makefile
+@@ -153,7 +153,7 @@ endif
+ ifeq ($(TARGET_N64),0)
+   OPT_FLAGS := -O2
+   ifeq ($(TARGET_WEB),1)
+-    OPT_FLAGS += -g4 --source-map-base http://localhost:8080/
++    # (no debug source maps for the web build)
+   endif
+ endif
+ 
+@@ -446,6 +446,7 @@ ifneq ($(TARGET_WEB),1)
+   CXX ?= g++
+ else
+   CC := emcc
++  CXX := em++
+ endif
+ ifeq ($(CXX_FILES),"")
+   LD := $(CC)
+@@ -482,8 +483,8 @@ ifeq ($(TARGET_MACOS),1)
+   PLATFORM_LDFLAGS := $(SDLCONFIG_LDFLAGS) -lm -lpthread `pkg-config --libs libusb-1.0` -no-pie
+ endif
+ ifeq ($(TARGET_WEB),1)
+-  PLATFORM_CFLAGS  := -DTARGET_WEB
+-  PLATFORM_LDFLAGS := -lm -no-pie -s TOTAL_MEMORY=20MB -g4 --source-map-base http://localhost:8080/ -s "EXTRA_EXPORTED_RUNTIME_METHODS=['callMain']"
++  PLATFORM_CFLAGS  := -DTARGET_WEB -sUSE_SDL=2
++  PLATFORM_LDFLAGS := -lm -sUSE_SDL=2 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sINITIAL_MEMORY=64MB -sALLOW_MEMORY_GROWTH=1 -sEXPORTED_RUNTIME_METHODS=['callMain']
+ endif
+ 
+ PLATFORM_CFLAGS += -DNO_SEGMENTED_MEMORY -DUSE_SYSTEM_MALLOC
+@@ -502,14 +503,14 @@ ifeq ($(TARGET_MACOS),1)
+   GFX_LDFLAGS += -framework OpenGL -lSDL2
+ endif
+ ifeq ($(TARGET_WEB),1)
+-  GFX_CFLAGS  += -s
+-  GFX_LDFLAGS += -lGL -lSDL2
++  GFX_CFLAGS  +=
++  GFX_LDFLAGS += -lGL
+ endif
+ 
+ GFX_CFLAGS += -DWIDESCREEN
+ 
+ CC_CHECK := $(CC) -fsyntax-only -fsigned-char -Wall -Wextra -Wno-format-security -D_LANGUAGE_C $(DEF_INC_CFLAGS) $(PLATFORM_CFLAGS) $(GFX_CFLAGS)
+-CFLAGS := $(OPT_FLAGS) -D_LANGUAGE_C $(DEF_INC_CFLAGS) $(PLATFORM_CFLAGS) $(GFX_CFLAGS) -fno-strict-aliasing -fwrapv -march=native
++CFLAGS := $(OPT_FLAGS) -D_LANGUAGE_C $(DEF_INC_CFLAGS) $(PLATFORM_CFLAGS) $(GFX_CFLAGS) -fno-strict-aliasing -fwrapv $(if $(filter 1,$(TARGET_WEB)),,-march=native)
+ 
+ ifeq ($(CUSTOM_TEXTURES),1)
+   SKYCONV_ARGS := --store-names --write-tiles "$(BUILD_DIR)/textures/skybox_tiles"
+diff --git a/src/pc/gfx/gfx_opengl.c b/src/pc/gfx/gfx_opengl.c
+index eb0a192..d413c7a 100644
+--- a/src/pc/gfx/gfx_opengl.c
++++ b/src/pc/gfx/gfx_opengl.c
+@@ -25,7 +25,10 @@
+ #include <stdio.h>
+ #endif
+ #define GL_GLEXT_PROTOTYPES 1
+-#ifndef TARGET_MACOS
++#if defined(TARGET_WEB)
++#include <GLES3/gl3.h>   /* WebGL 2 */
++#include <GLES2/gl2ext.h>  /* extensions, e.g. anisotropic filtering */
++#elif !defined(TARGET_MACOS)
+ #include <SDL2/SDL_opengles2.h>
+ #endif
+ #endif
+@@ -36,6 +39,12 @@
+ 
+ #include "./game/settings.h"
+ 
++#ifdef TARGET_WEB
++#define GLSL_HEADER_120 "#version 100\nprecision mediump float;\n"
++#else
++#define GLSL_HEADER_120 "#version 120\n"
++#endif
++
+ struct ShaderProgram {
+     uint32_t shader_id;
+     GLuint opengl_program_id;
+@@ -144,13 +153,27 @@ static void create_framebuffer(GLuint* framebuffer, GLuint* texture, GLuint* ren
+     glGenFramebuffers(1, framebuffer);
+     glBindFramebuffer(GL_FRAMEBUFFER, *framebuffer);
+ 
++#ifdef TARGET_WEB
++    if (multisample) {
++        /* WebGL 2 has no multisample textures; a multisample renderbuffer does the same job here
++           (it's only ever resolved with glBlitFramebuffer, never sampled directly) */
++        glGenRenderbuffers(1, texture);
++        glBindRenderbuffer(GL_RENDERBUFFER, *texture);
++        glRenderbufferStorageMultisample(GL_RENDERBUFFER, configAntiAliasing, GL_RGBA8, width, height);
++        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, *texture);
++    }
++#else
+     glGenTextures(1, texture);
+     if (multisample) {
+         glBindTexture(GL_TEXTURE_2D_MULTISAMPLE, *texture);
+         glTexImage2DMultisample(GL_TEXTURE_2D_MULTISAMPLE, configAntiAliasing, GL_RGBA8, width, height, GL_TRUE);
+         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D_MULTISAMPLE, *texture, 0);
+     }
++#endif
+     else {
++#ifdef TARGET_WEB
++        glGenTextures(1, texture);
++#endif
+         glBindTexture(GL_TEXTURE_2D, *texture);
+         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+@@ -257,7 +280,7 @@ static GLuint create_shader_program(const char* vertex_shader_source, const char
+ 
+ // Blit shader source code
+ static const char* blit_vertex_shader_source =
+-"#version 120\n"
++GLSL_HEADER_120
+ "attribute vec2 position;\n"
+ "attribute vec2 texCoord;\n"
+ "varying vec2 v_texCoord;\n"
+@@ -267,7 +290,7 @@ static const char* blit_vertex_shader_source =
+ "}\n";
+ 
+ static const char* blit_fragment_shader_source =
+-"#version 120\n"
++GLSL_HEADER_120
+ "uniform sampler2D u_texture;\n"
+ "varying vec2 v_texCoord;\n"
+ "void main() {\n"
+@@ -312,7 +335,7 @@ static void destroy_blit_shader(void) {
+ 
+ // Blur shader source code
+ static const char* blur_fragment_shader_source =
+-"#version 120\n"
++GLSL_HEADER_120
+ "uniform sampler2D u_texture;\n"
+ "uniform float u_screen_width;\n"
+ "varying vec2 v_texCoord;\n"
+@@ -563,14 +586,20 @@ static struct ShaderProgram *gfx_opengl_create_and_load_new_shader(uint32_t shad
+     struct CCFeatures cc_features;
+     gfx_cc_get_features(shader_id, &cc_features);
+ 
+-    char vs_buf[1024];
+-    char fs_buf[1024];
++    /* SM64 Plus's texture filtering makes shaders longer than the original 1024 bytes;
++       the overflow happened to be harmless on desktop but corrupts shaders on the web */
++    char vs_buf[8192];
++    char fs_buf[8192];
+     size_t vs_len = 0;
+     size_t fs_len = 0;
+     size_t num_floats = 4;
+ 
+     // Vertex shader
++#ifdef TARGET_WEB
++    append_line(vs_buf, &vs_len, "#version 100");
++#else
+     append_line(vs_buf, &vs_len, "#version 110");
++#endif
+     append_line(vs_buf, &vs_len, "attribute vec4 aVtxPos;");
+     if (cc_features.used_textures[0] || cc_features.used_textures[1]) {
+         append_line(vs_buf, &vs_len, "attribute vec2 aTexCoord;");
+@@ -601,8 +630,12 @@ static struct ShaderProgram *gfx_opengl_create_and_load_new_shader(uint32_t shad
+     append_line(vs_buf, &vs_len, "}");
+ 
+     // Fragment shader
++#ifdef TARGET_WEB
++    append_line(fs_buf, &fs_len, "#version 100");
++    append_line(fs_buf, &fs_len, "precision mediump float;");
++#else
+     append_line(fs_buf, &fs_len, "#version 110");
+-    //append_line(fs_buf, &fs_len, "precision mediump float;");
++#endif
+     if (cc_features.used_textures[0] || cc_features.used_textures[1]) {
+         append_line(fs_buf, &fs_len, "varying vec2 vTexCoord;");
+     }
+@@ -949,9 +982,11 @@ static void gfx_opengl_init(void) {
+     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+     
+     // Enable multisampling if anti-aliasing is configured
++#ifndef TARGET_WEB
+     if (configAntiAliasing > 0) {
+         glEnable(GL_MULTISAMPLE);
+     }
++#endif
+ }
+ 
+ static void gfx_opengl_on_resize(void) {
+diff --git a/src/pc/gfx/gfx_sdl2.c b/src/pc/gfx/gfx_sdl2.c
+index 19f0af8..560d2fe 100644
+--- a/src/pc/gfx/gfx_sdl2.c
++++ b/src/pc/gfx/gfx_sdl2.c
+@@ -185,6 +185,12 @@ static void gfx_sdl_init(const char *game_name, bool start_in_fullscreen) {
+ 
+     SDL_Init(SDL_INIT_VIDEO);
+ 
++#ifdef TARGET_WEB
++    /* Ask the browser for WebGL 2 */
++    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
++    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
++    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
++#endif
+     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+ 
+diff --git a/src/pc/pc_main.c b/src/pc/pc_main.c
+index 8ef6500..70eff54 100644
+--- a/src/pc/pc_main.c
++++ b/src/pc/pc_main.c
+@@ -153,10 +153,38 @@ static void request_anim_frame(void (*func)(double time)) {
+     }), func);
+ }
+ 
++/* 60 FPS on the web: the game logic runs at 30 steps a second and the "frame rate"
++   option adds an in-between (interpolated) frame. On desktop both frames are shown
++   one after the other; in a browser, two frames drawn in the same animation frame
++   would only show the last one, so here each half gets its own animation frame. */
++static int sNextHalf = 0;
++
++static void produce_game_half(void) {
++    gfx_start_frame();
++    game_loop_one_iteration();
++#if ENABLE_RUMBLE
++    thread6_rumble_loop(NULL);
++#endif
++    submit_audio_frame();
++    gfx_end_frame();
++}
++
++static void produce_interpolated_half(void) {
++    gfx_start_frame();
++    patch_interpolations();
++    exec_display_list(gGfxSPTask);
++    gfx_end_frame();
++}
++
+ static void on_anim_frame(double time) {
+     static double target_time;
+ 
+-    time *= 0.03; // milliseconds to frame count (33.333 ms -> 1)
++    if (configFrameRate) {
++        time *= 0.06; // milliseconds to half-frames (16.667 ms -> 1)
++    } else {
++        time *= 0.03; // milliseconds to frame count (33.333 ms -> 1)
++        sNextHalf = 0;
++    }
+ 
+     if (time >= target_time + 10.0) {
+         // We are lagging 10 frames behind, probably due to coming back after inactivity,
+@@ -165,9 +193,17 @@ static void on_anim_frame(double time) {
+     }
+ 
+     for (int i = 0; i < 2; i++) {
+-        // If refresh rate is 15 Hz or something we might need to generate two frames
++        // If refresh rate is low we might need to generate two frames
+         if (time >= target_time) {
+-            produce_one_frame();
++            if (!configFrameRate) {
++                produce_one_frame();
++            } else if (sNextHalf == 0) {
++                produce_game_half();
++                sNextHalf = 1;
++            } else {
++                produce_interpolated_half();
++                sNextHalf = 0;
++            }
+             target_time = target_time + 1.0;
+         }
+     }

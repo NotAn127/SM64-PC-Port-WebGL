@@ -1,6 +1,6 @@
 /* ===== Classic port: N64-colored theme =====
-   Loaded after the shared ../style.css and only changes colors, so the
-   main site keeps its blue look. Charcoal plastic with red, green, blue
+   Loaded after the previous main port's stylesheet (../Old Stuff/style.css)
+   and only changes colors. Charcoal plastic with red, green, blue
    and yellow accents. */
 
 :root {

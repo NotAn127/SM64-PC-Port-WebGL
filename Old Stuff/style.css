@@ -9,65 +9,1528 @@
   font-weight: normal;
 }
 
-div {
-  align-items: center;
-  text-align: center;
-  border-radius: 25px;
-  height: 300px;
-  width: 1000px;
-  background: linear-gradient(to bottom, #000000 0%, #020094 100%);
+* {
+  box-sizing: border-box;
 }
 
-body {
-  background-image: url("https://raw.githubusercontent.com/CoolAn127Gamer/SM64-PC-Port-Web/gh-pages/images/bg.jpg");
+body, html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #000;
+  font-family: "Mario64", sans-serif;
+  color: #fff;
+}
+
+#game-container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
+  background-color: #000;
+  overflow: hidden;
+}
+
+/* The game's picture always fills the screen, keeping its shape */
+canvas.emscripten {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border: none;
+}
+
+/* Loading Screen */
+#loading-screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 55; /* above the touch controls, below the toolbar */
+  display: flex;
   flex-direction: column;
-}
-h1 {
-  font-family: "Mario64DS", sans-serif;
-    align-items: center;
-    font-size: 1m;
-    color: #09ff00;
-    font-style: bold;
-}
-
-h2 {
-  font-family: "Mario64", sans-serif;
-    font-size: 1em;
-    color: #00aeff;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  background: radial-gradient(circle at center, #000a3a 0%, #000 70%);
+  transition: opacity 0.5s ease;
 }
 
-li {
-  font-family: "Mario64", sans-serif;
-    font-size: 1m;
-    color: #00d0ff;
+#loading-screen.done {
+  opacity: 0;
+  pointer-events: none;
 }
 
-h2 {
-  font-family: "Mario64", sans-serif;
-    font-size: 1m;
-    color: #007bff;
+.loading-logo {
+  width: min(320px, 70vw);
+  height: auto;
+}
+
+#loading-track {
+  width: min(360px, 80vw);
+  height: 14px;
+  border: 1px solid #00aeff;
+  border-radius: 999px;
+  background: rgba(0, 174, 255, 0.12);
+  overflow: hidden;
+}
+
+#loading-bar {
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #00aeff, #00e5ff);
+  box-shadow: 0 0 10px #00e5ff;
+  transition: width 0.2s ease-out;
+}
+
+#loading-text {
+  color: #00e5ff;
+  font-size: 18px;
+  letter-spacing: 1px;
+  text-align: center;
+  max-width: 80vw;
+}
+
+#loading-screen.error #loading-bar {
+  width: 100% !important;
+  background: #ff3b3b;
+  box-shadow: none;
+}
+
+#loading-screen.error #loading-text {
+  color: #ff6b6b;
+}
+
+/* Toolbar Controls
+   Sizes scale with the screen's smaller side (vmin), so the bar is compact on
+   phones and roomier on tablets and computers, within sensible limits. */
+#toolbar {
+  --bar-top: max(6px, env(safe-area-inset-top));
+  --bar-font: clamp(10px, calc(1.6vmin + 4px), 14px);
+  position: absolute;
+  top: var(--bar-top);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 1vmin, 8px);
+  max-width: calc(100vw - 24px);
+  padding: clamp(3px, 0.8vmin, 6px) clamp(5px, 1.2vmin, 10px);
+  background: rgba(0, 0, 20, 0.6);
+  border: 1px solid rgba(0, 174, 255, 0.25);
+  border-radius: 14px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0.3;
+  transition: opacity 0.2s ease, transform 0.25s ease;
+}
+
+#toolbar:hover,
+#toolbar:focus-within {
+  opacity: 1;
+}
+
+#toolbar button:not(#toolbar-toggle) {
+  background: linear-gradient(to bottom, #0a14b8, #020094);
+  color: #00e5ff;
+  border: 1px solid #00aeff;
+  padding: clamp(3px, 0.7vmin, 6px) clamp(7px, 1.4vmin, 12px);
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--bar-font);
+  line-height: 1.1;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.08s ease;
+}
+
+#toolbar button:not(#toolbar-toggle):hover {
+  background: #00aeff;
+  color: #000;
+}
+
+#toolbar button:not(#toolbar-toggle):active {
+  transform: scale(0.94);
+}
+
+/* iPhone / iPad: the top edge belongs to the system's swipe gestures in fullscreen,
+   so the bar sits lower and its buttons are a bit bigger to tap */
+html.ios #toolbar {
+  --bar-top: max(22px, calc(env(safe-area-inset-top) + 12px));
+  --bar-font: clamp(11px, calc(1.6vmin + 5px), 15px);
+}
+
+html.ios #toolbar button:not(#toolbar-toggle) {
+  min-height: 30px; /* comfortable thumb target even on small landscape screens */
+  padding: clamp(6px, 1vmin, 8px) clamp(9px, 1.6vmin, 14px);
+}
+
+html.ios #backup-nudge {
+  top: calc(max(22px, calc(env(safe-area-inset-top) + 12px)) + 66px);
+}
+
+/* Narrow screens (phones held upright): two rows of three buttons, so every
+   button keeps its room and its label stays on one line */
+@media (max-width: 520px) {
+  #toolbar {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px;
+    width: min(340px, calc(100vw - 24px));
+  }
+  #toolbar button:not(#toolbar-toggle) {
+    flex: 1 1 calc(33.333% - 5px);
+    white-space: nowrap;
+    padding: 6px 4px;
+    font-size: min(var(--bar-font), 12px);
+  }
+  /* The reminder pill sits under the taller two-row bar */
+  #backup-nudge,
+  html.ios #backup-nudge {
+    top: calc(max(6px, env(safe-area-inset-top)) + 124px);
+  }
+}
+
+/* Narrow phones: the pencil (edit touch layout) button sits in the top-right
+   corner, so shift the bar left and keep it clear of that corner */
+@media (max-width: 520px) {
+  body:has(#touch-controls[style*="block"]) #toolbar {
+    left: calc(50% - 30px);
+    width: min(340px, calc(100vw - 84px));
+  }
+}
+
+
+/* Pull tab hanging under the middle of the bar */
+#toolbar-toggle {
+  position: absolute;
+  top: calc(100% + 1px); /* just below the bar's bottom border */
+  left: 50%;
+  transform: translateX(-50%);
+  width: 48px;
+  height: 20px;
+  padding: 0;
+  background: rgba(0, 0, 20, 0.6);
+  border: 1px solid rgba(0, 174, 255, 0.35);
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: top 0.25s ease, border-radius 0.25s ease;
+}
+
+/* Bigger invisible touch area so the small tab is easy to hit */
+#toolbar-toggle::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  bottom: -14px;
+  left: -16px;
+  right: -16px;
+}
+
+/* Chevron: points up (hide) while the bar is shown */
+#toolbar-toggle::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid #00e5ff;
+  border-bottom: 2px solid #00e5ff;
+  transform: translate(-50%, -25%) rotate(-135deg);
+  transition: transform 0.25s ease;
+}
+
+/* Hidden: the bar slides up off the screen, leaving only the tab */
+#toolbar.collapsed {
+  transform: translate(-50%, calc(-100% - var(--bar-top)));
+  opacity: 0.55;
+}
+
+#toolbar.collapsed:hover {
+  opacity: 1;
+}
+
+/* While hidden, the tab drops away from the screen's top edge, which iPhone
+   reserves for its own swipe-down gestures in fullscreen */
+#toolbar.collapsed #toolbar-toggle {
+  top: calc(100% + max(16px, env(safe-area-inset-top) + 6px));
+  border-top: 1px solid rgba(0, 174, 255, 0.35);
+  border-radius: 12px;
+}
+
+/* ...and the chevron flips to point down (show) */
+#toolbar.collapsed #toolbar-toggle::before {
+  transform: translate(-50%, -75%) rotate(45deg);
+}
+
+/* Nothing in the hidden bar can be tapped by accident */
+#toolbar.collapsed button:not(#toolbar-toggle) {
+  visibility: hidden;
+}
+
+/* Backup due: small orange dot on "backup save" (and on the tab when the bar is hidden) */
+#toolbar.backup-due #btn-export-save {
+  position: relative; /* anchor for the dot (the tab is already positioned) */
+}
+
+#toolbar.backup-due #btn-export-save::after,
+#toolbar.backup-due.collapsed #toolbar-toggle::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffae00;
+  box-shadow: 0 0 6px #ffae00;
+}
+
+/* The tab's ::after is normally its big invisible touch area; keep that working
+   by moving the dot to a box-shadow on the tab itself instead */
+#toolbar.backup-due.collapsed #toolbar-toggle::after {
+  top: -8px; bottom: -14px; left: -16px; right: -16px;
+  width: auto; height: auto;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+#toolbar.backup-due.collapsed #toolbar-toggle {
+  box-shadow: 0 0 0 2px rgba(255, 174, 0, 0.75), 0 0 8px rgba(255, 174, 0, 0.6);
+}
+
+/* Backup reminder pill (slides down under the top bar, tap to back up) */
+#backup-nudge {
+  position: absolute;
+  top: calc(max(6px, env(safe-area-inset-top)) + 58px);
+  left: 50%;
+  z-index: 70;
+  max-width: calc(100vw - 32px);
+  padding: 8px 16px;
+  background: rgba(0, 0, 20, 0.85);
+  color: #ffd27a;
+  border: 1px solid #ffae00;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: clamp(11px, calc(1.6vmin + 5px), 15px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), 0 0 10px rgba(255, 174, 0, 0.3);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -12px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#backup-nudge.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+/* Instructions Modal */
+.modal {
+  display: none;
+  position: absolute;
+  z-index: 100;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.8);
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-content {
+  background: linear-gradient(to bottom, #000000 0%, #020094 100%);
+  border: 2px solid #00aeff;
+  border-radius: 25px;
+  padding: 20px;
+  width: 90%;
+  max-width: 700px;
+  position: relative;
+  text-align: center;
+}
+
+.close-btn {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  font-size: 2rem;
+  color: #fff;
+  cursor: pointer;
+}
+
+.header-logo {
+  max-width: 200px;
+  height: auto;
+  margin-bottom: 15px;
+}
+
+.instructions-grid {
+  display: flex;
+  gap: 20px;
+  text-align: left;
+}
+
+.instruction-box {
+  flex: 1;
 }
 
 h3 {
-  font-family: "Mario64", sans-serif;
-    font-size: 1m;
-    color: #00bfff;
+  color: #00bfff;
+  margin-top: 0;
 }
-h4 {
-  font-family: "Mario64", sans-serif;
-    font-size: 1m;
+
+ul {
+  padding-left: 20px;
+  color: #00d0ff;
+  line-height: 1.6;
+}
+
+a {
+  color: #09ff00;
+}
+
+/* Touch Control Containers */
+#touch-controls {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* Reset t-btn defaults */
+.t-btn {
+  pointer-events: auto;
+  position: absolute;
+  background-color: transparent;
+  border: none;
+  color: transparent;
+  border-radius: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+
+/* Joystick Setup */
+#joystick-container {
+  position: absolute;
+  bottom: 40px;
+  left: 40px;
+  width: 140px;
+  height: 140px;
+  pointer-events: auto;
+}
+
+#joystick-base {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background-color: transparent;
+  border: none;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.15);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.5);
+  transition: background-color 0.1s, box-shadow 0.1s;
+}
+
+/* Joystick lights up a little while in use */
+#joystick-base.active {
+  background-color: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.8), 0 0 14px rgba(255, 255, 255, 0.25);
+}
+
+#joystick-knob {
+  width: 60px;
+  height: 60px;
+  position: absolute;
+  top: calc(50% - 30px);
+  left: calc(50% - 30px);
+  transform: translate(0px, 0px);
+  pointer-events: none;
+  background-color: rgba(200, 200, 200, 0.8);
+  border: none;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+#joystick-base.active #joystick-knob {
+  background-color: rgba(235, 235, 235, 0.92);
+}
+
+/* Action Button Container */
+#touch-actions {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  width: 250px;
+  height: 250px;
+}
+
+/* Action Button Positions & Sizes */
+.action-a { bottom: 10px; right: 10px; width: 60px; height: 60px; }
+.action-b { bottom: 10px; right: 80px; width: 50px; height: 50px; }
+.action-z { bottom: 80px; right: 10px; width: 50px; height: 50px; }
+.action-r { top: 0px; right: 10px; width: 70px; height: 40px; }
+.action-start { top: 0px; right: 90px; width: 70px; height: 35px; }
+
+/* C-Button Positions */
+.action-c-u { bottom: 130px; right: 120px; width: 40px; height: 40px; }
+.action-c-d { bottom: 50px; right: 120px; width: 40px; height: 40px; }
+.action-c-l { bottom: 90px; right: 160px; width: 40px; height: 40px; }
+.action-c-r { bottom: 90px; right: 80px; width: 40px; height: 40px; }
+
+/* ===== Buttons drawn in CSS (sharp at any size), N64 color scheme =====
+   The face is a pseudo-element so the pressed effect can shrink it without
+   touching the button's own transform (used for position and size). */
+.t-btn::before,
+.t-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: inherit;
+  transition: transform 0.06s ease-out, filter 0.06s ease-out, box-shadow 0.06s ease-out;
+}
+
+/* Face: domed plastic look (highlight top-left, darker edge) */
+.t-btn::before {
+  background: radial-gradient(circle at 35% 30%, var(--btn-light) 0%, var(--btn-base) 55%, var(--btn-dark) 100%);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.22), 0 3px 6px rgba(0, 0, 0, 0.35);
+}
+
+/* Label, in the website's Mario64 font */
+.t-btn::after {
+  content: var(--btn-label, "");
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-family: "Mario64", Arial, sans-serif;
+  font-size: var(--btn-font, 18px);
+  letter-spacing: 1px;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), 0 0 3px rgba(0, 0, 0, 0.35);
+  padding-top: 2px; /* the font sits a little high */
+}
+
+.t-btn { border-radius: 50%; }
+.action-start { border-radius: 999px; } /* pill */
+.action-r { border-radius: 10px 10px 8px 8px; } /* shoulder button */
+
+/* Colors: light (highlight), base, dark (edge), glow (when pressed) */
+.action-a {
+  --btn-light: rgba(120, 165, 255, 0.92); --btn-base: rgba(30, 90, 215, 0.85);
+  --btn-dark: rgba(15, 50, 140, 0.88); --btn-glow: rgba(70, 130, 255, 0.95);
+  --btn-label: "A"; --btn-font: 26px;
+}
+.action-b {
+  --btn-light: rgba(120, 220, 140, 0.92); --btn-base: rgba(25, 150, 65, 0.85);
+  --btn-dark: rgba(10, 90, 35, 0.88); --btn-glow: rgba(50, 200, 95, 0.95);
+  --btn-label: "B"; --btn-font: 21px;
+}
+.action-start {
+  --btn-light: rgba(255, 125, 125, 0.92); --btn-base: rgba(205, 35, 35, 0.85);
+  --btn-dark: rgba(130, 15, 15, 0.88); --btn-glow: rgba(245, 70, 70, 0.95);
+  --btn-label: "START"; --btn-font: 12px;
+}
+.action-z, .action-r {
+  --btn-light: rgba(155, 155, 160, 0.92); --btn-base: rgba(85, 85, 92, 0.85);
+  --btn-dark: rgba(45, 45, 50, 0.88); --btn-glow: rgba(210, 210, 220, 0.85);
+  --btn-font: 20px;
+}
+.action-z { --btn-label: "Z"; }
+.action-r { --btn-label: "R"; --btn-font: 18px; }
+
+/* C buttons: yellow with a dark triangle (drawn as a shape, so no font or emoji issues) */
+.action-c-u, .action-c-d, .action-c-l, .action-c-r {
+  --btn-light: rgba(255, 238, 130, 0.92); --btn-base: rgba(240, 190, 20, 0.85);
+  --btn-dark: rgba(165, 120, 0, 0.88); --btn-glow: rgba(255, 215, 50, 0.95);
+}
+.action-c-u::after, .action-c-d::after, .action-c-l::after, .action-c-r::after {
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 42%;
+}
+.action-c-u::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpolygon points='5,1.5 9.2,8.5 0.8,8.5' fill='%235a4300'/%3E%3C/svg%3E"); }
+.action-c-d::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpolygon points='5,8.5 9.2,1.5 0.8,1.5' fill='%235a4300'/%3E%3C/svg%3E"); }
+.action-c-l::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpolygon points='1.5,5 8.5,0.8 8.5,9.2' fill='%235a4300'/%3E%3C/svg%3E"); }
+.action-c-r::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpolygon points='8.5,5 1.5,0.8 1.5,9.2' fill='%235a4300'/%3E%3C/svg%3E"); }
+
+/* Pressed: shrinks slightly, brightens and glows while held */
+.t-btn.pressed::before {
+  transform: scale(0.88);
+  filter: brightness(1.3);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3), 0 0 14px var(--btn-glow);
+}
+
+.t-btn.pressed::after {
+  transform: scale(0.88);
+}
+
+/* Styling for the Edit and Reset icons */
+.layout-icon {
+    position: absolute;
+    z-index: 9999;
+    width: 45px;
+    height: 45px;
+    background-color: rgba(255, 255, 255, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    color: white;
+    font-size: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    pointer-events: auto;
+    touch-action: manipulation;
+}
+
+/* Pin them to the top right of the screen */
+#edit-layout-btn {
+    top: 20px;
+    right: 20px;
+}
+
+#reset-layout-btn {
+    top: 20px;
+    right: 75px; /* Sits exactly to the left of the pencil */
+}
+
+/* ===== Edit / Done / Reset animations ===== */
+.layout-icon .icon {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+}
+
+#edit-layout-btn {
+    z-index: 10000; /* the reset button tucks in behind it */
+    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Pencil spins away and the checkmark spins in */
+#edit-layout-btn .icon-done {
+    opacity: 0;
+    transform: rotate(-120deg) scale(0.3);
+}
+
+body.edit-mode-active #edit-layout-btn .icon-edit {
+    opacity: 0;
+    transform: rotate(120deg) scale(0.3);
+}
+
+body.edit-mode-active #edit-layout-btn .icon-done {
+    opacity: 1;
+    transform: none;
+}
+
+body.edit-mode-active #edit-layout-btn {
+    background-color: rgba(0, 229, 255, 0.25);
+    border-color: #00e5ff;
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.5);
+}
+
+/* Quick squish when pressed */
+#edit-layout-btn.bump {
+    animation: layout-btn-bump 0.3s ease;
+}
+
+@keyframes layout-btn-bump {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(0.85); }
+    75%  { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+
+/* Reset slides out from behind the pencil, rolling into place */
+#reset-layout-btn {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(55px) scale(0.4) rotate(180deg);
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+}
+
+body.edit-mode-active #reset-layout-btn {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    transition-delay: 0.08s;
+}
+
+/* Reset icon spins when pressed */
+#reset-layout-btn.spin .icon {
+    animation: layout-icon-spin 0.35s ease-in-out;
+}
+
+@keyframes layout-icon-spin {
+    to { transform: rotate(-360deg); }
+}
+
+/* Dead zone preview ring on the joystick (edit mode only) */
+#joystick-base::before {
+    content: "";
+    position: absolute;
+    top: calc((1 - var(--deadzone, 0)) * 50%);
+    bottom: calc((1 - var(--deadzone, 0)) * 50%);
+    left: calc((1 - var(--deadzone, 0)) * 50%);
+    right: calc((1 - var(--deadzone, 0)) * 50%);
+    border-radius: 50%;
+    border: 2px dashed rgba(0, 229, 255, 0.9);
+    background: rgba(0, 229, 255, 0.15);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, top 0.15s ease, bottom 0.15s ease, left 0.15s ease, right 0.15s ease;
+}
+
+body.edit-mode-active #joystick-base.has-deadzone::before {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .layout-icon, .layout-icon .icon, #reset-layout-btn {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* Dragging visuals for your game controls */
+.touch-button {
+    touch-action: none; /* Prevents screen scrolling on mobile while dragging */
+    position: absolute;
+    pointer-events: auto;
+}
+
+/* What the buttons look like while Edit Mode is active */
+body.edit-mode-active .touch-button {
+    border: 2px dashed rgba(255, 255, 255, 0.8) !important;
+    background-color: rgba(255, 255, 255, 0.4) !important;
+    cursor: grab;
+}
+
+body.edit-mode-active .touch-button:active {
+    cursor: grabbing;
+}
+
+/* Size & Opacity panel (Edit Mode only) */
+#layout-panel {
+    display: none;
+    position: absolute;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    width: min(320px, 80vw);
+    padding: 12px 18px;
+    flex-direction: column;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.75);
+    border: 1px solid #00aeff;
+    border-radius: 16px;
     color: #00e5ff;
+    font-size: 16px;
+    pointer-events: auto;
+    touch-action: manipulation;
 }
-h1,
-h2 {
-  margin: 0;
+
+body.edit-mode-active #layout-panel {
+    display: flex;
 }
-p {
-  font-family:"Mario64", sans-serif;
-  font-size: 1em;
+
+#layout-panel label {
+    display: flex;
+    justify-content: space-between;
+}
+
+#layout-panel input[type="range"] {
+    width: 100%;
+    accent-color: #00e5ff;
+    margin: 0 0 6px;
+}
+
+#layout-selection {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #fff;
+}
+
+#layout-select-all {
+    visibility: hidden;
+    font-family: inherit;
+    font-size: 13px;
+    color: #00e5ff;
+    background: transparent;
+    border: 1px solid #00aeff;
+    border-radius: 10px;
+    padding: 3px 10px;
+    cursor: pointer;
+}
+
+#layout-hint {
+    font-size: 12px;
+    color: rgba(0, 229, 255, 0.6);
+    margin-bottom: 4px;
+}
+
+#layout-panel .layout-toggle {
+    align-items: center;
+    cursor: pointer;
+}
+
+#layout-panel .layout-toggle input {
+    width: 20px;
+    height: 20px;
+    accent-color: #00e5ff;
+    margin: 0;
+}
+
+/* The button picked for its own size */
+body.edit-mode-active .touch-button.layout-selected {
+    border: 2px solid #00e5ff !important;
+    box-shadow: 0 0 12px #00e5ff;
+}
+
+/* Floating joystick touch area: left half of the screen, under the buttons */
+#joystick-zone {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50%;
+    height: 100%;
+    pointer-events: auto;
+    touch-action: none;
+}
+
+body.floating-joystick:not(.edit-mode-active) #joystick-zone {
+    display: block;
+}
+
+/* Controls pop-up: pops in, then gently levitates */
+#controls-modal .modal-content {
+    animation:
+        modal-pop 0.35s ease-out,
+        modal-levitate 4s ease-in-out 0.35s infinite;
+    box-shadow: 0 12px 28px rgba(0, 174, 255, 0.28);
+}
+
+@keyframes modal-pop {
+    from { opacity: 0; transform: translateY(12px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* As it rises, its glow underneath spreads and softens, like it's floating higher */
+@keyframes modal-levitate {
+    0%, 100% { transform: translateY(0);    box-shadow: 0 12px 28px rgba(0, 174, 255, 0.28); }
+    50%      { transform: translateY(-7px); box-shadow: 0 22px 38px rgba(0, 174, 255, 0.16); }
+}
+
+/* Phones: a smaller, tighter pop-up that always fits on screen
+   (and scrolls if it ever doesn't) */
+@media (max-width: 600px), (max-height: 500px) {
+    #controls-modal .modal-content {
+        width: auto;
+        max-width: min(92vw, 560px);
+        max-height: calc(100% - 24px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 12px 16px;
+        border-radius: 18px;
+    }
+    #controls-modal .close-btn {
+        top: 6px;
+        right: 12px;
+        font-size: 1.6rem;
+        line-height: 1;
+        padding: 4px; /* easier to tap */
+    }
+    #controls-modal .header-logo {
+        max-width: 120px;
+        margin-bottom: 6px;
+    }
+    #controls-modal .instructions-grid {
+        gap: 14px;
+    }
+    #controls-modal h3 {
+        font-size: 14px;
+        margin-bottom: 6px;
+    }
+    #controls-modal ul {
+        font-size: 12px;
+        line-height: 1.5;
+        padding-left: 16px;
+        margin: 0;
+    }
+    #controls-modal p {
+        font-size: 12px;
+        margin: 0 0 6px;
+    }
+}
+
+/* Phones turned sideways: very little height, so shrink the logo more */
+@media (max-height: 500px) and (orientation: landscape) {
+    #controls-modal .header-logo {
+        max-width: 90px;
+        margin-bottom: 2px;
+    }
+    #controls-modal .modal-content {
+        padding: 8px 18px 10px;
+    }
+}
+
+/* Narrow phones: one column, controls first */
+@media (max-width: 360px) {
+    #controls-modal .instructions-grid {
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+
+/* ===== Other Ports pop-up ===== */
+#ports-modal .modal-content {
+    width: auto;
+    max-width: min(92vw, 480px);
+    max-height: calc(100% - 24px);
+    overflow-y: auto;
+    padding: 16px 22px 18px;
+    animation: modal-pop 0.35s ease-out;
+}
+
+.ports-title {
+    font-family: "Mario64DS", "Mario64", sans-serif;
+    font-size: clamp(20px, 3vmin + 10px, 30px);
+    letter-spacing: 1px;
+    margin: 0 0 12px;
+    color: #fff;
+    text-shadow: 0 2px 0 #000;
+}
+
+/* A port's card: big game logo with the port's logo smaller underneath */
+.port-card {
+    position: relative;
+    width: min(300px, 70vw, 52vh);
+    margin: 0 auto;
+    border-radius: 20px;
+    background: radial-gradient(circle at 50% 35%, #26405a 0%, #142233 60%, #0a121c 100%);
+    border: 3px solid #c9a447;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+    outline: none;
+    transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3), box-shadow 0.25s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Grows when you point at it (or tab to it) */
+.port-card:hover,
+.port-card:focus-visible {
+    transform: scale(1.07);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(255, 214, 102, 0.75);
+}
+
+.port-card:active {
+    transform: scale(1.02);
+}
+
+.port-face {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 16px 10px;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.port-logo-main {
+    width: 78%;
+    height: auto;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+}
+
+.port-logo-sub {
+    width: 46%;
+    height: auto;
+    margin-top: 6px;
+}
+
+.port-tap-hint {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #e6c66a;
+}
+
+/* After tapping: the logos fade out and the two choices fade in */
+.port-choices {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0.95);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s 0.25s;
+}
+
+.port-card.choosing {
+    cursor: default;
+}
+
+.port-card.choosing .port-face {
+    opacity: 0.08;
+    transform: scale(0.96);
+}
+
+.port-card.choosing .port-choices {
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s;
+}
+
+.port-choices-title {
+    font-family: "Mario64DS", "Mario64", sans-serif;
+    font-size: 20px;
+    color: #f2d27a;
+    text-shadow: 0 2px 0 #000;
+}
+
+.port-choice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 82%;
+    padding: 9px 12px;
+    border-radius: 14px;
+    border: 2px solid #8a6a1c;
+    background: linear-gradient(180deg, #fff8e1, #f0dfae);
+    color: #3d2b04;
+    font-size: 17px;
+    text-decoration: none;
+    box-shadow: 0 3px 0 #8a6a1c;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.port-choice small {
+    font-size: 12px;
+    opacity: 0.75;
+}
+
+.port-choice.primary {
+    border-color: #1d6b2b;
+    background: linear-gradient(180deg, #4cc764, #1f8f3a);
+    color: #fff;
+    box-shadow: 0 3px 0 #145a24;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+}
+
+.port-choice:hover,
+.port-choice:focus-visible {
+    transform: translateY(-2px) scale(1.03);
+    outline: none;
+}
+
+.port-choice:active {
+    transform: translateY(2px);
+    box-shadow: none;
+}
+
+.port-back {
+    font-family: inherit;
+    font-size: 14px;
+    color: #e6c66a;
+    background: none;
+    border: none;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 4px 10px;
+}
+
+.port-credit {
+    max-width: 380px;
+    margin: 14px auto 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #cfe8ff;
+}
+
+/* Several ports: side by side when there's room, stacked on upright phones */
+#ports-modal .modal-content {
+    width: min(94vw, 760px);
+    max-width: min(94vw, 760px);
+}
+
+.ports-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 18px 26px;
+}
+
+.port-entry {
+    flex: 0 1 320px;
+    min-width: 0;
+}
+
+.port-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 260px;
+}
+
+.port-entry .port-credit {
+    max-width: 300px;
+}
+
+/* Super Oliver 64 card: sky-blue, with a colorful title in the Mario 64 font */
+.port-card-oliver {
+    background: radial-gradient(circle at 50% 30%, #4b8fe0 0%, #1d4f9c 55%, #0b1f45 100%);
+}
+
+.oliver-title {
+    font-family: "Mario64", sans-serif;
+    line-height: 1;
+    text-align: center;
+    filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.55));
+}
+
+.oliver-title-top {
+    font-size: clamp(26px, 4.4vmin + 8px, 38px);
+    letter-spacing: 1px;
+    text-shadow: 1px 1px 0 #1a0d00, -1px 1px 0 #1a0d00, 1px -1px 0 #1a0d00, -1px -1px 0 #1a0d00;
+}
+
+.oliver-title-top span:nth-child(4n+1) { color: #e52521; }
+.oliver-title-top span:nth-child(4n+2) { color: #43b047; }
+.oliver-title-top span:nth-child(4n+3) { color: #18a5ff; }
+.oliver-title-top span:nth-child(4n+4) { color: #fbd000; }
+
+.oliver-title-64 {
+    margin-top: 2px;
+    font-size: clamp(40px, 7vmin + 12px, 60px);
+    font-style: italic;
+    color: #ffcc00;
+    text-shadow: 2px 2px 0 #8a1c00, -2px 2px 0 #8a1c00, 2px -2px 0 #8a1c00, -2px -2px 0 #8a1c00;
+}
+
+.oliver-tagline {
+    margin-top: 10px;
+    font-size: 15px;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.oliver-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    margin-top: 8px;
+}
+
+.oliver-tags span {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 11px;
+    color: #e8f3ff;
+}
+
+/* "About Super Oliver 64": tucked away until opened */
+.port-about {
+    max-width: 300px;
+    margin: 8px auto 0;
+    text-align: left;
+    font-size: 12px;
+    color: #cfe8ff;
+}
+
+.port-about summary {
+    cursor: pointer;
+    text-align: center;
+    color: #ffd65c;
+    font-size: 13px;
+}
+
+.port-about ul {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #cfe8ff;
+}
+
+.port-about li {
+    margin-bottom: 5px;
+}
+
+.port-about strong {
+    color: #fff;
+}
+
+/* Short screens (phones sideways): smaller card */
+@media (max-height: 500px) {
+    #ports-modal .modal-content { padding: 10px 18px 12px; }
+    .ports-title { margin-bottom: 6px; font-size: 20px; }
+    .port-card { width: min(230px, 40vw, 58vh); min-height: 0; }
+    .port-entry { flex-basis: 240px; }
+    .ports-grid { gap: 10px 18px; }
+    .oliver-tagline { margin-top: 4px; font-size: 13px; }
+    .oliver-tags { display: none; }
+    .port-tap-hint { display: none; }
+    .port-choice { padding: 6px 10px; font-size: 15px; }
+    .port-choices { gap: 6px; padding: 10px; }
+    .port-choices-title { font-size: 16px; }
+    .port-credit { margin-top: 8px; font-size: 11px; }
+}
+
+/* Respect players who turn off animations in their phone settings */
+@media (prefers-reduced-motion: reduce) {
+    #controls-modal .modal-content,
+    #ports-modal .modal-content {
+        animation: none;
+    }
+}
+
+/* ===== Insert ROM screen ===== */
+/* Waits invisibly under the ROM screen until a ROM is inserted */
+#loading-screen.standby {
+  opacity: 0;
+}
+
+#rom-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 20000; /* above everything, touch controls and toolbar included */
+  overflow: hidden;
+  /* Blurred copy of images/bg.jpg (the classic port sets its own picture) */
+  background: #020617 url(../images/rom-screen/bg-blur.jpg) center / cover no-repeat;
+  transition: opacity 0.6s ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#rom-screen.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Floating screenshots */
+#rom-shots {
+  position: absolute;
+  inset: 0;
+  transition: transform 1.6s ease-in, filter 1.6s ease-in;
+}
+
+/* Each screenshot rides its own track from off-screen left to off-screen right */
+.rom-shot-track {
+  position: absolute;
+  top: var(--lane);
+  left: 0;
+  will-change: transform;
+  animation: rom-shot-drift var(--dur) linear var(--delay) infinite;
+}
+
+@keyframes rom-shot-drift {
+  from { transform: translateX(-115%); }
+  to { transform: translateX(calc(100vw + 15%)); }
+}
+
+.rom-shot {
+  display: block;
+  width: clamp(160px, 28vw, 400px);
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  animation:
+    rom-shot-in 1.2s ease-out var(--in) forwards,
+    rom-shot-bob 6s ease-in-out var(--bob-delay) infinite;
+}
+
+@keyframes rom-shot-in {
+  to { opacity: 0.2; }
+}
+
+/* A gentle up-and-down sway while drifting */
+@keyframes rom-shot-bob {
+  0%, 100% { transform: translateY(0) rotate(var(--tilt)); }
+  50% { transform: translateY(-14px) rotate(calc(var(--tilt) * -0.5)); }
+}
+
+/* Darkens the edges and the middle a little so the logo and text stay readable */
+#rom-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, rgba(2, 6, 23, 0.6) 0%, rgba(2, 6, 23, 0.4) 50%, rgba(0, 0, 0, 0.75) 100%);
+}
+
+/* Logo, cartridge slot and buttons */
+#rom-content {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2.5vh, 22px);
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
   text-align: center;
-  color: #00a2ff;
+}
+
+#rom-logo {
+  position: relative;
+  z-index: 2;
+  width: min(440px, 80vw);
+  max-height: 22vh;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.7));
+  animation: rom-logo-bob 3.2s ease-in-out infinite;
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+@keyframes rom-logo-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* Holds the buttons; the cartridge appears in the same spot once they fade out */
+#rom-bottom {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+#rom-stage {
+  position: absolute;
+  left: 50%;
+  top: 0; /* starts just under the logo */
+  --cart-y: 0%;
+  width: min(230px, 52vw, 34vh);
+  aspect-ratio: 150 / 166;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, var(--cart-y)) translateY(24px) scale(0.85);
+}
+
+#rom-cart {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 18px rgba(0, 174, 255, 0.25));
+}
+
+/* Appears: fades in while rising a little */
+#rom-screen.cart-show #rom-stage {
+  opacity: 1;
+  transform: translate(-50%, var(--cart-y)) scale(1);
+  transition: opacity 0.7s ease-out, transform 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+/* Floats gently while it's on screen */
+#rom-screen.cart-show #rom-cart {
+  animation: rom-cart-float 2.4s ease-in-out 0.6s infinite;
+}
+
+@keyframes rom-cart-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(1.5deg); }
+}
+
+/* Fades away, growing slightly */
+#rom-screen.cart-hide #rom-stage {
+  opacity: 0;
+  transform: translate(-50%, var(--cart-y)) scale(1.12);
+  transition: opacity 0.7s ease-in, transform 0.7s ease-in;
+}
+
+#rom-ui.shake {
+  animation: rom-shake 0.4s ease;
+}
+
+@keyframes rom-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+/* Dragging a file over the page lights up the button */
+#rom-screen.dragging #rom-insert-btn {
+  transform: scale(1.08);
+  box-shadow: 0 0 30px rgba(0, 229, 255, 0.95), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+}
+
+#rom-ui {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+#rom-screen.inserting #rom-ui {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+
+#rom-title {
+  font-size: clamp(16px, 2.6vmin + 6px, 26px);
+  letter-spacing: 1px;
+  color: #fff;
+  text-shadow: 0 2px 0 #000, 0 0 12px rgba(0, 174, 255, 0.6);
+}
+
+#rom-insert-btn {
+  font-family: "Mario64DS", "Mario64", sans-serif;
+  font-size: clamp(16px, 2.2vmin + 8px, 24px);
+  letter-spacing: 1px;
+  color: #fff;
+  padding: 12px 34px;
+  border: 2px solid #00e5ff;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1e7bff, #0040c0);
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#rom-insert-btn:hover,
+#rom-insert-btn:focus-visible {
+  transform: scale(1.06);
+  box-shadow: 0 0 26px rgba(0, 229, 255, 0.85), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+  outline: none;
+}
+
+#rom-insert-btn:active {
+  transform: scale(0.97);
+}
+
+#rom-hint {
+  font-size: 16px;
+  color: #9fd8ff;
+}
+
+#rom-screen.dragging #rom-hint {
+  color: #fff;
+}
+
+#rom-message {
+  min-height: 1.2em;
+  max-width: 80vw;
+  font-size: 16px;
+  color: #00e5ff;
+}
+
+#rom-message.error {
+  color: #ff6b6b;
+}
+
+#rom-hint,
+#rom-message,
+#rom-note {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+#rom-note {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+  max-width: 80vw;
+}
+
+/* Phones and tablets can't drag files, so skip that hint there */
+@media (hover: none) and (pointer: coarse) {
+  #rom-hint { display: none; }
+}
+
+/* Fade to black, then into the loading screen */
+#rom-blackout {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.85s ease;
+  z-index: 5;
+}
+
+#rom-screen.to-black #rom-blackout {
+  opacity: 1;
+}
+
+#rom-screen.to-black #rom-shots {
+  transform: scale(1.12);
+  filter: brightness(1.6);
+}
+
+#rom-screen.to-black #rom-logo {
+  opacity: 0;
+  transform: scale(1.08);
+}
+
+/* Short landscape screens (phones turned sideways): logo and slot left, buttons right */
+@media (orientation: landscape) and (max-height: 520px) {
+  #rom-content {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-areas: "logo ui";
+    align-content: center;
+    justify-content: center;
+    column-gap: 6vw;
+    row-gap: 3vh;
+  }
+  #rom-logo { grid-area: logo; width: min(340px, 40vw); max-height: 26vh; }
+  #rom-bottom { grid-area: ui; align-self: center; }
+  #rom-stage { top: 50%; --cart-y: -50%; width: min(200px, 30vw, 62vh); }
+  #rom-note { max-width: 36vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rom-shot-track { animation-play-state: paused; }
+  .rom-shot { animation: rom-shot-in 0.6s ease-out forwards; transform: rotate(var(--tilt)); }
+  #rom-logo, #rom-screen.cart-show #rom-cart { animation: none; }
 }

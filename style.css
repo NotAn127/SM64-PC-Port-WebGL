@@ -57,7 +57,7 @@ canvas.emscripten {
   justify-content: center;
   gap: 18px;
   padding: 24px;
-  background: radial-gradient(circle at center, #000a3a 0%, #000 70%);
+  background: radial-gradient(circle at center, #2a0600 0%, #000 70%);
   transition: opacity 0.5s ease;
 }
 
@@ -74,9 +74,9 @@ canvas.emscripten {
 #loading-track {
   width: min(360px, 80vw);
   height: 14px;
-  border: 1px solid #00aeff;
+  border: 1px solid #ff6a1a;
   border-radius: 999px;
-  background: rgba(0, 174, 255, 0.12);
+  background: rgba(255, 106, 26, 0.12);
   overflow: hidden;
 }
 
@@ -84,13 +84,13 @@ canvas.emscripten {
   width: 0%;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #00aeff, #00e5ff);
-  box-shadow: 0 0 10px #00e5ff;
+  background: linear-gradient(90deg, #ff6a1a, #ffc229);
+  box-shadow: 0 0 10px #ffc229;
   transition: width 0.2s ease-out;
 }
 
 #loading-text {
-  color: #00e5ff;
+  color: #ffc229;
   font-size: 18px;
   letter-spacing: 1px;
   text-align: center;
@@ -123,8 +123,8 @@ canvas.emscripten {
   gap: clamp(4px, 1vmin, 8px);
   max-width: calc(100vw - 24px);
   padding: clamp(3px, 0.8vmin, 6px) clamp(5px, 1.2vmin, 10px);
-  background: rgba(0, 0, 20, 0.6);
-  border: 1px solid rgba(0, 174, 255, 0.25);
+  background: rgba(20, 3, 0, 0.6);
+  border: 1px solid rgba(255, 106, 26, 0.25);
   border-radius: 14px;
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -138,9 +138,9 @@ canvas.emscripten {
 }
 
 #toolbar button:not(#toolbar-toggle) {
-  background: linear-gradient(to bottom, #0a14b8, #020094);
-  color: #00e5ff;
-  border: 1px solid #00aeff;
+  background: linear-gradient(to bottom, #b52a00, #5a0a00);
+  color: #ffc229;
+  border: 1px solid #ff6a1a;
   padding: clamp(3px, 0.7vmin, 6px) clamp(7px, 1.4vmin, 12px);
   border-radius: 8px;
   cursor: pointer;
@@ -153,7 +153,7 @@ canvas.emscripten {
 }
 
 #toolbar button:not(#toolbar-toggle):hover {
-  background: #00aeff;
+  background: #ff6a1a;
   color: #000;
 }
 
@@ -219,8 +219,8 @@ html.ios #backup-nudge {
   width: 48px;
   height: 20px;
   padding: 0;
-  background: rgba(0, 0, 20, 0.6);
-  border: 1px solid rgba(0, 174, 255, 0.35);
+  background: rgba(20, 3, 0, 0.6);
+  border: 1px solid rgba(255, 106, 26, 0.35);
   border-top: none;
   border-radius: 0 0 12px 12px;
   cursor: pointer;
@@ -246,8 +246,8 @@ html.ios #backup-nudge {
   top: 50%;
   width: 6px;
   height: 6px;
-  border-right: 2px solid #00e5ff;
-  border-bottom: 2px solid #00e5ff;
+  border-right: 2px solid #ffc229;
+  border-bottom: 2px solid #ffc229;
   transform: translate(-50%, -25%) rotate(-135deg);
   transition: transform 0.25s ease;
 }
@@ -266,7 +266,7 @@ html.ios #backup-nudge {
    reserves for its own swipe-down gestures in fullscreen */
 #toolbar.collapsed #toolbar-toggle {
   top: calc(100% + max(16px, env(safe-area-inset-top) + 6px));
-  border-top: 1px solid rgba(0, 174, 255, 0.35);
+  border-top: 1px solid rgba(255, 106, 26, 0.35);
   border-radius: 12px;
 }
 
@@ -320,7 +320,7 @@ html.ios #backup-nudge {
   z-index: 70;
   max-width: calc(100vw - 32px);
   padding: 8px 16px;
-  background: rgba(0, 0, 20, 0.85);
+  background: rgba(20, 3, 0, 0.85);
   color: #ffd27a;
   border: 1px solid #ffae00;
   border-radius: 999px;
@@ -356,8 +356,8 @@ html.ios #backup-nudge {
 }
 
 .modal-content {
-  background: linear-gradient(to bottom, #000000 0%, #020094 100%);
-  border: 2px solid #00aeff;
+  background: linear-gradient(to bottom, #000000 0%, #5a0a00 100%);
+  border: 2px solid #ff6a1a;
   border-radius: 25px;
   padding: 20px;
   width: 90%;
@@ -392,18 +392,18 @@ html.ios #backup-nudge {
 }
 
 h3 {
-  color: #00bfff;
+  color: #ffb020;
   margin-top: 0;
 }
 
 ul {
   padding-left: 20px;
-  color: #00d0ff;
+  color: #ffcf66;
   line-height: 1.6;
 }
 
 a {
-  color: #09ff00;
+  color: #ffe14d;
 }
 
 /* Touch Control Containers */
@@ -657,9 +657,9 @@ body.edit-mode-active #edit-layout-btn .icon-done {
 }
 
 body.edit-mode-active #edit-layout-btn {
-    background-color: rgba(0, 229, 255, 0.25);
-    border-color: #00e5ff;
-    box-shadow: 0 0 12px rgba(0, 229, 255, 0.5);
+    background-color: rgba(255, 194, 41, 0.25);
+    border-color: #ffc229;
+    box-shadow: 0 0 12px rgba(255, 194, 41, 0.5);
 }
 
 /* Quick squish when pressed */
@@ -707,8 +707,8 @@ body.edit-mode-active #reset-layout-btn {
     left: calc((1 - var(--deadzone, 0)) * 50%);
     right: calc((1 - var(--deadzone, 0)) * 50%);
     border-radius: 50%;
-    border: 2px dashed rgba(0, 229, 255, 0.9);
-    background: rgba(0, 229, 255, 0.15);
+    border: 2px dashed rgba(255, 194, 41, 0.9);
+    background: rgba(255, 194, 41, 0.15);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s ease, top 0.15s ease, bottom 0.15s ease, left 0.15s ease, right 0.15s ease;
@@ -756,9 +756,9 @@ body.edit-mode-active .touch-button:active {
     flex-direction: column;
     gap: 6px;
     background: rgba(0, 0, 0, 0.75);
-    border: 1px solid #00aeff;
+    border: 1px solid #ff6a1a;
     border-radius: 16px;
-    color: #00e5ff;
+    color: #ffc229;
     font-size: 16px;
     pointer-events: auto;
     touch-action: manipulation;
@@ -775,7 +775,7 @@ body.edit-mode-active #layout-panel {
 
 #layout-panel input[type="range"] {
     width: 100%;
-    accent-color: #00e5ff;
+    accent-color: #ffc229;
     margin: 0 0 6px;
 }
 
@@ -790,9 +790,9 @@ body.edit-mode-active #layout-panel {
     visibility: hidden;
     font-family: inherit;
     font-size: 13px;
-    color: #00e5ff;
+    color: #ffc229;
     background: transparent;
-    border: 1px solid #00aeff;
+    border: 1px solid #ff6a1a;
     border-radius: 10px;
     padding: 3px 10px;
     cursor: pointer;
@@ -800,7 +800,7 @@ body.edit-mode-active #layout-panel {
 
 #layout-hint {
     font-size: 12px;
-    color: rgba(0, 229, 255, 0.6);
+    color: rgba(255, 194, 41, 0.6);
     margin-bottom: 4px;
 }
 
@@ -812,14 +812,14 @@ body.edit-mode-active #layout-panel {
 #layout-panel .layout-toggle input {
     width: 20px;
     height: 20px;
-    accent-color: #00e5ff;
+    accent-color: #ffc229;
     margin: 0;
 }
 
 /* The button picked for its own size */
 body.edit-mode-active .touch-button.layout-selected {
-    border: 2px solid #00e5ff !important;
-    box-shadow: 0 0 12px #00e5ff;
+    border: 2px solid #ffc229 !important;
+    box-shadow: 0 0 12px #ffc229;
 }
 
 /* Floating joystick touch area: left half of the screen, under the buttons */
@@ -843,7 +843,7 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
     animation:
         modal-pop 0.35s ease-out,
         modal-levitate 4s ease-in-out 0.35s infinite;
-    box-shadow: 0 12px 28px rgba(0, 174, 255, 0.28);
+    box-shadow: 0 12px 28px rgba(255, 106, 26, 0.28);
 }
 
 @keyframes modal-pop {
@@ -853,8 +853,8 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
 
 /* As it rises, its glow underneath spreads and softens, like it's floating higher */
 @keyframes modal-levitate {
-    0%, 100% { transform: translateY(0);    box-shadow: 0 12px 28px rgba(0, 174, 255, 0.28); }
-    50%      { transform: translateY(-7px); box-shadow: 0 22px 38px rgba(0, 174, 255, 0.16); }
+    0%, 100% { transform: translateY(0);    box-shadow: 0 12px 28px rgba(255, 106, 26, 0.28); }
+    50%      { transform: translateY(-7px); box-shadow: 0 22px 38px rgba(255, 106, 26, 0.16); }
 }
 
 /* Phones: a smaller, tighter pop-up that always fits on screen
@@ -1084,7 +1084,7 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
     margin: 14px auto 0;
     font-size: 12px;
     line-height: 1.5;
-    color: #cfe8ff;
+    color: #ffe0c2;
 }
 
 /* Several ports: side by side when there's room, stacked on upright phones */
@@ -1178,7 +1178,7 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
     margin: 8px auto 0;
     text-align: left;
     font-size: 12px;
-    color: #cfe8ff;
+    color: #ffe0c2;
 }
 
 .port-about summary {
@@ -1193,7 +1193,7 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
     padding-left: 18px;
     font-size: 12px;
     line-height: 1.45;
-    color: #cfe8ff;
+    color: #ffe0c2;
 }
 
 .port-about li {
@@ -1239,8 +1239,8 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
   inset: 0;
   z-index: 20000; /* above everything, touch controls and toolbar included */
   overflow: hidden;
-  /* Blurred copy of images/bg.jpg (the classic port sets its own picture) */
-  background: #020617 url(images/rom-screen/bg-blur.jpg) center / cover no-repeat;
+  /* Blurred fire sky */
+  background: #1a0400 url(images/rom-screen/bg-fire.jpg) center / cover no-repeat;
   transition: opacity 0.6s ease;
   user-select: none;
   -webkit-user-select: none;
@@ -1302,7 +1302,7 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at center, rgba(2, 6, 23, 0.6) 0%, rgba(2, 6, 23, 0.4) 50%, rgba(0, 0, 0, 0.75) 100%);
+    radial-gradient(ellipse at center, rgba(26, 4, 0, 0.6) 0%, rgba(26, 4, 0, 0.4) 50%, rgba(0, 0, 0, 0.75) 100%);
 }
 
 /* Logo, cartridge slot and buttons */
@@ -1358,7 +1358,7 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
   display: block;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 18px rgba(0, 174, 255, 0.25));
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 18px rgba(255, 106, 26, 0.25));
 }
 
 /* Appears: fades in while rising a little */
@@ -1400,7 +1400,7 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
 /* Dragging a file over the page lights up the button */
 #rom-screen.dragging #rom-insert-btn {
   transform: scale(1.08);
-  box-shadow: 0 0 30px rgba(0, 229, 255, 0.95), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+  box-shadow: 0 0 30px rgba(255, 194, 41, 0.95), inset 0 2px 0 rgba(255, 255, 255, 0.3);
 }
 
 #rom-ui {
@@ -1421,7 +1421,7 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
   font-size: clamp(16px, 2.6vmin + 6px, 26px);
   letter-spacing: 1px;
   color: #fff;
-  text-shadow: 0 2px 0 #000, 0 0 12px rgba(0, 174, 255, 0.6);
+  text-shadow: 0 2px 0 #000, 0 0 12px rgba(255, 106, 26, 0.6);
 }
 
 #rom-insert-btn {
@@ -1430,10 +1430,10 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
   letter-spacing: 1px;
   color: #fff;
   padding: 12px 34px;
-  border: 2px solid #00e5ff;
+  border: 2px solid #ffc229;
   border-radius: 999px;
-  background: linear-gradient(180deg, #1e7bff, #0040c0);
-  box-shadow: 0 0 16px rgba(0, 229, 255, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+  background: linear-gradient(180deg, #ff7a1a, #c22a00);
+  box-shadow: 0 0 16px rgba(255, 194, 41, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.3);
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
   -webkit-tap-highlight-color: transparent;
@@ -1442,7 +1442,7 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
 #rom-insert-btn:hover,
 #rom-insert-btn:focus-visible {
   transform: scale(1.06);
-  box-shadow: 0 0 26px rgba(0, 229, 255, 0.85), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+  box-shadow: 0 0 26px rgba(255, 194, 41, 0.85), inset 0 2px 0 rgba(255, 255, 255, 0.3);
   outline: none;
 }
 
@@ -1452,7 +1452,7 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
 
 #rom-hint {
   font-size: 16px;
-  color: #9fd8ff;
+  color: #ffd49a;
 }
 
 #rom-screen.dragging #rom-hint {
@@ -1463,7 +1463,7 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
   min-height: 1.2em;
   max-width: 80vw;
   font-size: 16px;
-  color: #00e5ff;
+  color: #ffc229;
 }
 
 #rom-message.error {
@@ -1481,6 +1481,23 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
   color: rgba(255, 255, 255, 0.6);
   max-width: 80vw;
 }
+
+#rom-credits {
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.5);
+  max-width: 80vw;
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+#rom-credits a {
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+  border-bottom: 1px dotted rgba(255, 255, 255, 0.4);
+}
+
+#rom-credits a:hover { color: #fff; }
 
 /* Phones and tablets can't drag files, so skip that hint there */
 @media (hover: none) and (pointer: coarse) {
@@ -1526,7 +1543,7 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
   #rom-logo { grid-area: logo; width: min(340px, 40vw); max-height: 26vh; }
   #rom-bottom { grid-area: ui; align-self: center; }
   #rom-stage { top: 50%; --cart-y: -50%; width: min(200px, 30vw, 62vh); }
-  #rom-note { max-width: 36vw; }
+  #rom-note, #rom-credits { max-width: 36vw; }
 }
 
 @media (prefers-reduced-motion: reduce) {

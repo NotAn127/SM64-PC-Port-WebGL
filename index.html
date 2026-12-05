@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Super Mario 64 PC Web!🎩</title>
+    <title>Super Mario 64 Plus Web!🎩</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
   </head>
@@ -17,7 +17,7 @@
 
       <!-- Loading Screen (removed automatically once the game starts) -->
       <div id="loading-screen" class="standby" role="status" aria-live="polite">
-        <img src="images/SuperMario64.png" alt="" class="loading-logo">
+        <img src="images/SM64Plus.png" alt="" class="loading-logo">
         <div id="loading-track"><div id="loading-bar"></div></div>
         <div id="loading-text">Loading... 0%</div>
       </div>
@@ -28,7 +28,7 @@
         <div id="rom-vignette" aria-hidden="true"></div>
 
         <div id="rom-content">
-          <img src="images/SuperMario64.png" alt="Super Mario 64" id="rom-logo">
+          <img src="images/SM64Plus.png" alt="Super Mario 64 Plus" id="rom-logo">
 
           <div id="rom-bottom">
             <div id="rom-stage" aria-hidden="true">
@@ -79,7 +79,13 @@
             <button id="rom-insert-btn" type="button">Insert ROM</button>
             <div id="rom-hint">or drop a .z64, .n64 or .v64 file here</div>
             <div id="rom-message" role="status" aria-live="polite"></div>
-            <div id="rom-note">Your ROM is only checked on your device. It's never uploaded.</div>
+            <div id="rom-note">Your ROM unlocks the game right here in your browser. It's never uploaded.</div>
+            <div id="rom-credits">
+              <a href="https://github.com/MorsGames/sm64plus" target="_blank" rel="noopener">SM64 Plus</a> by MorsGames, based on the
+              <a href="https://github.com/n64decomp/sm64" target="_blank" rel="noopener">SM64 decompilation</a><br>
+              Web version by <a href="https://github.com/NotAn127" target="_blank" rel="noopener">NotAn127</a>
+              and <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> (Anthropic)
+            </div>
           </div>
           </div>
         </div>
@@ -108,7 +114,7 @@
       <div id="controls-modal" class="modal">
         <div class="modal-content">
           <span class="close-btn" onclick="toggleInstructions()">&times;</span>
-          <img src="images/SuperMario64.png" alt="Super Mario 64" class="header-logo">
+          <img src="images/SM64Plus.png" alt="Super Mario 64 Plus" class="header-logo">
           
           <div class="instructions-grid">
             <div class="instruction-box">
@@ -118,20 +124,24 @@
                 <li><strong>A (Jump):</strong> L</li>
                 <li><strong>B (Attack):</strong> ,</li>
                 <li><strong>Z (Crouch):</strong> K</li>
-                <li><strong>R (Camera):</strong> Shift</li>
+                <li><strong>R (Camera):</strong> Right Shift</li>
+                <li><strong>L:</strong> C</li>
+                <li><strong>Walk:</strong> Left Shift</li>
                 <li><strong>Start:</strong> Space</li>
                 <li><strong>C-Buttons:</strong> Arrow Keys</li>
               </ul>
+              <p>Change keys and lots more in the game's own Options menu (pause, then Options).</p>
             </div>
             <div class="instruction-box">
               <h3>Features & Info</h3>
+              <p>This is <a href="https://github.com/MorsGames/sm64plus" target="_blank" rel="noopener">Super Mario 64 Plus</a> by MorsGames, built for the web and unlocked by your own ROM. Web version by NotAn127 and Claude (Anthropic).</p>
               <p>Gamepad Supported, just plug in and play.</p>
               <p>Your progress saves automatically. Use "backup save" to keep a copy or move it to another device.</p>
               <p id="last-backup-info">Last backup: never</p>
               <p><a href="https://notan127.github.io/SM64-PC-Port-WebGL/classic/" target="_blank">Switch to Classic Port</a></p>
-              <p><a href="https://notan127.github.io/SM64-PC-Port-WebGL/Old%20Stuff/" target="_blank">Switch to Old Version</a></p>
+              <p><a href="https://notan127.github.io/SM64-PC-Port-WebGL/Old%20Stuff/" target="_blank">Switch to Old Version (previous main port)</a></p>
               <!-- Hidden until the feedback page is ready:
-              <p><a href="feedback/" target="_blank" rel="noopener">Suggestions &amp; bug reports</a></p>
+              <p><a href="https://notan127.github.io/SM64-PC-Port-WebGL/feedback/" target="_blank" rel="noopener">Suggestions &amp; bug reports</a></p>
               -->
               <p><a href="#" onclick="ejectRom(); return false;">Eject ROM</a></p>
             </div>
@@ -544,11 +554,13 @@ loadLayout();
 loadTouchStyle();
 selectControl(null);
 
-      // ===== Loading Bar =====
-      // The game's assets are packed inside the .wasm file, so progress is
-      // measured by counting the bytes of that one download.
-      var WASM_URL = 'game/sm64.us.f3dex2e.wasm';
-      var WASM_SIZE = 16523232; // uncompressed size in bytes - update this if you rebuild the game
+      // ===== Loading the game =====
+      // The site only hosts the game locked with the Super Mario 64 (USA) ROM
+      // (see tools/scramble.py): each file is compressed, then mixed with the ROM's
+      // bytes so it's useless without it. Here the files download while the insert
+      // screen is up; the player's ROM then unlocks them in memory.
+      var GAME_DIR = 'game/';
+      var US_ROM_SHA1 = '9bef1128717f958171a4afac3ed78ee2bb4e86ce';
 
       var loadingScreen = document.getElementById('loading-screen');
       var loadingBar = document.getElementById('loading-bar');
@@ -576,43 +588,131 @@ selectControl(null);
         loadingText.textContent = message;
       }
 
-      function downloadWasm() {
-        return fetch(WASM_URL).then(function(response) {
-          if (!response.ok) throw new Error('HTTP ' + response.status);
-
-          // Older browsers can't stream the download, so just fetch it in one go
+      // Downloads one file, reporting how many bytes have arrived so far
+      function downloadFile(url, onBytes) {
+        return fetch(url).then(function(response) {
+          if (!response.ok) throw new Error('HTTP ' + response.status + ' for ' + url);
           if (!response.body || !response.body.getReader) {
-            setLoadingProgress(0, 'Loading...');
-            return response.arrayBuffer();
+            return response.arrayBuffer().then(function(b) { onBytes(b.byteLength); return new Uint8Array(b); });
           }
-
-          // If the server compressed the file, Content-Length is the compressed size
-          // while we count uncompressed bytes, so use the known file size instead
-          var compressed = !!response.headers.get('Content-Encoding');
-          var lengthHeader = parseInt(response.headers.get('Content-Length'), 10);
-          var total = (!compressed && lengthHeader > 0) ? lengthHeader : WASM_SIZE;
-
           var reader = response.body.getReader();
-          var buffer = new Uint8Array(total);
-          var received = 0;
-
+          var chunks = [], received = 0;
           function pump() {
             return reader.read().then(function(result) {
-              if (result.done) return buffer.subarray(0, received);
-              var chunk = result.value;
-              if (received + chunk.length > buffer.length) {
-                // File is bigger than expected (e.g. after a rebuild), so grow the buffer
-                var bigger = new Uint8Array(Math.max(buffer.length * 2, received + chunk.length));
-                bigger.set(buffer.subarray(0, received));
-                buffer = bigger;
+              if (result.done) {
+                var out = new Uint8Array(received), at = 0;
+                chunks.forEach(function(c) { out.set(c, at); at += c.length; });
+                return out;
               }
-              buffer.set(chunk, received);
-              received += chunk.length;
-              setLoadingProgress(Math.min(received / total, 0.99));
+              chunks.push(result.value);
+              received += result.value.length;
+              onBytes(received);
               return pump();
             });
           }
           return pump();
+        });
+      }
+
+      // Both locked files, downloaded together with one progress bar
+      var lockedFiles = fetch(GAME_DIR + 'manifest.json')
+        .then(function(r) { if (!r.ok) throw new Error('manifest'); return r.json(); })
+        .then(function(manifest) {
+          var total = manifest.wasm.lockedSize + manifest.textures.lockedSize;
+          var got = { wasm: 0, textures: 0 };
+          function progress() {
+            setLoadingProgress(Math.min((got.wasm + got.textures) / total, 0.99) * 0.9);
+          }
+          return Promise.all([
+            downloadFile(GAME_DIR + manifest.wasm.file, function(n) { got.wasm = n; progress(); }),
+            downloadFile(GAME_DIR + manifest.textures.file, function(n) { got.textures = n; progress(); })
+          ]).then(function(files) {
+            return { manifest: manifest, wasm: files[0], textures: files[1] };
+          });
+        });
+      lockedFiles.catch(function() {}); // reported on the loading screen later
+
+      // ----- ROM helpers -----
+      // Puts a ROM in the standard .z64 byte order (players may have .n64 or .v64)
+      function normalizeRom(bytes) {
+        var first = (bytes[0] << 24 | bytes[1] << 16 | bytes[2] << 8 | bytes[3]) >>> 0;
+        var out, i;
+        if (first === 0x80371240) return bytes;
+        out = new Uint8Array(bytes.length);
+        if (first === 0x37804012) {
+          for (i = 0; i + 1 < bytes.length; i += 2) { out[i] = bytes[i + 1]; out[i + 1] = bytes[i]; }
+        } else if (first === 0x40123780) {
+          for (i = 0; i + 3 < bytes.length; i += 4) {
+            out[i] = bytes[i + 3]; out[i + 1] = bytes[i + 2]; out[i + 2] = bytes[i + 1]; out[i + 3] = bytes[i];
+          }
+        } else {
+          return null; // not an N64 ROM
+        }
+        return out;
+      }
+
+      function hex(buffer) {
+        return Array.prototype.map.call(new Uint8Array(buffer), function(b) {
+          return ('0' + b.toString(16)).slice(-2);
+        }).join('');
+      }
+
+      function digest(algorithm, bytes) {
+        return crypto.subtle.digest(algorithm, bytes).then(hex);
+      }
+
+      // Unlocks a file: undo the mixing with the ROM, then decompress
+      function unlockFile(locked, rom) {
+        var out = new Uint8Array(locked.length);
+        var romLength = rom.length;
+        for (var start = 0; start < locked.length; start += romLength) {
+          var n = Math.min(romLength, locked.length - start);
+          for (var i = 0; i < n; i++) out[start + i] = locked[start + i] ^ rom[i];
+        }
+        var stream = new Blob([out]).stream().pipeThrough(new DecompressionStream('gzip'));
+        return new Response(stream).arrayBuffer().then(function(b) { return new Uint8Array(b); });
+      }
+
+      // The ROM lives only in this browser (IndexedDB), so returning players skip the
+      // insert screen. It's never uploaded anywhere.
+      var ROM_DB = 'sm64plus', ROM_STORE = 'rom';
+      function openRomDb() {
+        return new Promise(function(resolve, reject) {
+          var req = indexedDB.open(ROM_DB, 1);
+          req.onupgradeneeded = function() { req.result.createObjectStore(ROM_STORE); };
+          req.onsuccess = function() { resolve(req.result); };
+          req.onerror = function() { reject(req.error); };
+        });
+      }
+      function romDbDo(mode, action) {
+        return openRomDb().then(function(db) {
+          return new Promise(function(resolve, reject) {
+            var tx = db.transaction(ROM_STORE, mode);
+            var req = action(tx.objectStore(ROM_STORE));
+            tx.oncomplete = function() { resolve(req && req.result); };
+            tx.onerror = function() { reject(tx.error); };
+          });
+        });
+      }
+      function saveRom(bytes) { return romDbDo('readwrite', function(s) { return s.put(bytes, 'us'); }); }
+      function loadSavedRom() { return romDbDo('readonly', function(s) { return s.get('us'); }).catch(function() { return null; }); }
+      function deleteSavedRom() { return romDbDo('readwrite', function(s) { return s.delete('us'); }).catch(function() {}); }
+
+      // Unlocks both files with the ROM and checks they came out exactly right
+      var unlockedGame = null; // { wasm, textures } once ready
+      function unlockGame(rom) {
+        return lockedFiles.then(function(files) {
+          setLoadingProgress(0.92, 'Unlocking with your ROM...');
+          return Promise.all([unlockFile(files.wasm, rom), unlockFile(files.textures, rom)])
+            .then(function(parts) {
+              return Promise.all([digest('SHA-256', parts[0]), digest('SHA-256', parts[1])]).then(function(sums) {
+                if (sums[0] !== files.manifest.wasm.sha256 || sums[1] !== files.manifest.textures.sha256) {
+                  throw new Error('unlock-mismatch');
+                }
+                unlockedGame = { wasm: parts[0], textures: parts[1] };
+                return unlockedGame;
+              });
+            });
         });
       }
 
@@ -865,8 +965,54 @@ selectControl(null);
         if (document.visibilityState === 'visible') requestWakeLock();
       });
 
+      // Puts the unlocked textures and the saved SM64 Plus settings into the game's files
+      function prepareGameFiles() {
+        var t = unlockedGame.textures;
+        var indexLength = t[0] | (t[1] << 8) | (t[2] << 16) | (t[3] << 24);
+        var index = JSON.parse(new TextDecoder().decode(t.subarray(4, 4 + indexLength)));
+        var base = 4 + indexLength;
+        index.files.forEach(function(f) {
+          var path = '/' + f[0];
+          FS.mkdirTree(path.substring(0, path.lastIndexOf('/')));
+          FS.writeFile(path, t.subarray(base + f[1], base + f[1] + f[2]));
+        });
+        unlockedGame.textures = null; // free the memory
+        FS.writeFile('/settings.ini', loadPlusSettings());
+        keepPlusSettings();
+      }
+
+      // ----- SM64 Plus settings (its options menu writes settings.ini) -----
+      // The game keeps that file in temporary memory, so the page saves a copy in this
+      // browser and puts it back next time. First visit: settings that suit the web.
+      var SETTINGS_KEY = 'sm64plus_settings';
+      function loadPlusSettings() {
+        try {
+          var saved = localStorage.getItem(SETTINGS_KEY);
+          if (saved) return saved;
+        } catch (e) {}
+        var touch = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
+        return [
+          '[DISPLAY]', 'fullscreen = "false"',
+          '[GRAPHICS]', 'frame_rate = "1"', 'anti_aliasing = "' + (touch ? '0' : '2') + '"',
+          '[HUD AND UI]', 'add_quit_option = "false"',
+          '[MOUSE]', 'mouse_support = "' + (touch ? 'false' : 'true') + '"', ''
+        ].join('\n');
+      }
+      function keepPlusSettings() {
+        var last = '';
+        function store() {
+          try {
+            var now = FS.readFile('/settings.ini', { encoding: 'utf8' });
+            if (now && now !== last) { localStorage.setItem(SETTINGS_KEY, now); last = now; }
+          } catch (e) {}
+        }
+        setInterval(store, 4000);
+        window.addEventListener('pagehide', store);
+        document.addEventListener('visibilitychange', function() { if (document.hidden) store(); });
+      }
+
       var Module = {
-        preRun: [],
+        preRun: [prepareGameFiles],
         postRun: [],
         print: function(text) {
           if (arguments.length > 1) text = Array.prototype.slice.call(arguments).join(' ');
@@ -939,12 +1085,13 @@ selectControl(null);
           // The game clears its status message right as it starts running
           if (text === '') hideLoadingScreen();
         },
-        // Download the .wasm ourselves so we can show real progress
+        // The game file was unlocked before this script started
         instantiateWasm: function(imports, successCallback) {
-          (wasmDownload || downloadWasm())
+          Promise.resolve(unlockedGame.wasm)
             .then(function(bytes) {
-              // Compiling 16 MB can take a few seconds on phones
+              // Compiling can take a few seconds on phones
               setLoadingProgress(1, 'Starting...');
+              unlockedGame.wasm = null;
               return WebAssembly.instantiate(bytes, imports);
             })
             .then(function(result) {
@@ -1473,48 +1620,50 @@ selectControl(null);
       updateBackupStatus();
 
       // ===== Insert ROM screen =====
-      // The game starts only after a Super Mario 64 ROM is inserted. The ROM is
-      // checked here in the browser (its header says which game it is) and never
-      // uploaded anywhere. Meanwhile the game downloads in the background, so the
-      // loading screen after the insert animation is shorter.
-      var wasmDownload = downloadWasm();
-      wasmDownload.catch(function() {}); // the loading screen reports errors later
-
+      // SM64 Plus here is unlocked by the player's own Super Mario 64 (USA) ROM.
+      // The whole ROM is checked in the browser against the known US fingerprint,
+      // then kept in this browser so reloads go straight to the game.
       var gameStarted = false;
-      function startGame() {
+      function startGame(rom) {
         if (gameStarted) return;
         gameStarted = true;
-        var script = document.createElement('script');
-        script.src = 'game/sm64.us.f3dex2e.js';
-        script.async = true;
-        document.body.appendChild(script);
+        unlockGame(rom)
+          .then(function() {
+            setLoadingProgress(0.98, 'Starting...');
+            var script = document.createElement('script');
+            script.src = GAME_DIR + 'sm64plus.js';
+            script.async = true;
+            document.body.appendChild(script);
+          })
+          .catch(function(e) {
+            console.error('Failed to start the game:', e);
+            if (e && e.message === 'unlock-mismatch') {
+              showLoadingError("Your ROM didn't unlock the game. Use Eject ROM in the controls menu and insert the original US ROM.");
+            } else if (typeof DecompressionStream === 'undefined') {
+              showLoadingError('This browser is too old for this version. Please update it (iOS 16.4+, Chrome 80+).');
+            } else {
+              showLoadingError("Couldn't load the game. Check your connection and reload the page.");
+            }
+          });
       }
 
-      // Remembers that this browser already inserted a valid ROM, so reloading
-      // the page goes straight to the game. Only a yes/no is saved, never the ROM.
-      var ROM_OK_KEY = 'sm64_rom_ok';
-      function isRomRemembered() {
-        try { return localStorage.getItem(ROM_OK_KEY) === '1'; } catch (e) { return false; }
-      }
-      function rememberRom() {
-        try { localStorage.setItem(ROM_OK_KEY, '1'); } catch (e) {}
-      }
       // "Eject ROM" in the controls menu: forget it and show the insert screen again
       function ejectRom() {
         if (!confirm('Eject the ROM? You will need to insert it again to play.')) return;
-        try { localStorage.removeItem(ROM_OK_KEY); } catch (e) {}
-        location.reload();
+        deleteSavedRom().then(function() { location.reload(); });
       }
 
       (function setupRomScreen() {
         var romScreen = document.getElementById('rom-screen');
+        var insertedRom = null;
 
-        if (isRomRemembered()) {
+        // Returning player: the ROM is already in this browser
+        loadSavedRom().then(function(saved) {
+          if (!saved || insertedRom) return;
           romScreen.remove();
           document.getElementById('loading-screen').classList.remove('standby');
-          startGame();
-          return;
-        }
+          startGame(new Uint8Array(saved));
+        });
 
         var romInput = document.getElementById('rom-input');
         var insertBtn = document.getElementById('rom-insert-btn');
@@ -1562,50 +1711,46 @@ selectControl(null);
           }
         }
 
-        // Reads the ROM header in any of the three common byte orders
-        // (.z64 big-endian, .v64 byte-swapped, .n64 little-endian)
-        function readRomHeader(bytes) {
-          var first = (bytes[0] << 24 | bytes[1] << 16 | bytes[2] << 8 | bytes[3]) >>> 0;
-          var out = new Uint8Array(bytes.length);
-          var i;
-          if (first === 0x80371240) {
-            out.set(bytes);
-          } else if (first === 0x37804012) {
-            for (i = 0; i + 1 < bytes.length; i += 2) { out[i] = bytes[i + 1]; out[i + 1] = bytes[i]; }
-          } else if (first === 0x40123780) {
-            for (i = 0; i + 3 < bytes.length; i += 4) {
-              out[i] = bytes[i + 3]; out[i + 1] = bytes[i + 2]; out[i + 2] = bytes[i + 1]; out[i + 3] = bytes[i];
-            }
-          } else {
-            return null; // not an N64 ROM
-          }
+        // Reads the game's name and code from a ROM in .z64 order
+        function readRomHeader(rom) {
           var name = '';
-          for (i = 0x20; i < 0x34; i++) name += String.fromCharCode(out[i]);
-          var code = String.fromCharCode(out[0x3B], out[0x3C], out[0x3D]);
-          return { name: name.trim(), code: code };
+          for (var i = 0x20; i < 0x34; i++) name += String.fromCharCode(rom[i]);
+          return { name: name.trim(), code: String.fromCharCode(rom[0x3B], rom[0x3C], rom[0x3D], rom[0x3E]) };
         }
 
         function checkRom(file) {
           if (busy || !file) return;
           showMessage('Checking ROM...');
-          if (file.size < 8 * 1024 * 1024) {
-            showMessage("That file is too small to be a Super Mario 64 ROM.", true);
+          if (file.size < 8 * 1024 * 1024 || file.size > 64 * 1024 * 1024) {
+            showMessage("That file isn't the right size for a Super Mario 64 ROM.", true);
             return;
           }
           var reader = new FileReader();
           reader.onload = function() {
-            var header = readRomHeader(new Uint8Array(reader.result));
-            if (!header) {
+            var rom = normalizeRom(new Uint8Array(reader.result));
+            if (!rom) {
               showMessage("That isn't an N64 ROM. Try a .z64, .n64 or .v64 file.", true);
-            } else if (header.name !== 'SUPER MARIO 64' || header.code !== 'NSM') {
-              showMessage('That ROM is "' + (header.name || 'unknown') + '", not Super Mario 64.', true);
-            } else {
-              rememberRom();
-              insertCartridge();
+              return;
             }
+            var header = readRomHeader(rom);
+            if (header.name !== 'SUPER MARIO 64') {
+              showMessage('That ROM is "' + (header.name || 'unknown') + '", not Super Mario 64.', true);
+              return;
+            }
+            digest('SHA-1', rom).then(function(sum) {
+              if (sum !== US_ROM_SHA1) {
+                showMessage(header.code === 'NSME'
+                  ? "That's a modified Super Mario 64 ROM. SM64 Plus needs the original, unmodified US ROM."
+                  : "That's not the US version of Super Mario 64. SM64 Plus needs the US ROM.", true);
+                return;
+              }
+              insertedRom = rom;
+              saveRom(rom).catch(function() {}); // if storage is full, it just asks again next time
+              insertCartridge();
+            });
           };
           reader.onerror = function() { showMessage("Couldn't read that file. Try again.", true); };
-          reader.readAsArrayBuffer(file.slice(0, 0x40));
+          reader.readAsArrayBuffer(file);
         }
 
         function wait(ms) {
@@ -1625,7 +1770,7 @@ selectControl(null);
             .then(function() {
               var loading = document.getElementById('loading-screen');
               if (loading) loading.classList.remove('standby');
-              startGame();
+              startGame(insertedRom);
               romScreen.classList.add('gone');
               return wait(600);
             })

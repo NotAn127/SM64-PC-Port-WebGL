@@ -1,0 +1,5 @@
+# Never commit a ROM
+*.z64
+*.n64
+*.v64
+baserom*
