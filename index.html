@@ -142,29 +142,77 @@
           <span class="close-btn" onclick="togglePorts()">&times;</span>
           <h2 class="ports-title">Other Ports</h2>
 
-          <div class="port-card" id="port-oot" tabindex="0" role="button" aria-label="Ocarina of Time (Ship of Harkinian): choose a version">
-            <div class="port-face">
-              <img src="images/IMG_0206.png" class="port-logo-main" alt="The Legend of Zelda: Ocarina of Time" draggable="false">
-              <img src="images/IMG_0209.png" class="port-logo-sub" alt="Ship of Harkinian" draggable="false">
-              <div class="port-tap-hint">Tap or click to play</div>
+          <div class="ports-grid">
+            <div class="port-entry">
+              <div class="port-card" id="port-oot" tabindex="0" role="button" aria-label="Ocarina of Time (Ship of Harkinian): choose a version">
+                <div class="port-face">
+                  <img src="images/IMG_0206.png" class="port-logo-main" alt="The Legend of Zelda: Ocarina of Time" draggable="false">
+                  <img src="images/IMG_0209.png" class="port-logo-sub" alt="Ship of Harkinian" draggable="false">
+                  <div class="port-tap-hint">Tap or click to play</div>
+                </div>
+                <div class="port-choices">
+                  <div class="port-choices-title">Ocarina of Time</div>
+                  <a class="port-choice primary" href="https://notan127.github.io/OoT64-ShipWeb-/" target="_blank" rel="noopener">
+                    Play<small>NotAn127's version</small>
+                  </a>
+                  <a class="port-choice" href="https://samfisher753.github.io/ShipWeb/" target="_blank" rel="noopener">
+                    Original ShipWeb<small>by samfisher753</small>
+                  </a>
+                  <button type="button" class="port-back">Back</button>
+                </div>
+              </div>
+
+              <p class="port-credit">
+                Web port (ShipWeb) made by <a href="https://github.com/samfisher753/ShipWeb" target="_blank" rel="noopener">samfisher753</a>,
+                built on Ship of Harkinian by <a href="https://github.com/HarbourMasters/Shipwright" target="_blank" rel="noopener">HarbourMasters</a>.
+                You'll need your own Ocarina of Time ROM.
+              </p>
             </div>
-            <div class="port-choices">
-              <div class="port-choices-title">Ocarina of Time</div>
-              <a class="port-choice primary" href="https://notan127.github.io/OoT64-ShipWeb-/" target="_blank" rel="noopener">
-                Play<small>NotAn127's version</small>
-              </a>
-              <a class="port-choice" href="https://samfisher753.github.io/ShipWeb/" target="_blank" rel="noopener">
-                Original ShipWeb<small>by samfisher753</small>
-              </a>
-              <button type="button" class="port-back">Back</button>
+
+            <div class="port-entry">
+              <div class="port-card port-card-oliver" id="port-oliver" tabindex="0" role="button" aria-label="Super Oliver 64 (multiplayer Super Mario 64): choose an option">
+                <div class="port-face">
+                  <div class="oliver-title" aria-hidden="true">
+                    <div class="oliver-title-top"><span>S</span><span>U</span><span>P</span><span>E</span><span>R</span> <span>O</span><span>L</span><span>I</span><span>V</span><span>E</span><span>R</span></div>
+                    <div class="oliver-title-64">64</div>
+                  </div>
+                  <div class="oliver-tagline">Online multiplayer Super Mario 64</div>
+                  <div class="oliver-tags">
+                    <span>Shared world</span><span>Death Match</span><span>Voice chat</span>
+                  </div>
+                  <div class="port-tap-hint">Tap or click to play</div>
+                </div>
+                <div class="port-choices">
+                  <div class="port-choices-title">Super Oliver 64</div>
+                  <a class="port-choice primary" href="https://olivers.tools/?play" target="_blank" rel="noopener">
+                    Play<small>on olivers.tools</small>
+                  </a>
+                  <a class="port-choice" href="https://x.com/olivers_tools" target="_blank" rel="noopener">
+                    Oliver on X<small>@olivers_tools</small>
+                  </a>
+                  <button type="button" class="port-back">Back</button>
+                </div>
+              </div>
+
+              <p class="port-credit">
+                Made by <a href="https://olivers.tools/" target="_blank" rel="noopener">Oliver Sauter</a>
+                (<a href="https://x.com/olivers_tools" target="_blank" rel="noopener">@olivers_tools</a>).
+                Multiplayer Super Mario 64 in the browser. You'll need your own Super Mario 64 (USA) ROM.
+              </p>
+              <details class="port-about">
+                <summary>About Super Oliver 64</summary>
+                <ul>
+                  <li><strong>Multiplayer:</strong> play with others in one world with one shared save, or in private rooms with invite links. Leaderboard, chat, and camera and microphone voice calls.</li>
+                  <li><strong>Death Match:</strong> a shooter mode with weapons (aim with the mouse, keys 1 to 6 pick weapons).</li>
+                  <li><strong>Characters:</strong> Luigi, Toad, Wario and Waluigi from sm64coopdx; Yoshi and Peach from Extra Characters PLUS; Diddy Kong from DK Crew &amp; Friend; Bowser Jr. from Bowser (+Jr) Moveset.</li>
+                  <li><strong>Built on:</strong> the Super Mario 64 decompilation (n64decomp/sm64), sm64-port, sm64ex and n64-fast3d-engine, compiled to WebAssembly with Emscripten and SDL2.</li>
+                  <li><strong>ROM:</strong> needs your own Super Mario 64 (USA) file (.z64, .n64, .v64 or a zip). It stays on your device and isn't uploaded.</li>
+                  <li><strong>Controls:</strong> WASD move, L jump, I punch, K crouch, O special move, T chat, M map. Gamepad and touch controls work too.</li>
+                  <li><strong>About Oliver:</strong> Oliver Sauter helps leaders reclaim executive capacity with practical, AI-supported workflows. More at <a href="https://olivers.tools/" target="_blank" rel="noopener">olivers.tools</a>.</li>
+                </ul>
+              </details>
             </div>
           </div>
-
-          <p class="port-credit">
-            Web port (ShipWeb) made by <a href="https://github.com/samfisher753/ShipWeb" target="_blank" rel="noopener">samfisher753</a>,
-            built on Ship of Harkinian by <a href="https://github.com/HarbourMasters/Shipwright" target="_blank" rel="noopener">HarbourMasters</a>.
-            You'll need your own Ocarina of Time ROM.
-          </p>
         </div>
       </div>
 

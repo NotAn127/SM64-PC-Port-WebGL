@@ -1087,11 +1087,132 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
     color: #cfe8ff;
 }
 
+/* Several ports: side by side when there's room, stacked on upright phones */
+#ports-modal .modal-content {
+    width: min(94vw, 760px);
+    max-width: min(94vw, 760px);
+}
+
+.ports-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 18px 26px;
+}
+
+.port-entry {
+    flex: 0 1 320px;
+    min-width: 0;
+}
+
+.port-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 260px;
+}
+
+.port-entry .port-credit {
+    max-width: 300px;
+}
+
+/* Super Oliver 64 card: sky-blue, with a colorful title in the Mario 64 font */
+.port-card-oliver {
+    background: radial-gradient(circle at 50% 30%, #4b8fe0 0%, #1d4f9c 55%, #0b1f45 100%);
+}
+
+.oliver-title {
+    font-family: "Mario64", sans-serif;
+    line-height: 1;
+    text-align: center;
+    filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.55));
+}
+
+.oliver-title-top {
+    font-size: clamp(26px, 4.4vmin + 8px, 38px);
+    letter-spacing: 1px;
+    text-shadow: 1px 1px 0 #1a0d00, -1px 1px 0 #1a0d00, 1px -1px 0 #1a0d00, -1px -1px 0 #1a0d00;
+}
+
+.oliver-title-top span:nth-child(4n+1) { color: #e52521; }
+.oliver-title-top span:nth-child(4n+2) { color: #43b047; }
+.oliver-title-top span:nth-child(4n+3) { color: #18a5ff; }
+.oliver-title-top span:nth-child(4n+4) { color: #fbd000; }
+
+.oliver-title-64 {
+    margin-top: 2px;
+    font-size: clamp(40px, 7vmin + 12px, 60px);
+    font-style: italic;
+    color: #ffcc00;
+    text-shadow: 2px 2px 0 #8a1c00, -2px 2px 0 #8a1c00, 2px -2px 0 #8a1c00, -2px -2px 0 #8a1c00;
+}
+
+.oliver-tagline {
+    margin-top: 10px;
+    font-size: 15px;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.oliver-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    margin-top: 8px;
+}
+
+.oliver-tags span {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 11px;
+    color: #e8f3ff;
+}
+
+/* "About Super Oliver 64": tucked away until opened */
+.port-about {
+    max-width: 300px;
+    margin: 8px auto 0;
+    text-align: left;
+    font-size: 12px;
+    color: #cfe8ff;
+}
+
+.port-about summary {
+    cursor: pointer;
+    text-align: center;
+    color: #ffd65c;
+    font-size: 13px;
+}
+
+.port-about ul {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #cfe8ff;
+}
+
+.port-about li {
+    margin-bottom: 5px;
+}
+
+.port-about strong {
+    color: #fff;
+}
+
 /* Short screens (phones sideways): smaller card */
 @media (max-height: 500px) {
     #ports-modal .modal-content { padding: 10px 18px 12px; }
     .ports-title { margin-bottom: 6px; font-size: 20px; }
-    .port-card { width: min(230px, 40vw, 58vh); }
+    .port-card { width: min(230px, 40vw, 58vh); min-height: 0; }
+    .port-entry { flex-basis: 240px; }
+    .ports-grid { gap: 10px 18px; }
+    .oliver-tagline { margin-top: 4px; font-size: 13px; }
+    .oliver-tags { display: none; }
     .port-tap-hint { display: none; }
     .port-choice { padding: 6px 10px; font-size: 15px; }
     .port-choices { gap: 6px; padding: 10px; }

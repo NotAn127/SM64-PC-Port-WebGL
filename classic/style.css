@@ -233,6 +233,8 @@ body.edit-mode-active .touch-button.layout-selected {
 }
 
 /* ----- Other Ports pop-up ----- */
-.port-credit {
+.port-credit,
+.port-about,
+.port-about ul {
   color: #d6d6dc;
 }
