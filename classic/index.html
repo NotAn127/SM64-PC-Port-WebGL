@@ -18,9 +18,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Classic Web!🎩</title>
-    <link rel="stylesheet" href="../Old%20Stuff/style.css?v=42db8ac8a1" />
+    <link rel="stylesheet" href="../Old%20Stuff/style.css?v=645b32f53b" />
     <!-- N64-colored theme for the classic port (colors only) -->
-    <link rel="stylesheet" href="style.css?v=0ecfb378b3" />
+    <link rel="stylesheet" href="style.css?v=f757e8c593" />
     <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
   </head>
   <body>
@@ -117,8 +117,7 @@
         <button id="btn-instructions" onclick="toggleInstructions()">info</button>
         <button id="btn-other-ports" onclick="togglePorts()">other ports</button>
         <button id="btn-versions" onclick="toggleVersions()">versions</button>
-        <button id="btn-export-save" onclick="exportSave()">backup save</button>
-        <button id="btn-import-save" onclick="document.getElementById('file-input').click()">load save</button>
+        <button id="btn-save" onclick="toggleSaveWindow()">save file</button>
         <button id="btn-touch">toggle touch</button>
         <input type="file" id="file-input" style="display:none;" onchange="importSave(event)" accept=".bin">
         <!-- Pull tab under the bar: hides / shows the whole top bar -->
@@ -150,7 +149,7 @@
             <div class="instruction-box">
               <h3>Features & Info</h3>
               <p>Classic version of the port. Gamepad Supported, just plug in and play.</p>
-              <p>Your progress saves automatically. Use "backup save" to keep a copy or move it to another device.</p>
+              <p>Your progress saves automatically. Open "save file" to back it up, load a backup, or go back to an earlier save.</p>
               <p id="last-backup-info">Last backup: never</p>
               <!-- Hidden until the feedback page is ready:
               <p><a href="../feedback/?port=classic" target="_blank" rel="noopener">Suggestions &amp; bug reports</a></p>
@@ -271,6 +270,81 @@
             </div>
           </div>
           <p class="versions-note">All versions share the same save file, so your progress comes with you.</p>
+        </div>
+      </div>
+
+      <!-- Save file pop-up: backup, load, and automatic save history -->
+      <div id="save-modal" class="modal" onclick="if (event.target === this) toggleSaveWindow()">
+        <div class="modal-content save-content" role="dialog" aria-labelledby="save-title">
+          <span class="close-btn" onclick="toggleSaveWindow()" aria-label="Close">&times;</span>
+          <button type="button" id="save-qr-btn" class="save-qr-btn" aria-label="Move this save to another device with a QR code" title="QR code: move this save to another device">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM5 5v4h4V5zM13 3h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zM13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3zM15.5 15.5h3v3h-3z"/></svg>
+          </button>
+          <h2 id="save-title" class="save-title">Save File</h2>
+          <div id="save-qr-view" class="save-qr-view" hidden>
+            <p class="save-qr-lead">Scan this with your other device's camera to copy your save there.</p>
+            <div id="save-qr-code" class="save-qr-code"></div>
+            <p id="save-qr-summary" class="save-small"></p>
+            <div class="save-actions">
+              <button type="button" id="save-qr-copy">Copy link</button>
+              <button type="button" id="save-qr-back">Back</button>
+            </div>
+            <p class="save-small">The link holds a copy of this save. The other device asks before replacing its own save, and keeps that one in its history.</p>
+          </div>
+          <div id="save-current" class="save-files"></div>
+          <div class="save-actions">
+            <button type="button" id="save-backup-btn">Back up</button>
+            <button type="button" id="save-load-btn">Load a backup</button>
+          </div>
+          <p id="save-last-backup" class="save-small">Last backup: never</p>
+          <details class="save-paste">
+            <summary>Got a save link from another device?</summary>
+            <div class="save-paste-row">
+              <input type="text" id="save-paste-input" placeholder="Paste the save link here" autocomplete="off" spellcheck="false">
+              <button type="button" id="save-paste-load">Load</button>
+            </div>
+            <p class="save-small">Useful on iPhone: a home screen app can't open links, so copy the link in Safari and paste it here.</p>
+          </details>
+          <h3 class="save-history-title">Save history</h3>
+          <p class="save-small">Kept automatically every time the game saves (the last 10). Restore one to go back to it.</p>
+          <ul id="save-history-list" class="save-history"></ul>
+        </div>
+      </div>
+
+      <!-- Quick menu: a small button while playing, for things you change often -->
+      <button id="quick-btn" type="button" aria-label="Quick menu" title="Quick menu" hidden><span></span><span></span><span></span></button>
+      <div id="quick-menu" role="dialog" aria-label="Quick menu" hidden>
+        <div class="quick-row quick-volume">
+          <button type="button" id="quick-mute" aria-label="Mute">&#128266;</button>
+          <input type="range" id="quick-volume" min="0" max="100" step="5" value="100" aria-label="Volume">
+          <output id="quick-volume-value">100%</output>
+        </div>
+        <div class="quick-grid">
+          <button type="button" data-quick="touch">Touch controls</button>
+          <button type="button" data-quick="edit">Edit touch layout</button>
+          <button type="button" data-quick="bar">Hide top bar</button>
+          <button type="button" data-quick="fullscreen">Full screen</button>
+          <button type="button" data-quick="save">Save file</button>
+          <button type="button" data-quick="settings">Settings</button>
+        </div>
+        <label class="quick-toggle"><span>60 FPS</span><input type="checkbox" id="quick-fps" class="setting-switch"></label>
+        <p id="quick-restart-note" class="quick-note" hidden>60 FPS changes after a restart. <button type="button" id="quick-restart">Restart now</button></p>
+        <button type="button" class="quick-tips" data-quick="tips">Show tips again</button>
+      </div>
+
+      <!-- First-time tips: a short tour the first time the game runs -->
+      <div id="tips" hidden>
+        <div id="tips-spot"></div>
+        <div id="tips-card" role="dialog" aria-live="polite">
+          <div id="tips-step"></div>
+          <h3 id="tips-title"></h3>
+          <p id="tips-text"></p>
+          <div class="tips-actions">
+            <button type="button" id="tips-skip">Skip</button>
+            <span class="tips-spacer"></span>
+            <button type="button" id="tips-back">Back</button>
+            <button type="button" id="tips-next">Next</button>
+          </div>
         </div>
       </div>
 
@@ -1246,7 +1320,7 @@ selectControl(null);
         var open = modal.style.display !== 'flex';
         modal.style.display = open ? 'flex' : 'none';
         document.querySelectorAll('.port-card.choosing').forEach(function(card) { card.classList.remove('choosing'); });
-        if (open) { document.getElementById('controls-modal').style.display = 'none'; document.getElementById('versions-modal').style.display = 'none'; }
+        if (open) { document.getElementById('controls-modal').style.display = 'none'; document.getElementById('versions-modal').style.display = 'none'; var sm = document.getElementById('save-modal'); if (sm) sm.style.display = 'none'; }
       }
 
       document.querySelectorAll('.port-card').forEach(function(card) {
@@ -1266,7 +1340,7 @@ selectControl(null);
       function toggleInstructions() {
         var modal = document.getElementById('controls-modal');
         modal.style.display = (modal.style.display === 'flex') ? 'none' : 'flex';
-        if (modal.style.display === 'flex') { document.getElementById('ports-modal').style.display = 'none'; document.getElementById('versions-modal').style.display = 'none'; }
+        if (modal.style.display === 'flex') { document.getElementById('ports-modal').style.display = 'none'; document.getElementById('versions-modal').style.display = 'none'; var sm = document.getElementById('save-modal'); if (sm) sm.style.display = 'none'; }
       }
 
       function exportSave() {
@@ -1364,7 +1438,7 @@ selectControl(null);
         return !last || (Date.now() - last) >= BACKUP_REMIND_DAYS * DAY_MS;
       }
 
-      // Updates the controls-panel line and the little dot on "backup save"
+      // Updates the info-window line and the little dot on "save file"
       function updateBackupStatus() {
         document.getElementById('last-backup-info').textContent = 'Last backup: ' + describeLastBackup();
         document.getElementById('toolbar').classList.toggle('backup-due', isBackupDue());
@@ -1771,13 +1845,18 @@ selectControl(null);
       wasmDownload.catch(function() {}); // the loading screen reports errors later
 
       var gameStarted = false;
-      function startGame() {
+      function startGameNow() {
         if (gameStarted) return;
         gameStarted = true;
         var script = document.createElement('script');
         script.src = 'game/sm64.js';
         script.async = true;
         document.body.appendChild(script);
+      }
+      // A save link being loaded (see libs/save-tools.js) goes in before the game reads the save
+      function startGame() {
+        var wait = (typeof pendingSaveImport !== 'undefined') ? pendingSaveImport : Promise.resolve();
+        wait.then(startGameNow, startGameNow);
       }
 
       // Remembers that this browser already inserted a valid ROM, so reloading
@@ -1946,5 +2025,7 @@ selectControl(null);
         });
       })();
     </script>
+    <script src="../libs/qrcode.js"></script>
+    <script src="../libs/save-tools.js"></script>
   </body>
 </html>

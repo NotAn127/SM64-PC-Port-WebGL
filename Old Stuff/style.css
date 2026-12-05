@@ -281,11 +281,11 @@ html.ios #backup-nudge {
 }
 
 /* Backup due: small orange dot on "backup save" (and on the tab when the bar is hidden) */
-#toolbar.backup-due #btn-export-save {
+#toolbar.backup-due #btn-save {
   position: relative; /* anchor for the dot (the tab is already positioned) */
 }
 
-#toolbar.backup-due #btn-export-save::after,
+#toolbar.backup-due #btn-save::after,
 #toolbar.backup-due.collapsed #toolbar-toggle::after {
   content: "";
   position: absolute;
@@ -1896,4 +1896,108 @@ html.device-desktop:not(.touch-forced) [data-quick="edit"] {
 @media (orientation: landscape) and (max-height: 520px) {
   .rom-req { max-width: 40vw; font-size: 11px; }
   .rom-chip { padding: 1px 7px; }
+}
+
+/* ===== Save file pop-up ===== */
+#save-modal .modal-content.save-content {
+  width: auto;
+  max-width: min(92vw, 500px);
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  padding: 16px 20px 14px;
+  border-radius: 20px;
+  text-align: left;
+  animation: modal-pop 0.35s ease-out, modal-levitate 4s ease-in-out 0.35s infinite;
+}
+#save-modal .close-btn { top: 8px; right: 16px; line-height: 1; padding: 4px; }
+.save-title {
+  margin: 0 0 10px;
+  font-family: "Mario64DS", "Mario64", sans-serif;
+  font-size: clamp(20px, 3vmin + 10px, 28px);
+  font-weight: normal;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 2px 0 #000;
+}
+.save-files { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+.save-file {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffe066, #f0b020);
+  color: #3a1800;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+}
+.save-file.empty { background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.55); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15); }
+.save-file-name { font-size: 12px; }
+.save-file-stars { font-size: 17px; }
+.save-actions { display: flex; gap: 10px; justify-content: center; }
+.save-actions button, .save-entry-actions button {
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 2px solid #00e5ff;
+  background: linear-gradient(180deg, #1e7bff, #0040c0);
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.save-small { margin: 6px 0 0; font-size: 12px; color: rgba(207, 232, 255, 0.75); text-align: center; }
+.save-history-title { margin: 14px 0 0; font-size: 17px; color: #00bfff; text-align: center; }
+.save-history { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.save-history li {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(0, 174, 255, 0.35);
+}
+.save-entry-info { display: flex; flex-direction: column; min-width: 0; }
+.save-entry-when { color: #fff; font-size: 14px; }
+.save-entry-when em { font-style: normal; font-size: 11px; color: #001433; background: #00e5ff; border-radius: 999px; padding: 1px 7px; margin-left: 4px; }
+.save-entry-stars { color: rgba(207, 232, 255, 0.8); font-size: 12px; }
+.save-entry-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.save-entry-actions button { padding: 4px 11px; font-size: 13px; border-width: 1px; }
+.save-entry-actions button + button { background: transparent; color: #00e5ff; border-color: rgba(0, 229, 255, 0.6); }
+
+@media (max-height: 500px) {
+  #save-modal .modal-content.save-content { padding: 10px 16px 10px; }
+  .save-title { font-size: 19px; margin-bottom: 6px; }
+  .save-file { padding: 5px 4px; }
+  .save-file-stars { font-size: 15px; }
+  .save-history-title { margin-top: 8px; font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #save-modal .modal-content.save-content { animation: none; }
+}
+
+/* Save window: QR button (top right, next to the close button) and QR view */
+.save-qr-btn {
+  position: absolute;
+  top: 10px;
+  right: 54px;
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 229, 255, 0.7);
+  background: rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+.save-qr-btn svg { width: 100%; height: 100%; fill: #00e5ff; }
+.save-qr-btn.active { background: #00e5ff; }
+.save-qr-btn.active svg { fill: #001433; }
+.save-qr-view { text-align: center; }
+.save-qr-view[hidden], #save-modal [hidden] { display: none !important; }
+.save-qr-lead { margin: 0 0 8px; color: #fff; font-size: 14px; }
+.save-qr-code { width: min(240px, 60vw, 52vh); margin: 0 auto; padding: 0; border-radius: 12px; background: #fff; overflow: hidden; }
+.save-qr-code svg { display: block; width: 100%; height: auto; }
+.save-qr-code .save-small { padding: 16px; color: #333; }
+.save-paste { margin-top: 10px; text-align: center; }
+.save-paste summary { cursor: pointer; color: #9fd8ff; font-size: 13px; text-decoration: underline; }
+.save-paste-row { display: flex; gap: 6px; margin-top: 8px; }
+.save-paste-row input { flex: 1; min-width: 0; padding: 7px 10px; border-radius: 999px; border: 1px solid rgba(0, 174, 255, 0.7); background: #00112a; color: #fff; font-family: inherit; font-size: 13px; }
+.save-paste-row button { padding: 6px 14px; border-radius: 999px; border: 2px solid #00e5ff; background: linear-gradient(180deg, #1e7bff, #0040c0); color: #fff; font-family: inherit; font-size: 14px; cursor: pointer; }
+@media (max-height: 500px) {
+  .save-qr-code { width: min(180px, 45vh); }
 }

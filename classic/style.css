@@ -249,3 +249,13 @@ body.edit-mode-active .touch-button.layout-selected {
 
 /* Versions pop-up in N64 colors */
 #versions-modal .modal-content.versions-content { box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5); }
+
+/* Save file window in N64 colors */
+.save-actions button, .save-entry-actions button, .save-paste-row button { background: linear-gradient(180deg, #e3262b, #a8161b); border-color: var(--n64-yellow); }
+.save-entry-actions button + button { background: transparent; color: var(--n64-yellow); border-color: rgba(255, 194, 14, 0.6); }
+.save-history li { border-color: rgba(255, 255, 255, 0.15); }
+.save-history-title { color: var(--n64-yellow); }
+.save-qr-btn { border-color: var(--n64-yellow); }
+.save-qr-btn svg { fill: var(--n64-yellow); }
+.save-qr-btn.active { background: var(--n64-yellow); }
+.save-entry-when em { background: var(--n64-yellow); }
