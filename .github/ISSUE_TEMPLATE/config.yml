@@ -1,0 +1,6 @@
+# Only the bug report and suggestion forms are offered (no blank issues)
+blank_issues_enabled: false
+contact_links:
+  - name: Play the game
+    url: https://notan127.github.io/SM64-PC-Port-WebGL/
+    about: Back to Super Mario 64 PC Web.

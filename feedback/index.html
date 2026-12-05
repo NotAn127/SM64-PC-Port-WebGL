@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Suggestions &amp; Bugs · Super Mario 64 PC Web</title>
+  <meta name="description" content="Suggest an idea or report a bug for Super Mario 64 PC Web.">
+  <link rel="icon" href="../images/favicon.ico">
+  <style>
+    @font-face {
+      font-family: "Mario64";
+      src: url(../fonts/Mario64.ttf) format("truetype");
+    }
+    @font-face {
+      font-family: "Mario64DS";
+      src: url(../fonts/Super-Mario-64-DS.ttf) format("truetype");
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: "Mario64", system-ui, sans-serif;
+      color: #fff;
+      background: #020617;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Same blurred background as the insert-ROM screen */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(ellipse at center, rgba(2, 6, 23, 0.6) 0%, rgba(2, 6, 23, 0.45) 50%, rgba(0, 0, 0, 0.8) 100%),
+        #020617 url(../images/rom-screen/bg-blur.jpg) center / cover no-repeat;
+    }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: max(20px, env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom));
+      text-align: center;
+    }
+
+    .logo {
+      width: min(320px, 70vw);
+      height: auto;
+      filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.7));
+    }
+
+    h1 {
+      margin: 6px 0 4px;
+      font-family: "Mario64DS", "Mario64", sans-serif;
+      font-size: clamp(26px, 5vw + 10px, 42px);
+      font-weight: normal;
+      letter-spacing: 1px;
+      text-shadow: 0 3px 0 #000, 0 0 16px rgba(0, 174, 255, 0.55);
+    }
+
+    .intro {
+      margin: 0 auto 18px;
+      max-width: 520px;
+      font-size: 16px;
+      line-height: 1.5;
+      color: #cfe8ff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Main / Classic switch */
+    .version {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      margin-bottom: 18px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+    }
+
+    .version button {
+      font: inherit;
+      font-size: 15px;
+      color: #cfe8ff;
+      background: none;
+      border: 0;
+      border-radius: 9px;
+      padding: 8px 16px;
+      cursor: pointer;
+    }
+
+    .version button[aria-pressed="true"] {
+      color: #fff;
+      background: linear-gradient(180deg, #1e7bff, #0040c0);
+      box-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+    }
+
+    .cards {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .card {
+      flex: 1 1 260px;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 22px 18px 20px;
+      border-radius: 18px;
+      color: #fff;
+      text-decoration: none;
+      border: 3px solid var(--edge);
+      background: radial-gradient(circle at 50% 25%, var(--glow) 0%, rgba(4, 12, 40, 0.92) 70%);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+      transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.3), box-shadow 0.2s ease;
+    }
+
+    .card:hover,
+    .card:focus-visible {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.6), 0 0 22px var(--edge);
+      outline: none;
+    }
+
+    .card:active {
+      transform: scale(0.98);
+    }
+
+    .card.suggest { --edge: #fbd000; --glow: rgba(251, 208, 0, 0.35); }
+    .card.bug     { --edge: #ff4b4b; --glow: rgba(255, 75, 75, 0.35); }
+
+    .card .icon {
+      font-size: 40px;
+      line-height: 1;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6));
+    }
+
+    .card .title {
+      font-family: "Mario64DS", "Mario64", sans-serif;
+      font-size: 24px;
+      text-shadow: 0 2px 0 #000;
+    }
+
+    .card .what {
+      font-size: 14px;
+      line-height: 1.45;
+      color: #dbeeff;
+    }
+
+    .card .go {
+      margin-top: 6px;
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-size: 15px;
+      color: #1a1200;
+      background: linear-gradient(180deg, #fff, #d9e8ff);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .device {
+      margin: 18px auto 0;
+      font-size: 13px;
+      color: rgba(207, 232, 255, 0.8);
+    }
+
+    .panel {
+      margin: 18px auto 0;
+      max-width: 560px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      text-align: left;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      font-size: 14px;
+      line-height: 1.55;
+      color: #dbeeff;
+    }
+
+    .panel h2 {
+      margin: 0 0 6px;
+      font-family: "Mario64DS", "Mario64", sans-serif;
+      font-size: 18px;
+      font-weight: normal;
+      color: #00e5ff;
+    }
+
+    .panel ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .panel p {
+      margin: 8px 0 0;
+    }
+
+    a.link {
+      color: #09ff00;
+    }
+
+    .back {
+      display: inline-block;
+      margin-top: 22px;
+      padding: 10px 22px;
+      border-radius: 12px;
+      color: #fff;
+      text-decoration: none;
+      border: 2px solid #00e5ff;
+      background: linear-gradient(180deg, #1e7bff, #0040c0);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.5);
+      font-size: 16px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <main>
+    <img class="logo" src="../images/SuperMario64.png" alt="Super Mario 64">
+    <h1>Suggestions &amp; Bugs</h1>
+    <p class="intro">Got an idea for the site, or found something that isn't working? Pick one below to tell us about it.</p>
+
+    <div class="version" role="group" aria-label="Which version is this about?">
+      <button type="button" data-port="Main port" aria-pressed="true">Main port</button>
+      <button type="button" data-port="Classic port" aria-pressed="false">Classic port</button>
+    </div>
+
+    <div class="cards">
+      <a class="card suggest" id="suggest-link" target="_blank" rel="noopener" href="https://github.com/NotAn127/SM64-PC-Port-WebGL/issues/new?template=suggestion.yml">
+        <span class="icon" aria-hidden="true">💡</span>
+        <span class="title">Suggest something</span>
+        <span class="what">A new feature, a change you'd like, or anything that would make the site better.</span>
+        <span class="go">Share an idea</span>
+      </a>
+      <a class="card bug" id="bug-link" target="_blank" rel="noopener" href="https://github.com/NotAn127/SM64-PC-Port-WebGL/issues/new?template=bug_report.yml">
+        <span class="icon" aria-hidden="true">🐞</span>
+        <span class="title">Report a bug</span>
+        <span class="what">Something broken, glitchy or not working the way it should.</span>
+        <span class="go">Report a problem</span>
+      </a>
+    </div>
+
+    <p class="device" id="device-line"></p>
+
+    <section class="panel">
+      <h2>Before you send</h2>
+      <ul>
+        <li>The form opens on GitHub. You'll need a free GitHub account to send it.</li>
+        <li>For bugs, say what you did right before it happened. Screenshots help a lot.</li>
+        <li>Please don't share or ask for ROM files.</li>
+      </ul>
+      <p>Want to check if someone already reported it?
+        <a class="link" href="https://github.com/NotAn127/SM64-PC-Port-WebGL/issues" target="_blank" rel="noopener">See all suggestions and bug reports</a>.</p>
+    </section>
+
+    <a class="back" id="back-link" href="../">Back to the game</a>
+  </main>
+
+  <script>
+    (function () {
+      var REPO = "https://github.com/NotAn127/SM64-PC-Port-WebGL/issues/new";
+
+      // Which version the player came from (?port=classic from the classic port)
+      var port = /[?&]port=classic\b/i.test(location.search) ? "Classic port" : "Main port";
+
+      // A short, readable description of the device and browser, filled into bug reports
+      function describeDevice() {
+        var ua = navigator.userAgent;
+        var device =
+          // iPads ask for the desktop site, so they look like a Mac with a touch screen
+          /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "iPad" :
+          /iPhone/.test(ua) ? "iPhone" :
+          /Android/.test(ua) ? (/Mobile/.test(ua) ? "Android phone" : "Android tablet") :
+          /CrOS/.test(ua) ? "Chromebook" :
+          /Windows/.test(ua) ? "Windows PC" :
+          /Macintosh/.test(ua) ? "Mac" :
+          /Linux/.test(ua) ? "Linux PC" : "Unknown device";
+        var browser =
+          /Edg\//.test(ua) ? "Edge" :
+          /SamsungBrowser/.test(ua) ? "Samsung Internet" :
+          /OPR\/|Opera/.test(ua) ? "Opera" :
+          /Firefox\/|FxiOS/.test(ua) ? "Firefox" :
+          /CriOS|Chrome\//.test(ua) ? "Chrome" :
+          /Safari\//.test(ua) ? "Safari" : "Unknown browser";
+        return device + ", " + browser + ", screen " + screen.width + "×" + screen.height;
+      }
+      var device = describeDevice();
+
+      function update() {
+        document.querySelectorAll(".version button").forEach(function (b) {
+          b.setAttribute("aria-pressed", String(b.dataset.port === port));
+        });
+        var portParam = "&port=" + encodeURIComponent(port);
+        document.getElementById("suggest-link").href = REPO + "?template=suggestion.yml" + portParam;
+        document.getElementById("bug-link").href = REPO + "?template=bug_report.yml" + portParam +
+          "&device=" + encodeURIComponent(device);
+        document.getElementById("back-link").href = port === "Classic port" ? "../classic/" : "../";
+        document.getElementById("device-line").textContent = "Bug reports will include your device: " + device;
+      }
+
+      document.querySelectorAll(".version button").forEach(function (b) {
+        b.addEventListener("click", function () { port = b.dataset.port; update(); });
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>
