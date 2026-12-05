@@ -19,7 +19,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
-    <link rel="stylesheet" href="style.css?v=c77d5e74d1" />
+    <link rel="stylesheet" href="style.css?v=2b3874d074" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <!-- Add to Home Screen: opens full screen like an app (Android and iPhone) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -170,7 +170,8 @@
             <div class="instruction-box">
               <h3>Features & Info</h3>
               <p>This is <a href="https://github.com/MorsGames/sm64plus" target="_blank" rel="noopener">Super Mario 64 Plus</a> by MorsGames, built for the web and unlocked by your own ROM. Web version by NotAn127 and Claude (Anthropic).</p>
-              <p>Gamepad Supported, just plug in and play.</p>
+              <p>Gamepad Supported, just plug in and play. Press <strong>View</strong> (Back / Select) to open the top bar, then use the D-pad, <strong>A</strong> and <strong>B</strong> in the menus.</p>
+              <p><a href="#" id="big-ui-link" onclick="setBigUi(!isBigUi()); updateBigUiLink(); return false;">Bigger text: off</a> <span class="small-note">(easier to read on a TV)</span></p>
               <p>Your progress saves automatically. Open "save file" to back it up, load a backup, or go back to an earlier save.</p>
               <p id="last-backup-info">Last backup: never</p>
               <p><a href="#" onclick="toggleInstructions(); startTips(true); return false;">Show first-time tips again</a></p>
@@ -3658,6 +3659,14 @@ selectControl(null);
           checkRom(files && files[0]);
         });
       })();
+    </script>
+    <script>
+      window.GamepadMenuConfig = {};
+    </script>
+    <script src="libs/gamepad-menu.js?v=8f14918e86"></script>
+    <script>
+      function updateBigUiLink() { var l = document.getElementById('big-ui-link'); if (l) l.textContent = 'Bigger text: ' + (isBigUi() ? 'on' : 'off'); }
+      updateBigUiLink();
     </script>
   </body>
 </html>

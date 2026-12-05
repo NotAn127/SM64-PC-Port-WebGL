@@ -2001,3 +2001,16 @@ html.device-desktop:not(.touch-forced) [data-quick="edit"] {
 @media (max-height: 500px) {
   .save-qr-code { width: min(180px, 45vh); }
 }
+
+/* ----- Controller menus ----- */
+body.gp-nav :focus { outline: 3px solid #ffd84a !important; outline-offset: 3px; box-shadow: 0 0 0 6px rgba(255, 216, 74, 0.35) !important; }
+body.gp-nav { cursor: none; }
+#gp-hint { position: fixed; left: 14px; bottom: 14px; z-index: 20000; display: flex; gap: 16px; padding: 7px 16px; border-radius: 999px; background: rgba(0, 0, 0, 0.85); border: 1px solid rgba(255, 255, 255, 0.5); color: #fff; font-size: 14px; pointer-events: none; white-space: nowrap; }
+#gp-hint[hidden], #gp-hint [hidden] { display: none; }
+#gp-hint b { display: inline-block; min-width: 22px; padding: 0 5px; margin-right: 4px; border-radius: 999px; background: #ffd84a; color: #111; text-align: center; font-weight: bold; }
+.small-note { font-size: 0.85em; opacity: 0.75; }
+html.big-ui .modal-content { zoom: 1.3; }
+html.big-ui #toolbar { zoom: 1.35; }
+html.big-ui #backup-nudge, html.big-ui #rom-ui { zoom: 1.3; }
+html.big-ui #gp-hint { zoom: 1.4; }
+@media (max-height: 560px) { html.big-ui .modal-content { zoom: 1.12; } html.big-ui #toolbar { zoom: 1.1; } }

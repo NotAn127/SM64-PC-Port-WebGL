@@ -18,7 +18,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 PC Web!🎩</title>
-    <link rel="stylesheet" href="style.css?v=645b32f53b" />
+    <link rel="stylesheet" href="style.css?v=11bc800fce" />
     <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
   </head>
   <body>
@@ -147,7 +147,8 @@
             </div>
             <div class="instruction-box">
               <h3>Features & Info</h3>
-              <p>Gamepad Supported, just plug in and play.</p>
+              <p>Gamepad Supported, just plug in and play. Press <strong>View</strong> (Back / Select) to open the top bar, then use the D-pad, <strong>A</strong> and <strong>B</strong> in the menus.</p>
+              <p><a href="#" id="big-ui-link" onclick="setBigUi(!isBigUi()); updateBigUiLink(); return false;">Bigger text: off</a> <span class="small-note">(easier to read on a TV)</span></p>
               <p>Your progress saves automatically. Open "save file" to back it up, load a backup, or go back to an earlier save.</p>
               <p id="last-backup-info">Last backup: never</p>
               <!-- Hidden until the feedback page is ready:
@@ -2011,5 +2012,10 @@ selectControl(null);
     </script>
     <script src="../libs/qrcode.js"></script>
     <script src="../libs/save-tools.js"></script>
+    <script src="../libs/gamepad-menu.js?v=8f14918e86"></script>
+    <script>
+      function updateBigUiLink() { var l = document.getElementById('big-ui-link'); if (l) l.textContent = 'Bigger text: ' + (isBigUi() ? 'on' : 'off'); }
+      updateBigUiLink();
+    </script>
   </body>
 </html>

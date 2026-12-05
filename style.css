@@ -2734,3 +2734,18 @@ html.device-desktop:not(.touch-forced) [data-quick="edit"] {
 .report-details { margin: 0 0 10px; font-size: 12px; color: rgba(255, 224, 194, 0.8); text-align: center; }
 .report-details summary { cursor: pointer; text-decoration: underline; }
 .report-details pre { margin: 6px 0 0; padding: 8px 10px; max-height: 140px; overflow: auto; border-radius: 8px; background: rgba(0, 0, 0, 0.45); color: #ffe0c2; font-size: 11px; line-height: 1.4; text-align: left; white-space: pre-wrap; word-break: break-word; }
+
+/* ----- Controller menus ----- */
+body.gp-nav :focus { outline: 3px solid #ffd84a !important; outline-offset: 3px; box-shadow: 0 0 0 6px rgba(255, 194, 41, 0.35) !important; }
+body.gp-nav { cursor: none; }
+#gp-hint { position: fixed; left: 14px; bottom: 14px; z-index: 20000; display: flex; gap: 16px; padding: 7px 16px; border-radius: 999px; background: rgba(20, 4, 0, 0.88); border: 1px solid rgba(255, 194, 41, 0.6); color: #ffe0c2; font-size: 14px; pointer-events: none; white-space: nowrap; }
+#gp-hint[hidden], #gp-hint [hidden] { display: none; }
+#gp-hint b { display: inline-block; min-width: 22px; padding: 0 5px; margin-right: 4px; border-radius: 999px; background: #ffc229; color: #2a0800; text-align: center; font-weight: bold; }
+.small-note { font-size: 0.85em; opacity: 0.75; }
+
+/* ----- Bigger text (TV mode) ----- */
+html.big-ui .modal-content { zoom: 1.3; }
+html.big-ui #toolbar { zoom: 1.35; }
+html.big-ui #perf-toast, html.big-ui #backup-nudge, html.big-ui #rom-ui { zoom: 1.3; }
+html.big-ui #gp-hint { zoom: 1.4; }
+@media (max-height: 560px) { html.big-ui .modal-content { zoom: 1.12; } html.big-ui #toolbar { zoom: 1.1; } }
