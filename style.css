@@ -125,7 +125,7 @@ canvas.emscripten {
   padding: clamp(3px, 0.8vmin, 6px) clamp(5px, 1.2vmin, 10px);
   background: rgba(0, 0, 20, 0.6);
   border: 1px solid rgba(0, 174, 255, 0.25);
-  border-radius: 999px;
+  border-radius: 14px;
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   opacity: 0.3;
@@ -142,7 +142,7 @@ canvas.emscripten {
   color: #00e5ff;
   border: 1px solid #00aeff;
   padding: clamp(3px, 0.7vmin, 6px) clamp(7px, 1.4vmin, 12px);
-  border-radius: 999px;
+  border-radius: 8px;
   cursor: pointer;
   font-family: inherit;
   font-size: var(--bar-font);
@@ -177,29 +177,26 @@ html.ios #backup-nudge {
   top: calc(max(22px, calc(env(safe-area-inset-top) + 12px)) + 66px);
 }
 
-/* Narrow screens (phones held upright): labels may wrap onto two lines,
-   and the buttons share the bar's width so all six fit */
+/* Narrow screens (phones held upright): two rows of three buttons, so every
+   button keeps its room and its label stays on one line */
 @media (max-width: 520px) {
   #toolbar {
-    gap: 3px;
-    padding-left: 4px;
-    padding-right: 4px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px;
+    width: min(340px, calc(100vw - 24px));
   }
   #toolbar button:not(#toolbar-toggle) {
-    white-space: normal;
-    flex: 0 1 auto;
-    padding-left: 5px;
-    padding-right: 5px;
-    font-size: min(var(--bar-font), 11px);
+    flex: 1 1 calc(33.333% - 5px);
+    white-space: nowrap;
+    padding: 6px 4px;
+    font-size: min(var(--bar-font), 12px);
   }
-}
-
-/* Small phones (iPhone SE, small Androids): a bit smaller still */
-@media (max-width: 380px) {
-  #toolbar button:not(#toolbar-toggle) {
-    font-size: 9.5px;
-    padding-left: 3px;
-    padding-right: 3px;
+  /* The reminder pill sits under the taller two-row bar */
+  #backup-nudge,
+  html.ios #backup-nudge {
+    top: calc(max(6px, env(safe-area-inset-top)) + 124px);
   }
 }
 
@@ -208,7 +205,7 @@ html.ios #backup-nudge {
 @media (max-width: 520px) {
   body:has(#touch-controls[style*="block"]) #toolbar {
     left: calc(50% - 30px);
-    max-width: calc(100vw - 84px);
+    width: min(340px, calc(100vw - 84px));
   }
 }
 
