@@ -177,14 +177,41 @@ html.ios #backup-nudge {
   top: calc(max(22px, calc(env(safe-area-inset-top) + 12px)) + 66px);
 }
 
-/* Narrow screens (phones held upright): labels may wrap onto two lines */
+/* Narrow screens (phones held upright): labels may wrap onto two lines,
+   and the buttons share the bar's width so all six fit */
 @media (max-width: 520px) {
+  #toolbar {
+    gap: 3px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
   #toolbar button:not(#toolbar-toggle) {
     white-space: normal;
-    padding-left: 6px;
-    padding-right: 6px;
+    flex: 0 1 auto;
+    padding-left: 5px;
+    padding-right: 5px;
+    font-size: min(var(--bar-font), 11px);
   }
 }
+
+/* Small phones (iPhone SE, small Androids): a bit smaller still */
+@media (max-width: 380px) {
+  #toolbar button:not(#toolbar-toggle) {
+    font-size: 9.5px;
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+}
+
+/* Narrow phones: the pencil (edit touch layout) button sits in the top-right
+   corner, so shift the bar left and keep it clear of that corner */
+@media (max-width: 520px) {
+  body:has(#touch-controls[style*="block"]) #toolbar {
+    left: calc(50% - 30px);
+    max-width: calc(100vw - 84px);
+  }
+}
+
 
 /* Pull tab hanging under the middle of the bar */
 #toolbar-toggle {
@@ -894,9 +921,191 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
     }
 }
 
+/* ===== Other Ports pop-up ===== */
+#ports-modal .modal-content {
+    width: auto;
+    max-width: min(92vw, 480px);
+    max-height: calc(100% - 24px);
+    overflow-y: auto;
+    padding: 16px 22px 18px;
+    animation: modal-pop 0.35s ease-out;
+}
+
+.ports-title {
+    font-family: "Mario64DS", "Mario64", sans-serif;
+    font-size: clamp(20px, 3vmin + 10px, 30px);
+    letter-spacing: 1px;
+    margin: 0 0 12px;
+    color: #fff;
+    text-shadow: 0 2px 0 #000;
+}
+
+/* A port's card: big game logo with the port's logo smaller underneath.
+   Light background so both logos (some have dark lettering) stay readable */
+.port-card {
+    position: relative;
+    width: min(300px, 70vw, 52vh);
+    margin: 0 auto;
+    border-radius: 20px;
+    background: radial-gradient(circle at 50% 35%, #fffdf5 0%, #efe6cf 60%, #d9cba8 100%);
+    border: 3px solid #c9a447;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+    outline: none;
+    transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3), box-shadow 0.25s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Grows when you point at it (or tab to it) */
+.port-card:hover,
+.port-card:focus-visible {
+    transform: scale(1.07);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(255, 214, 102, 0.75);
+}
+
+.port-card:active {
+    transform: scale(1.02);
+}
+
+.port-face {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 16px 10px;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.port-logo-main {
+    width: 78%;
+    height: auto;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+}
+
+.port-logo-sub {
+    width: 46%;
+    height: auto;
+    margin-top: 6px;
+}
+
+.port-tap-hint {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #7a5a12;
+}
+
+/* After tapping: the logos fade out and the two choices fade in */
+.port-choices {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0.95);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s 0.25s;
+}
+
+.port-card.choosing {
+    cursor: default;
+}
+
+.port-card.choosing .port-face {
+    opacity: 0.08;
+    transform: scale(0.96);
+}
+
+.port-card.choosing .port-choices {
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s;
+}
+
+.port-choices-title {
+    font-family: "Mario64DS", "Mario64", sans-serif;
+    font-size: 20px;
+    color: #4a3505;
+}
+
+.port-choice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 82%;
+    padding: 9px 12px;
+    border-radius: 14px;
+    border: 2px solid #8a6a1c;
+    background: linear-gradient(180deg, #fff8e1, #f0dfae);
+    color: #3d2b04;
+    font-size: 17px;
+    text-decoration: none;
+    box-shadow: 0 3px 0 #8a6a1c;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.port-choice small {
+    font-size: 12px;
+    opacity: 0.75;
+}
+
+.port-choice.primary {
+    border-color: #1d6b2b;
+    background: linear-gradient(180deg, #4cc764, #1f8f3a);
+    color: #fff;
+    box-shadow: 0 3px 0 #145a24;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+}
+
+.port-choice:hover,
+.port-choice:focus-visible {
+    transform: translateY(-2px) scale(1.03);
+    outline: none;
+}
+
+.port-choice:active {
+    transform: translateY(2px);
+    box-shadow: none;
+}
+
+.port-back {
+    font-family: inherit;
+    font-size: 14px;
+    color: #5a420c;
+    background: none;
+    border: none;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 4px 10px;
+}
+
+.port-credit {
+    max-width: 380px;
+    margin: 14px auto 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #cfe8ff;
+}
+
+/* Short screens (phones sideways): smaller card */
+@media (max-height: 500px) {
+    #ports-modal .modal-content { padding: 10px 18px 12px; }
+    .ports-title { margin-bottom: 6px; font-size: 20px; }
+    .port-card { width: min(230px, 40vw, 58vh); }
+    .port-tap-hint { display: none; }
+    .port-choice { padding: 6px 10px; font-size: 15px; }
+    .port-choices { gap: 6px; padding: 10px; }
+    .port-choices-title { font-size: 16px; }
+    .port-credit { margin-top: 8px; font-size: 11px; }
+}
+
 /* Respect players who turn off animations in their phone settings */
 @media (prefers-reduced-motion: reduce) {
-    #controls-modal .modal-content {
+    #controls-modal .modal-content,
+    #ports-modal .modal-content {
         animation: none;
     }
 }

@@ -231,3 +231,8 @@ body.edit-mode-active .touch-button.layout-selected {
   border-color: var(--n64-yellow) !important;
   box-shadow: 0 0 12px var(--n64-yellow);
 }
+
+/* ----- Other Ports pop-up ----- */
+.port-credit {
+  color: #d6d6dc;
+}

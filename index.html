@@ -90,8 +90,9 @@
 
       <!-- Floating Top Toolbar -->
       <div id="toolbar">
-        <button id="btn-fullscreen" onclick="toggleFullscreen()">fullscreen</button>
+        <button id="btn-fullscreen" onclick="toggleFullscreen()">full screen</button>
         <button id="btn-instructions" onclick="toggleInstructions()">controls</button>
+        <button id="btn-other-ports" onclick="togglePorts()">other ports</button>
         <button id="btn-export-save" onclick="exportSave()">backup save</button>
         <button id="btn-import-save" onclick="document.getElementById('file-input').click()">load save</button>
         <button id="btn-touch">toggle touch</button>
@@ -132,6 +133,38 @@
               <p><a href="#" onclick="ejectRom(); return false;">Eject ROM</a></p>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- Other Ports pop-up -->
+      <div id="ports-modal" class="modal" onclick="if (event.target === this) togglePorts()">
+        <div class="modal-content ports-content">
+          <span class="close-btn" onclick="togglePorts()">&times;</span>
+          <h2 class="ports-title">Other Ports</h2>
+
+          <div class="port-card" id="port-oot" tabindex="0" role="button" aria-label="Ocarina of Time (Ship of Harkinian): choose a version">
+            <div class="port-face">
+              <img src="images/IMG_0206.png" class="port-logo-main" alt="The Legend of Zelda: Ocarina of Time" draggable="false">
+              <img src="images/IMG_0205.png" class="port-logo-sub" alt="Ship of Harkinian" draggable="false">
+              <div class="port-tap-hint">Tap or click to play</div>
+            </div>
+            <div class="port-choices">
+              <div class="port-choices-title">Ocarina of Time</div>
+              <a class="port-choice primary" href="https://notan127.github.io/OoT64-ShipWeb-/" target="_blank" rel="noopener">
+                Play<small>NotAn127's version</small>
+              </a>
+              <a class="port-choice" href="https://samfisher753.github.io/ShipWeb/" target="_blank" rel="noopener">
+                Original ShipWeb<small>by samfisher753</small>
+              </a>
+              <button type="button" class="port-back">Back</button>
+            </div>
+          </div>
+
+          <p class="port-credit">
+            Web port (ShipWeb) made by <a href="https://github.com/samfisher753/ShipWeb" target="_blank" rel="noopener">samfisher753</a>,
+            built on Ship of Harkinian by <a href="https://github.com/HarbourMasters/Shipwright" target="_blank" rel="noopener">HarbourMasters</a>.
+            You'll need your own Ocarina of Time ROM.
+          </p>
         </div>
       </div>
 
@@ -892,9 +925,34 @@ selectControl(null);
         }
       }
 
+      // ===== Other Ports pop-up =====
+      // Tapping a port's card flips it to the choices: this site's version or the original
+      function togglePorts() {
+        var modal = document.getElementById('ports-modal');
+        var open = modal.style.display !== 'flex';
+        modal.style.display = open ? 'flex' : 'none';
+        document.querySelectorAll('.port-card.choosing').forEach(function(card) { card.classList.remove('choosing'); });
+        if (open) document.getElementById('controls-modal').style.display = 'none';
+      }
+
+      document.querySelectorAll('.port-card').forEach(function(card) {
+        function choose() { card.classList.add('choosing'); }
+        card.querySelector('.port-face').addEventListener('click', choose);
+        card.addEventListener('keydown', function(e) {
+          if ((e.key === 'Enter' || e.key === ' ') && e.target === card) { e.preventDefault(); choose(); }
+          if (e.key === 'Escape') card.classList.remove('choosing');
+        });
+        card.querySelector('.port-back').addEventListener('click', function(e) {
+          e.stopPropagation();
+          card.classList.remove('choosing');
+          card.focus();
+        });
+      });
+
       function toggleInstructions() {
         var modal = document.getElementById('controls-modal');
         modal.style.display = (modal.style.display === 'flex') ? 'none' : 'flex';
+        if (modal.style.display === 'flex') document.getElementById('ports-modal').style.display = 'none';
       }
 
       function exportSave() {
