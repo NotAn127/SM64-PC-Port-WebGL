@@ -937,14 +937,13 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
     text-shadow: 0 2px 0 #000;
 }
 
-/* A port's card: big game logo with the port's logo smaller underneath.
-   Light background so both logos (some have dark lettering) stay readable */
+/* A port's card: big game logo with the port's logo smaller underneath */
 .port-card {
     position: relative;
     width: min(300px, 70vw, 52vh);
     margin: 0 auto;
     border-radius: 20px;
-    background: radial-gradient(circle at 50% 35%, #fffdf5 0%, #efe6cf 60%, #d9cba8 100%);
+    background: radial-gradient(circle at 50% 35%, #26405a 0%, #142233 60%, #0a121c 100%);
     border: 3px solid #c9a447;
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
     cursor: pointer;
@@ -987,7 +986,7 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
 .port-tap-hint {
     margin-top: 8px;
     font-size: 13px;
-    color: #7a5a12;
+    color: #e6c66a;
 }
 
 /* After tapping: the logos fade out and the two choices fade in */
@@ -1025,7 +1024,8 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
 .port-choices-title {
     font-family: "Mario64DS", "Mario64", sans-serif;
     font-size: 20px;
-    color: #4a3505;
+    color: #f2d27a;
+    text-shadow: 0 2px 0 #000;
 }
 
 .port-choice {
@@ -1071,7 +1071,7 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
 .port-back {
     font-family: inherit;
     font-size: 14px;
-    color: #5a420c;
+    color: #e6c66a;
     background: none;
     border: none;
     text-decoration: underline;
