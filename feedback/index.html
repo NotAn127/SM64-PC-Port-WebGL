@@ -30,14 +30,34 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Same blurred background as the insert-ROM screen */
+    /* Same blurred backgrounds as each port's insert-ROM screen:
+       the SM64 pattern for Main, the sea and sky for Classic. They fade between each other. */
     .backdrop {
       position: fixed;
       inset: 0;
       z-index: -1;
+      transition: opacity 0.6s ease;
+    }
+
+    .backdrop-main {
       background:
         radial-gradient(ellipse at center, rgba(2, 6, 23, 0.6) 0%, rgba(2, 6, 23, 0.45) 50%, rgba(0, 0, 0, 0.8) 100%),
         #020617 url(../images/rom-screen/bg-blur.jpg) center / cover no-repeat;
+    }
+
+    .backdrop-classic {
+      opacity: 0;
+      background:
+        radial-gradient(ellipse at center, rgba(0, 10, 30, 0.62) 0%, rgba(0, 10, 30, 0.45) 50%, rgba(0, 0, 0, 0.7) 100%),
+        #0d2f5c url(../images/rom-screen/sea-blur.jpg) center / cover no-repeat;
+    }
+
+    body.classic .backdrop-classic {
+      opacity: 1;
+    }
+
+    body.classic .backdrop-main {
+      opacity: 0;
     }
 
     main {
@@ -224,7 +244,8 @@
   </style>
 </head>
 <body>
-  <div class="backdrop" aria-hidden="true"></div>
+  <div class="backdrop backdrop-main" aria-hidden="true"></div>
+  <div class="backdrop backdrop-classic" aria-hidden="true"></div>
 
   <main>
     <img class="logo" src="../images/SuperMario64.png" alt="Super Mario 64">
@@ -306,6 +327,7 @@
         document.getElementById("bug-link").href = REPO + "?template=bug_report.yml" + portParam +
           "&device=" + encodeURIComponent(device);
         document.getElementById("back-link").href = port === "Classic port" ? "../classic/" : "../";
+        document.body.classList.toggle("classic", port === "Classic port");
         document.getElementById("device-line").textContent = "Bug reports will include your device: " + device;
       }
 
