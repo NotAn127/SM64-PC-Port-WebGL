@@ -31,7 +31,7 @@ The main port doesn't store a playable copy of the game. Its game file and its t
 
 | Path | What it is |
 | --- | --- |
-| `index.html`, `style.css`, `images/`, `fonts/` | The main site: insert-ROM screen, toolbar, touch controls, saves, Other Ports |
+| `index.html`, `style.css`, `images/`, `fonts/` | The main site: insert-ROM screen, toolbar, touch controls, saves, Other Ports, and a Game Settings window that does what the SM64 Plus launcher does (options and descriptions from the [SM64 Plus launcher](https://github.com/MorsGames/sm64plus-launcher)) |
 | `Old Stuff/` | The previous main port, still playable |
 | `classic/` | The classic port |
 | `feedback/` | Suggestions and bug reports page |

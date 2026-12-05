@@ -1551,3 +1551,237 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
   .rom-shot { animation: rom-shot-in 0.6s ease-out forwards; transform: rotate(var(--tilt)); }
   #rom-logo, #rom-screen.cart-show #rom-cart { animation: none; }
 }
+
+/* ===== Game Settings window ===== */
+#settings-modal .modal-content.settings-content {
+  display: flex;
+  flex-direction: column;
+  width: min(94vw, 640px);
+  max-width: none;
+  max-height: calc(100% - 24px);
+  padding: 14px 18px 12px;
+  border-radius: 20px;
+  text-align: left;
+  animation: modal-pop 0.35s ease-out;
+  box-shadow: 0 12px 28px rgba(255, 106, 26, 0.28);
+}
+
+.settings-title {
+  margin: 0 0 10px;
+  font-family: "Mario64DS", "Mario64", sans-serif;
+  font-size: clamp(18px, 2.6vmin + 8px, 26px);
+  letter-spacing: 1px;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 2px 0 #000;
+}
+
+#settings-modal .close-btn { top: 8px; right: 16px; line-height: 1; padding: 4px; }
+
+.settings-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 106, 26, 0.35);
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+  flex-shrink: 0;
+}
+
+.settings-tabs button {
+  flex-shrink: 0;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid #ff6a1a;
+  background: rgba(90, 10, 0, 0.6);
+  color: #ffc229;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.settings-tabs button[aria-selected="true"] {
+  background: #ff6a1a;
+  color: #000;
+}
+
+.settings-list {
+  flex: 1 1 auto;
+  min-height: 80px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 4px;
+}
+
+.setting-row {
+  padding: 8px 2px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.setting-row.inactive { opacity: 0.45; }
+
+.setting-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.setting-head label {
+  color: #fff;
+  font-size: 15px;
+}
+
+.setting-head select {
+  max-width: 55%;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid #ff6a1a;
+  background: #2a0600;
+  color: #ffe0c2;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.setting-head input[type="color"] {
+  width: 44px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid #ff6a1a;
+  border-radius: 6px;
+  background: none;
+}
+
+.setting-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 50%;
+}
+
+.setting-range input { flex: 1; min-width: 80px; accent-color: #ffc229; }
+.setting-range output { min-width: 3.2em; text-align: right; color: #ffc229; font-size: 13px; }
+
+/* On/off switch */
+.setting-switch {
+  -webkit-appearance: none;
+  appearance: none;
+  flex-shrink: 0;
+  position: relative;
+  width: 44px;
+  height: 24px;
+  margin: 0;
+  border-radius: 999px;
+  border: 1px solid #ff6a1a;
+  background: #2a0600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.setting-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffe0c2;
+  transition: transform 0.15s ease;
+}
+
+.setting-switch:checked { background: #ff6a1a; }
+.setting-switch:checked::after { transform: translateX(20px); background: #fff; }
+
+.setting-desc {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: rgba(255, 224, 194, 0.7);
+}
+
+.settings-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: #ffe0c2;
+  flex-shrink: 0;
+}
+
+.settings-presets button {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 106, 26, 0.7);
+  background: transparent;
+  color: #ffc229;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.settings-presets button:hover { background: rgba(255, 106, 26, 0.3); }
+
+.settings-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  flex-shrink: 0;
+}
+
+#settings-note {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(255, 224, 194, 0.75);
+}
+
+#settings-save {
+  flex-shrink: 0;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 2px solid #ffc229;
+  background: linear-gradient(180deg, #ff7a1a, #c22a00);
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(255, 194, 41, 0.45);
+}
+
+#settings-save:disabled {
+  opacity: 0.4;
+  cursor: default;
+  box-shadow: none;
+}
+
+.settings-credit {
+  margin: 6px 0 0;
+  font-size: 10px;
+  color: rgba(255, 224, 194, 0.5);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* Phones sideways: every pixel of height counts */
+@media (max-height: 500px) {
+  #settings-modal .modal-content.settings-content { padding: 8px 14px 8px; max-height: calc(100% - 12px); }
+  .settings-title { font-size: 17px; margin-bottom: 4px; }
+  .settings-tabs { padding-bottom: 5px; margin-bottom: 2px; }
+  .settings-tabs button { padding: 3px 9px; font-size: 12px; }
+  .setting-row { padding: 5px 2px; }
+  .setting-head label { font-size: 13px; }
+  .setting-desc { font-size: 11px; }
+  .settings-presets, .settings-footer { margin-top: 4px; }
+  .settings-credit { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #settings-modal .modal-content.settings-content { animation: none; }
+}
