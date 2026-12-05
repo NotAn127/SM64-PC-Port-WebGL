@@ -1,11 +1,25 @@
 <!doctype html>
 <html lang="en-us">
   <head>
+    <!-- Phones and tablets get the touch stuff; computers and Chromebooks don't (unless the player turns it on) -->
+    <script>
+      (function () {
+        var ua = navigator.userAgent;
+        var mobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) ||
+                     (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1); // iPads say they're a Mac
+        if (/CrOS/.test(ua)) mobile = false; // Chromebooks play like computers
+        var forced = false;
+        try { forced = localStorage.getItem('sm64_touch_on_pc') === '1'; } catch (e) {}
+        var root = document.documentElement;
+        root.classList.add(mobile ? 'device-mobile' : 'device-desktop');
+        if (!mobile && forced) root.classList.add('touch-forced');
+      })();
+    </script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
-    <link rel="stylesheet" href="style.css?v=c22caebdd7" />
+    <link rel="stylesheet" href="style.css?v=dd77c1df1c" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <!-- Add to Home Screen: opens full screen like an app (Android and iPhone) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -2459,7 +2473,7 @@ selectControl(null);
       // ----- First-time tips -----
       var TIPS_KEY = 'sm64plus_tips_seen', tipIndex = 0, tipList = [];
       function buildTips() {
-        var touch = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
+        var touch = isMobileOS;
         var list = [
           { title: 'Welcome to Super Mario 64 Plus Web!', text: 'A few quick tips to get you started. You can skip them anytime.' },
           { el: '#toolbar', title: 'The top bar', text: 'Info, settings, other versions, your save file and more live up here. The little tab under it hides the bar while you play.' }
@@ -3190,7 +3204,33 @@ selectControl(null);
         setTouchControlsVisible(!isTouchControlsVisible());
       }
 
-      var isMobileOS = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      // Set in the page head: phones and tablets (iPads too), not computers or Chromebooks
+      var isMobileOS = document.documentElement.classList.contains('device-mobile') || document.documentElement.classList.contains('touch-forced');
+
+      // Computers and Chromebooks with a touchscreen can still turn the touch controls on
+      (function addTouchOptionForPC() {
+        var root = document.documentElement;
+        if (!root.classList.contains('device-desktop') || !(navigator.maxTouchPoints > 0)) return;
+        var box = document.querySelector('#controls-modal .instruction-box:last-child');
+        if (!box) return;
+        var p = document.createElement('p');
+        var a = document.createElement('a');
+        a.href = '#';
+        function label() { a.textContent = root.classList.contains('touch-forced') ? 'Hide touch controls on this device' : 'Use touch controls on this device (touchscreen)'; }
+        label();
+        a.addEventListener('click', function(e) {
+          e.preventDefault();
+          var on = !root.classList.contains('touch-forced');
+          root.classList.toggle('touch-forced', on);
+          try { localStorage.setItem('sm64_touch_on_pc', on ? '1' : '0'); } catch (err) {}
+          if (typeof touchAutoHidden !== 'undefined') touchAutoHidden = false;
+          setTouchControlsVisible(on);
+          label();
+        });
+        p.appendChild(a);
+        var eject = Array.from(box.querySelectorAll('p')).filter(function(x) { return /Eject ROM/.test(x.textContent); })[0];
+        box.insertBefore(p, eject || null);
+      })();
 
       setTouchControlsVisible(isMobileOS);
       updateBackupStatus();

@@ -2629,3 +2629,12 @@ html.ios #quick-menu { top: calc(max(22px, calc(env(safe-area-inset-top) + 12px)
   #quick-menu, #tips-card.tip-in { animation: none; }
   #tips-spot { transition: none; }
 }
+
+/* ===== Computers and Chromebooks: no touch-only extras (unless turned on in info) ===== */
+html.device-desktop:not(.touch-forced) #btn-touch,
+html.device-desktop:not(.touch-forced) #touch-controls,
+html.device-desktop:not(.touch-forced) #touch-vibrate-row,
+html.device-desktop:not(.touch-forced) [data-quick="touch"],
+html.device-desktop:not(.touch-forced) [data-quick="edit"] {
+  display: none !important;
+}

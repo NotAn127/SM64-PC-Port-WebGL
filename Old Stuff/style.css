@@ -1850,3 +1850,12 @@ body.edit-mode-active .touch-button.layout-hidden {
   --btn-dark: rgba(45, 45, 50, 0.88); --btn-glow: rgba(210, 210, 220, 0.85);
   --btn-label: "L"; --btn-font: 18px;
 }
+
+/* ===== Computers and Chromebooks: no touch-only extras (unless turned on in info) ===== */
+html.device-desktop:not(.touch-forced) #btn-touch,
+html.device-desktop:not(.touch-forced) #touch-controls,
+html.device-desktop:not(.touch-forced) #touch-vibrate-row,
+html.device-desktop:not(.touch-forced) [data-quick="touch"],
+html.device-desktop:not(.touch-forced) [data-quick="edit"] {
+  display: none !important;
+}
