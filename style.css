@@ -869,34 +869,42 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
   transition: transform 1.6s ease-in, filter 1.6s ease-in;
 }
 
-.rom-shot {
+/* Each screenshot rides its own track from off-screen left to off-screen right */
+.rom-shot-track {
   position: absolute;
-  top: 0;
+  top: var(--lane);
   left: 0;
-  width: clamp(150px, 26vw, 380px);
+  will-change: transform;
+  animation: rom-shot-drift var(--dur) linear var(--delay) infinite;
+}
+
+@keyframes rom-shot-drift {
+  from { transform: translateX(-115%); }
+  to { transform: translateX(calc(100vw + 15%)); }
+}
+
+.rom-shot {
+  display: block;
+  width: clamp(160px, 28vw, 400px);
   aspect-ratio: 16 / 9;
   object-fit: cover;
   border-radius: 10px;
   border: 2px solid rgba(255, 255, 255, 0.35);
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
   opacity: 0;
-  will-change: transform, opacity;
   animation:
     rom-shot-in 1.2s ease-out var(--in) forwards,
-    rom-shot-float var(--dur) ease-in-out var(--delay) infinite alternate;
+    rom-shot-bob 6s ease-in-out var(--bob-delay) infinite;
 }
 
 @keyframes rom-shot-in {
-  to { opacity: var(--o); }
+  to { opacity: 0.2; }
 }
 
-@keyframes rom-shot-float {
-  from {
-    transform: translate(var(--x), var(--y)) rotate(var(--r0)) scale(var(--s));
-  }
-  to {
-    transform: translate(calc(var(--x) + var(--dx)), calc(var(--y) + var(--dy))) rotate(var(--r1)) scale(var(--s));
-  }
+/* A gentle up-and-down sway while drifting */
+@keyframes rom-shot-bob {
+  0%, 100% { transform: translateY(0) rotate(var(--tilt)); }
+  50% { transform: translateY(-14px) rotate(calc(var(--tilt) * -0.5)); }
 }
 
 /* Darkens the edges and the middle a little so the logo and text stay readable */
@@ -1156,6 +1164,7 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rom-shot { animation: rom-shot-in 0.6s ease-out forwards; transform: translate(var(--x), var(--y)) rotate(var(--r0)) scale(var(--s)); }
+  .rom-shot-track { animation-play-state: paused; }
+  .rom-shot { animation: rom-shot-in 0.6s ease-out forwards; transform: rotate(var(--tilt)); }
   #rom-logo, #rom-slot-glow { animation: none; }
 }

@@ -41,10 +41,9 @@
                     <stop offset="0.88" stop-color="#9aa0a9"/>
                     <stop offset="1" stop-color="#686d76"/>
                   </linearGradient>
-                  <radialGradient id="cart-label" cx="0.5" cy="0.45" r="0.75">
-                    <stop offset="0" stop-color="#1b3fa8"/>
-                    <stop offset="1" stop-color="#050b2e"/>
-                  </radialGradient>
+                  <clipPath id="cart-label-clip">
+                    <rect x="27" y="16" width="106" height="74" rx="3"/>
+                  </clipPath>
                 </defs>
                 <path d="M8 10 Q8 0 18 0 H142 Q152 0 152 10 V124 H8 Z" fill="url(#cart-body)"/>
                 <path d="M8 10 Q8 0 18 0 H142 Q152 0 152 10 V13 H8 Z" fill="#b4b9c1" opacity="0.6"/>
@@ -54,9 +53,9 @@
                   <line x1="140" y1="22" x2="148" y2="22"/><line x1="140" y1="28" x2="148" y2="28"/>
                   <line x1="140" y1="34" x2="148" y2="34"/><line x1="140" y1="40" x2="148" y2="40"/>
                 </g>
-                <rect x="25" y="15" width="110" height="80" rx="4" fill="#5d626a"/>
-                <rect x="27" y="17" width="106" height="76" rx="3" fill="url(#cart-label)"/>
-                <image href="images/SuperMario64.png" x="31" y="36" width="98" height="36" preserveAspectRatio="xMidYMid meet"/>
+                <rect x="25" y="14" width="110" height="78" rx="4" fill="#5d626a"/>
+                <!-- Front label of the cartridge -->
+                <image href="images/IMG_0199.png" x="27" y="16" width="106" height="74" preserveAspectRatio="xMidYMid slice" clip-path="url(#cart-label-clip)"/>
                 <rect x="8" y="104" width="144" height="20" fill="#5f646c"/>
                 <g fill="#4b4f56">
                   <rect x="30" y="110" width="100" height="14"/>
@@ -1405,32 +1404,33 @@ selectControl(null);
         var busy = false;
         var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        // Game screenshots drifting slowly in the background
-        var SHOTS = ['images/rom-screen/shot1.jpg', 'images/rom-screen/shot2.jpg',
-                     'images/rom-screen/shot3.jpg', 'images/rom-screen/shot4.jpg'];
-        var COLS = 4, ROWS = 3;
-        function rand(min, max) { return min + Math.random() * (max - min); }
-        for (var i = 0; i < COLS * ROWS; i++) {
-          var col = i % COLS, row = Math.floor(i / COLS);
+        // The game's screenshots (one of each) drifting left to right in the
+        // background, each in its own lane, looping forever. Spacing them evenly
+        // through the loop keeps them from bunching up.
+        var SHOTS = [
+          { src: 'images/rom-screen/shot1.jpg', lane: 8,  tilt: -5 },
+          { src: 'images/rom-screen/shot3.jpg', lane: 56, tilt: 4 },
+          { src: 'images/rom-screen/shot2.jpg', lane: 30, tilt: 6 },
+          { src: 'images/rom-screen/shot4.jpg', lane: 74, tilt: -4 }
+        ];
+        var DRIFT_SECONDS = 40; // time for one screenshot to cross the screen
+        SHOTS.forEach(function(shot, i) {
+          var track = document.createElement('div');
+          track.className = 'rom-shot-track';
+          track.style.setProperty('--lane', shot.lane + 'vh');
+          track.style.setProperty('--dur', DRIFT_SECONDS + 's');
+          track.style.setProperty('--delay', (-DRIFT_SECONDS * (i + 0.5) / SHOTS.length).toFixed(1) + 's');
           var card = document.createElement('img');
           card.className = 'rom-shot';
-          card.src = SHOTS[(i + row) % SHOTS.length];
+          card.src = shot.src;
           card.alt = '';
           card.draggable = false;
-          // Spread out on a loose grid so they don't bunch up
-          card.style.setProperty('--x', (col * (100 / COLS) + rand(-6, 4)) + 'vw');
-          card.style.setProperty('--y', (row * (100 / ROWS) + rand(-8, 6)) + 'vh');
-          card.style.setProperty('--dx', rand(-7, 7) + 'vw');
-          card.style.setProperty('--dy', rand(-7, 7) + 'vh');
-          card.style.setProperty('--r0', rand(-9, 9) + 'deg');
-          card.style.setProperty('--r1', rand(-9, 9) + 'deg');
-          card.style.setProperty('--s', rand(0.8, 1.15).toFixed(2));
-          card.style.setProperty('--o', rand(0.13, 0.24).toFixed(2));
-          card.style.setProperty('--dur', rand(14, 24).toFixed(1) + 's');
-          card.style.setProperty('--delay', (-rand(0, 20)).toFixed(1) + 's');
-          card.style.setProperty('--in', (i * 0.08).toFixed(2) + 's');
-          shots.appendChild(card);
-        }
+          card.style.setProperty('--tilt', shot.tilt + 'deg');
+          card.style.setProperty('--bob-delay', (-i * 1.7) + 's');
+          card.style.setProperty('--in', (i * 0.15).toFixed(2) + 's');
+          track.appendChild(card);
+          shots.appendChild(track);
+        });
 
         function showMessage(text, isError) {
           message.textContent = text;
