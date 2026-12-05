@@ -1824,3 +1824,17 @@ body.edit-mode-active .touch-button.layout-hidden {
   #versions-modal .modal-content.versions-content { animation: none; }
   .version-art img { transition: none; }
 }
+
+/* ===== Every pop-up floats like the info window: pops in, then gently levitates ===== */
+#ports-modal .modal-content,
+#versions-modal .modal-content.versions-content {
+    animation:
+        modal-pop 0.35s ease-out,
+        modal-levitate 4s ease-in-out 0.35s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+    #ports-modal .modal-content,
+    #versions-modal .modal-content.versions-content {
+        animation: none;
+    }
+}
