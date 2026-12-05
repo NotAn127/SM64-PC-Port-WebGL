@@ -1,0 +1,70 @@
+name: Send feedback
+description: An idea, a suggestion, or something that isn't working right.
+title: "[Feedback]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping make the site better! Ideas and bug reports both go here.
+        Please don't share or ask for ROM files.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it?
+      options:
+        - An idea or suggestion
+        - A bug (something isn't working)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: port
+    attributes:
+      label: Which version?
+      options:
+        - Main port
+        - Classic port
+        - Both or not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Tell us about it
+      description: Your idea, or what went wrong.
+      placeholder: |
+        Idea example: a button to move the touch controls to the left side.
+        Bug example: the touch A button stops working after I open the controls menu.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: If it's a bug, how can we make it happen again?
+      description: The steps you took, in order. Skip this for ideas.
+      placeholder: |
+        1. Open the site on my phone
+        2. Tap "controls"
+        3. Close it and press A
+    validations:
+      required: false
+
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      description: Filled in for you if you came from the site. Change it if it's wrong.
+      placeholder: "Example: iPhone 14, Safari"
+    validations:
+      required: false
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or video (optional)
+      description: You can drag images or videos into this box.
+    validations:
+      required: false

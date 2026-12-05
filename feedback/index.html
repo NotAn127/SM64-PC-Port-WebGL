@@ -154,8 +154,16 @@
       transform: scale(0.98);
     }
 
-    .card.suggest { --edge: #fbd000; --glow: rgba(251, 208, 0, 0.35); }
-    .card.bug     { --edge: #ff4b4b; --glow: rgba(255, 75, 75, 0.35); }
+    /* Gold-to-red edge: one card for both ideas and bugs */
+    .card.feedback {
+      --edge: #fbd000;
+      --glow: rgba(255, 150, 40, 0.35);
+      max-width: 420px;
+      border-color: transparent;
+      background:
+        radial-gradient(circle at 50% 25%, var(--glow) 0%, rgba(4, 12, 40, 0.94) 70%) padding-box,
+        linear-gradient(135deg, #fbd000, #ff4b4b) border-box;
+    }
 
     .card .icon {
       font-size: 40px;
@@ -250,7 +258,7 @@
   <main>
     <img class="logo" src="../images/SuperMario64.png" alt="Super Mario 64">
     <h1>Suggestions &amp; Bugs</h1>
-    <p class="intro">Got an idea for the site, or found something that isn't working? Pick one below to tell us about it.</p>
+    <p class="intro">Got an idea for the site, or found something that isn't working? Tell us about it. Ideas and bugs both go in the same form.</p>
 
     <div class="version" role="group" aria-label="Which version is this about?">
       <button type="button" data-port="Main port" aria-pressed="true">Main port</button>
@@ -258,17 +266,11 @@
     </div>
 
     <div class="cards">
-      <a class="card suggest" id="suggest-link" target="_blank" rel="noopener" href="https://github.com/NotAn127/SM64-PC-Port-WebGL/issues/new?template=suggestion.yml">
-        <span class="icon" aria-hidden="true">💡</span>
-        <span class="title">Suggest something</span>
-        <span class="what">A new feature, a change you'd like, or anything that would make the site better.</span>
-        <span class="go">Share an idea</span>
-      </a>
-      <a class="card bug" id="bug-link" target="_blank" rel="noopener" href="https://github.com/NotAn127/SM64-PC-Port-WebGL/issues/new?template=bug_report.yml">
-        <span class="icon" aria-hidden="true">🐞</span>
-        <span class="title">Report a bug</span>
-        <span class="what">Something broken, glitchy or not working the way it should.</span>
-        <span class="go">Report a problem</span>
+      <a class="card feedback" id="feedback-link" target="_blank" rel="noopener" href="https://github.com/NotAn127/SM64-PC-Port-WebGL/issues/new?template=feedback.yml">
+        <span class="icon" aria-hidden="true">💡🐞</span>
+        <span class="title">Send feedback</span>
+        <span class="what">A new idea, a change you'd like, or something broken or glitchy. Pick which one in the form.</span>
+        <span class="go">Open the form</span>
       </a>
     </div>
 
@@ -278,6 +280,7 @@
       <h2>Before you send</h2>
       <ul>
         <li>The form opens on GitHub. You'll need a free GitHub account to send it.</li>
+        <li>The form asks whether it's an idea or a bug.</li>
         <li>For bugs, say what you did right before it happened. Screenshots help a lot.</li>
         <li>Please don't share or ask for ROM files.</li>
       </ul>
@@ -322,13 +325,11 @@
         document.querySelectorAll(".version button").forEach(function (b) {
           b.setAttribute("aria-pressed", String(b.dataset.port === port));
         });
-        var portParam = "&port=" + encodeURIComponent(port);
-        document.getElementById("suggest-link").href = REPO + "?template=suggestion.yml" + portParam;
-        document.getElementById("bug-link").href = REPO + "?template=bug_report.yml" + portParam +
-          "&device=" + encodeURIComponent(device);
+        document.getElementById("feedback-link").href = REPO + "?template=feedback.yml" +
+          "&port=" + encodeURIComponent(port) + "&device=" + encodeURIComponent(device);
         document.getElementById("back-link").href = port === "Classic port" ? "../classic/" : "../";
         document.body.classList.toggle("classic", port === "Classic port");
-        document.getElementById("device-line").textContent = "Bug reports will include your device: " + device;
+        document.getElementById("device-line").textContent = "The form will include your device: " + device;
       }
 
       document.querySelectorAll(".version button").forEach(function (b) {
