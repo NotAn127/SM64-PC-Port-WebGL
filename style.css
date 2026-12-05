@@ -2490,3 +2490,26 @@ body.edit-mode-active #camstick-base.has-deadzone::before { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .map-row.flash, .map-field.capturing { animation: none; }
 }
+
+/* Buttons tab: help, controller status, sticks */
+.map-help { margin: 4px 0 8px; padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 194, 41, 0.35); }
+.map-help summary { cursor: pointer; color: #ffc229; font-size: 14px; }
+.map-help ul { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.45; color: rgba(255, 224, 194, 0.88); }
+.map-help b { color: #fff; font-weight: normal; }
+.map-pad-status { margin: 0 0 6px; font-size: 13px; text-align: center; color: rgba(255, 224, 194, 0.6); }
+.map-pad-status.on { color: #8fe0a2; }
+.map-sticks { margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.08); }
+.map-sticks h4 { margin: 0 0 6px; color: #ffb020; font-size: 15px; font-weight: normal; }
+.map-stick-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0; }
+.map-stick-row label { display: flex; flex-direction: column; color: #fff; font-size: 14px; }
+.map-stick-row small { color: rgba(255, 224, 194, 0.6); font-size: 11px; }
+.map-link { margin: 6px 0 2px; padding: 0; border: none; background: none; color: #ffe14d; font-family: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+.map-sticks .map-note { display: block; margin-top: 4px; }
+
+/* Textures tab: the HD warning */
+.tex-warning { margin: 10px 0 0; padding: 9px 12px; border-radius: 12px; background: rgba(255, 170, 0, 0.12); border: 1px solid rgba(255, 194, 41, 0.6); }
+.tex-warning strong { display: block; color: #ffd84d; font-size: 14px; font-weight: normal; margin-bottom: 4px; }
+.tex-warning strong::before { content: "\26A0\FE0E  "; }
+.tex-warning ul { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.45; color: rgba(255, 236, 210, 0.9); }
+
+.tex-actions button[hidden] { display: none; }

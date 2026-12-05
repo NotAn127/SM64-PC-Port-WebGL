@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
-    <link rel="stylesheet" href="style.css?v=d8bb6d61a0" />
+    <link rel="stylesheet" href="style.css?v=8dc9212336" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <!-- Add to Home Screen: opens full screen like an app (Android and iPhone) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -875,6 +875,7 @@ selectControl(null);
 
       function hideLoadingScreen() {
         if (!loadingScreen) return;
+        texturePackStarted();
         var screen = loadingScreen;
         loadingScreen = null;
         screen.classList.add('done');
@@ -1755,10 +1756,27 @@ selectControl(null);
       }
 
       // Called while the game starts: unpacks the saved pack (if any) for prepareGameFiles
+      // Safety net: if the game didn't finish starting with the pack last time (a phone
+      // running out of memory reloads the page), skip it once so the game can start.
+      var PACK_PENDING_KEY = 'sm64plus_pack_pending', texturePackSkipped = false;
+      function texturePackStarted() {
+        try { localStorage.removeItem(PACK_PENDING_KEY); } catch (e) {}
+        if (texturePackSkipped) setTimeout(function() {
+          alert("Your texture pack was skipped this time, because the game didn't finish starting with it last time (it may be too big for this device).\n\nYou can try it again or remove it in Settings > Textures.");
+        }, 1500);
+      }
       function loadTexturePackFiles() {
         if (!window.indexedDB || typeof DecompressionStream === 'undefined') return;
         return getTexturePack().then(function(pack) {
           if (!pack || !pack.zip) return;
+          var pending = null;
+          try { pending = localStorage.getItem(PACK_PENDING_KEY); } catch (e) {}
+          if (pending) {
+            texturePackSkipped = true;
+            try { localStorage.removeItem(PACK_PENDING_KEY); } catch (e) {}
+            return;
+          }
+          try { localStorage.setItem(PACK_PENDING_KEY, String(Date.now())); } catch (e) {}
           setLoadingProgress(0.95, 'Loading your texture pack...');
           return pack.zip.arrayBuffer().then(function(buf) {
             var wanted = readZipEntries(buf).filter(function(e) { return texturePathFor(e.name); });
@@ -1940,10 +1958,25 @@ selectControl(null);
 
       function renderButtonsTab(list) {
         stopCapture();
-        var intro = document.createElement('p');
-        intro.className = 'map-intro';
-        intro.textContent = 'Tap a button on the controller (or in the list) to change its keyboard key or gamepad button. Touch buttons follow your keyboard keys.';
-        list.appendChild(intro);
+        var help = document.createElement('details');
+        help.className = 'map-help';
+        help.innerHTML = '<summary>How button mapping works</summary><ul>' +
+          '<li>Every N64 button has two slots: <b>Key</b> (keyboard) and <b>Pad</b> (gamepad). Both work at the same time.</li>' +
+          '<li>Tap a slot, then press the key or controller button you want for it. Press Esc to cancel.</li>' +
+          '<li>Tap a part of the controller picture to jump to that button.</li>' +
+          '<li>Controller not found? Plug it in (or pair it) and press any button on it, then come back here.</li>' +
+          '<li><b>Moving:</b> the left stick on a controller, or the four stick keys on a keyboard. Hold Walk to tiptoe.</li>' +
+          '<li><b>Camera:</b> the right stick turns the camera (see Analog Camera in the Camera tab). The C buttons turn it too.</li>' +
+          '<li>Dead zones: how far a stick has to move before the game reacts. Raise it if your character drifts on its own.</li>' +
+          '<li>Touch buttons follow your keyboard keys, so they keep working. Changes apply after Save &amp; restart.</li></ul>';
+        list.appendChild(help);
+        var padStatus = document.createElement('p');
+        padStatus.className = 'map-pad-status';
+        var realPads = getRealGamepads().filter(function(p) { return p && p.connected; });
+        padStatus.textContent = realPads.length ? '\ud83c\udfae Controller connected: ' + realPads[0].id.replace(/\s*\(.*$/, '')
+                                                : 'No controller found. Plug one in and press a button on it.';
+        padStatus.classList.toggle('on', realPads.length > 0);
+        list.appendChild(padStatus);
         var padWrap = document.createElement('div');
         padWrap.className = 'n64-pad-wrap';
         padWrap.innerHTML = CONTROLLER_SVG;
@@ -1980,12 +2013,48 @@ selectControl(null);
           rowsBox.appendChild(r);
         });
         list.appendChild(rowsBox);
+
+        // Sticks: dead zones for both, and what the right stick does
+        var sticks = document.createElement('div');
+        sticks.className = 'map-sticks';
+        sticks.innerHTML = '<h4>Controller sticks</h4>';
+        [['left_analog_stick_deadzone', 'Left stick dead zone', 'Moves Mario.'],
+         ['right_analog_stick_deadzone', 'Right stick dead zone', 'Turns the camera.']].forEach(function(def) {
+          var row = document.createElement('div');
+          row.className = 'map-stick-row';
+          var value = mapValue(settingsValues, def[0], 512);
+          var pct = function(v) { return Math.round(v * 10 / 32767 * 100) + '%'; };
+          row.innerHTML = '<label><span>' + def[1] + '</span><small>' + def[2] + '</small></label>' +
+            '<span class="setting-range"><input type="range" min="0" max="2000" step="32"><output></output></span>';
+          var input = row.querySelector('input'), out = row.querySelector('output');
+          input.value = value; out.textContent = pct(value);
+          input.setAttribute('aria-label', def[1]);
+          input.addEventListener('input', function() { out.textContent = pct(input.value); setMapping(def[0], Math.round(input.value)); });
+          sticks.appendChild(row);
+        });
+        var camLink = document.createElement('button');
+        camLink.type = 'button';
+        camLink.className = 'map-link';
+        camLink.textContent = 'Right stick camera options \u203a';
+        camLink.addEventListener('click', function() {
+          var i = PLUS_SETTINGS.findIndex(function(c) { return c.title === 'Camera'; });
+          if (i >= 0) { var from = settingsTab; settingsTab = i; renderSettingsTabs(); renderSettingsList(i > from ? 'right' : 'left'); }
+        });
+        sticks.appendChild(camLink);
+        var rumble = document.createElement('p');
+        rumble.className = 'map-note';
+        rumble.textContent = 'Rumble isn\'t available in the browser version.';
+        sticks.appendChild(rumble);
+        list.appendChild(sticks);
+
         var reset = document.createElement('button');
         reset.type = 'button';
         reset.className = 'map-reset';
-        reset.textContent = 'Reset all buttons to default';
+        reset.textContent = 'Reset buttons and dead zones to default';
         reset.addEventListener('click', function() {
           MAP_ROWS.forEach(function(row) { setMapping(row.key, row.keyDef); if (row.pad) setMapping(row.pad, row.padDef); });
+          setMapping('left_analog_stick_deadzone', 512);
+          setMapping('right_analog_stick_deadzone', 512);
           renderSettingsList();
         });
         list.appendChild(reset);
@@ -2014,7 +2083,13 @@ selectControl(null);
           '<div class="tex-status" id="tex-status">Checking...</div>' +
           '<div class="tex-actions"><button type="button" id="tex-load">Load texture pack (.zip)</button>' +
           '<button type="button" id="tex-remove" hidden>Remove pack</button></div>' +
-          '<p class="tex-warn">Big HD packs use a lot of memory and can make phones slow or crash. Smaller packs work best on phones.</p>' +
+          '<div class="tex-warning" role="note"><strong>Before using HD textures on a phone, tablet or Chromebook</strong><ul>' +
+          '<li>HD packs can be hundreds of MB, and all of it has to fit in your device\'s memory while you play.</li>' +
+          '<li>On phones, tablets and Chromebooks that can mean much longer loading, stutters and lag, a hot device and faster battery drain.</li>' +
+          '<li>If the device runs out of memory, the browser reloads the page or the game closes.</li>' +
+          '<li>If the game doesn\'t finish starting with a pack, the pack is skipped automatically the next time, and you can remove it here.</li>' +
+          '<li>Best results: a smaller (SD / low resolution) pack on phones and Chromebooks, HD packs on computers.</li>' +
+          '</ul></div>' +
           '<input type="file" id="tex-file" accept=".zip,application/zip" hidden>';
         list.appendChild(box);
         var status = box.querySelector('#tex-status'), removeBtn = box.querySelector('#tex-remove'), fileInput = box.querySelector('#tex-file');
@@ -2045,6 +2120,9 @@ selectControl(null);
           fileInput.value = '';
           if (!file) return;
           if (typeof DecompressionStream === 'undefined') { alert('This browser is too old for texture packs. Try updating it.'); return; }
+          var weakDevice = /Android|iPhone|iPad|iPod|CrOS/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
+          if (weakDevice && file.size > 100 * 1048576 &&
+              !confirm('This pack is ' + formatBytes(file.size) + '. Packs this big often run out of memory on phones, tablets and Chromebooks, which can make the game lag, or close and reload the page.\n\nUse it anyway?')) return;
           status.textContent = 'Reading ' + file.name + '...';
           file.arrayBuffer().then(function(buf) {
             var count = readZipEntries(buf).filter(function(e) { return texturePathFor(e.name); }).length;
