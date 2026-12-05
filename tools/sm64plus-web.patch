@@ -1,5 +1,5 @@
 diff --git a/Makefile b/Makefile
-index eec314e..7bf530d 100644
+index eec314e..41a15b0 100644
 --- a/Makefile
 +++ b/Makefile
 @@ -153,7 +153,7 @@ endif
@@ -26,7 +26,7 @@ index eec314e..7bf530d 100644
 -  PLATFORM_CFLAGS  := -DTARGET_WEB
 -  PLATFORM_LDFLAGS := -lm -no-pie -s TOTAL_MEMORY=20MB -g4 --source-map-base http://localhost:8080/ -s "EXTRA_EXPORTED_RUNTIME_METHODS=['callMain']"
 +  PLATFORM_CFLAGS  := -DTARGET_WEB -sUSE_SDL=2
-+  PLATFORM_LDFLAGS := -lm -sUSE_SDL=2 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sINITIAL_MEMORY=64MB -sALLOW_MEMORY_GROWTH=1 -sEXPORTED_RUNTIME_METHODS=['callMain']
++  PLATFORM_LDFLAGS := -O3 -sGL_TRACK_ERRORS=0 -lm -sUSE_SDL=2 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sINITIAL_MEMORY=64MB -sALLOW_MEMORY_GROWTH=1 -sEXPORTED_RUNTIME_METHODS=['callMain']
  endif
  
  PLATFORM_CFLAGS += -DNO_SEGMENTED_MEMORY -DUSE_SYSTEM_MALLOC
@@ -270,7 +270,7 @@ index eb0a192..b3e4ad3 100644
  
  static void gfx_opengl_on_resize(void) {
 diff --git a/src/pc/gfx/gfx_sdl2.c b/src/pc/gfx/gfx_sdl2.c
-index 19f0af8..13ce0ea 100644
+index 19f0af8..588b9c6 100644
 --- a/src/pc/gfx/gfx_sdl2.c
 +++ b/src/pc/gfx/gfx_sdl2.c
 @@ -1,4 +1,8 @@
@@ -347,6 +347,19 @@ index 19f0af8..13ce0ea 100644
      SDL_GL_GetDrawableSize(wnd, &w, &h);
      *width = w;
      *height = h;
+@@ -413,6 +447,12 @@ static void gfx_sdl_swap_buffers_begin(void) {
+ }
+ 
+ static void gfx_sdl_swap_buffers_end(void) {
++#ifdef TARGET_WEB
++    /* The browser paces frames (requestAnimationFrame). The desktop frame limiter
++       below would busy-wait here (SDL_Delay spins on the web), freezing the page
++       until the next frame: that starved the audio and made the game lag. */
++    return;
++#endif
+     // Get the current time in ticks
+     Uint64 now_ticks = SDL_GetPerformanceCounter();
+ 
 diff --git a/src/pc/pc_main.c b/src/pc/pc_main.c
 index 8ef6500..70eff54 100644
 --- a/src/pc/pc_main.c

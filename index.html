@@ -5,8 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
-    <link rel="stylesheet" href="style.css?v=c364c137bb" />
+    <link rel="stylesheet" href="style.css?v=8d090e6039" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+    <!-- Add to Home Screen: opens full screen like an app (Android and iPhone) -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#1a0400">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SM64 Plus">
+    <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png">
   </head>
   <body>
 
@@ -140,6 +148,7 @@
               <p>Gamepad Supported, just plug in and play.</p>
               <p>Your progress saves automatically. Use "backup save" to keep a copy or move it to another device.</p>
               <p id="last-backup-info">Last backup: never</p>
+              <p id="install-info"><a href="#" id="install-link">Add to Home Screen</a> <span id="install-help"></span></p>
               <p><a href="https://notan127.github.io/SM64-PC-Port-WebGL/classic/" target="_blank">Switch to Classic Port</a></p>
               <p><a href="https://notan127.github.io/SM64-PC-Port-WebGL/Old%20Stuff/" target="_blank">Switch to Old Version (previous main port)</a></p>
               <!-- Hidden until the feedback page is ready:
@@ -1372,6 +1381,31 @@ selectControl(null);
           return {}; // exports arrive later through successCallback
         }
       };
+
+      // ----- Add to Home Screen -----
+      // Android (Chrome) offers its own install prompt; iPhone needs Share > Add to Home Screen.
+      var installPrompt = null;
+      var runningAsApp = (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches)) || navigator.standalone === true;
+      if (runningAsApp) document.documentElement.classList.add('as-app');
+      window.addEventListener('beforeinstallprompt', function(e) { e.preventDefault(); installPrompt = e; });
+      window.addEventListener('appinstalled', function() {
+        installPrompt = null;
+        document.getElementById('install-help').textContent = 'Added! Open it from your home screen.';
+      });
+      document.getElementById('install-link').addEventListener('click', function(e) {
+        e.preventDefault();
+        var help = document.getElementById('install-help');
+        if (runningAsApp) { help.textContent = "You're already playing from the home screen."; return; }
+        if (installPrompt) {
+          installPrompt.prompt();
+          installPrompt.userChoice.then(function() { installPrompt = null; });
+          return;
+        }
+        var apple = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        help.textContent = apple
+          ? 'In Safari, tap the Share button, then "Add to Home Screen".'
+          : 'Open your browser menu (⋮), then "Add to Home screen" or "Install app".';
+      });
 
       // Toggles the entire game-container so overlays stay visible in Fullscreen
       function toggleFullscreen() {

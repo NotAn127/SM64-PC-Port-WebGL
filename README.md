@@ -62,7 +62,8 @@ What the patch changes:
 - Renderer: WebGL 2 headers, GLSL ES shader headers, a multisample renderbuffer for anti-aliasing (WebGL 2 has no multisample textures), and bigger shader buffers (SM64 Plus's shaders overflowed the original 1024 bytes).
 - 60 FPS on the web: the in-between frame gets its own browser frame instead of being drawn and immediately replaced.
 - Screen size on the web: the game always draws at the canvas's real size (no high-DPI scaling or SDL resizing), so it fills the screen on phones and follows rotation.
-- Audio on the web: bigger browser audio blocks and more sound kept queued, so a late frame doesn't crackle.
+- Audio on the web: bigger browser audio blocks, about 0.1 s of sound kept queued, and a quick top-up if it nearly runs dry, so a late frame doesn't crackle.
+- Speed on the web: no desktop frame limiter (its wait spins in a browser and froze the page every frame; the browser paces frames instead), and the final link is optimized (`-O3`).
 
 If `tools/skyconv` crashes with "buffer overflow detected" while building, rebuild it without fortify:
 `gcc -I tools -O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -o tools/skyconv tools/skyconv.c tools/n64graphics.c tools/utils.c`

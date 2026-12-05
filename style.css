@@ -1872,3 +1872,10 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
   #settings-modal .modal-content.settings-content { animation: none; }
   .settings-list .setting-row, .settings-tabs button.just-picked { animation: none !important; }
 }
+
+/* Playing from the home screen: the app is already full screen */
+html.as-app #btn-fullscreen { display: none; }
+@media (display-mode: fullscreen), (display-mode: standalone) {
+  #btn-fullscreen { display: none; }
+}
+#install-help { display: block; font-size: 0.9em; color: #ffe0c2; }
