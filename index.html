@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
-    <link rel="stylesheet" href="style.css?v=8dc9212336" />
+    <link rel="stylesheet" href="style.css?v=c22caebdd7" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <!-- Add to Home Screen: opens full screen like an app (Android and iPhone) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -149,6 +149,8 @@
               <p>Gamepad Supported, just plug in and play.</p>
               <p>Your progress saves automatically. Open "save file" to back it up, load a backup, or go back to an earlier save.</p>
               <p id="last-backup-info">Last backup: never</p>
+              <p><a href="#" onclick="toggleInstructions(); startTips(true); return false;">Show first-time tips again</a></p>
+              <p id="offline-info" class="offline-info">Offline play: getting ready...</p>
               <p id="install-info"><a href="#" id="install-link">Add to Home Screen</a> <span id="install-help"></span></p>
               <p><a href="feedback/" target="_blank" rel="noopener">Suggestions &amp; bug reports</a></p>
               <p><a href="#" onclick="ejectRom(); return false;">Eject ROM</a></p>
@@ -310,6 +312,43 @@
           <h3 class="save-history-title">Save history</h3>
           <p class="save-small">Kept automatically every time the game saves (the last 10). Restore one to go back to it.</p>
           <ul id="save-history-list" class="save-history"></ul>
+        </div>
+      </div>
+
+      <!-- Quick menu: a small button while playing, for things you change often -->
+      <button id="quick-btn" type="button" aria-label="Quick menu" title="Quick menu" hidden><span></span><span></span><span></span></button>
+      <div id="quick-menu" role="dialog" aria-label="Quick menu" hidden>
+        <div class="quick-row quick-volume">
+          <button type="button" id="quick-mute" aria-label="Mute">&#128266;</button>
+          <input type="range" id="quick-volume" min="0" max="100" step="5" value="100" aria-label="Volume">
+          <output id="quick-volume-value">100%</output>
+        </div>
+        <div class="quick-grid">
+          <button type="button" data-quick="touch">Touch controls</button>
+          <button type="button" data-quick="edit">Edit touch layout</button>
+          <button type="button" data-quick="bar">Hide top bar</button>
+          <button type="button" data-quick="fullscreen">Full screen</button>
+          <button type="button" data-quick="save">Save file</button>
+          <button type="button" data-quick="settings">Settings</button>
+        </div>
+        <label class="quick-toggle"><span>60 FPS</span><input type="checkbox" id="quick-fps" class="setting-switch"></label>
+        <p id="quick-restart-note" class="quick-note" hidden>60 FPS changes after a restart. <button type="button" id="quick-restart">Restart now</button></p>
+        <button type="button" class="quick-tips" data-quick="tips">Show tips again</button>
+      </div>
+
+      <!-- First-time tips: a short tour the first time the game runs -->
+      <div id="tips" hidden>
+        <div id="tips-spot"></div>
+        <div id="tips-card" role="dialog" aria-live="polite">
+          <div id="tips-step"></div>
+          <h3 id="tips-title"></h3>
+          <p id="tips-text"></p>
+          <div class="tips-actions">
+            <button type="button" id="tips-skip">Skip</button>
+            <span class="tips-spacer"></span>
+            <button type="button" id="tips-back">Back</button>
+            <button type="button" id="tips-next">Next</button>
+          </div>
         </div>
       </div>
 
@@ -876,6 +915,10 @@ selectControl(null);
       function hideLoadingScreen() {
         if (!loadingScreen) return;
         texturePackStarted();
+        setTimeout(sendFilesToCache, 2000);
+        document.getElementById('quick-btn').hidden = false;
+        applyVolume();
+        setTimeout(function() { startTips(false); }, 1800);
         var screen = loadingScreen;
         loadingScreen = null;
         screen.classList.add('done');
@@ -2339,6 +2382,177 @@ selectControl(null);
         });
         modal.style.display = open ? 'flex' : 'none';
       }
+
+      // ----- Quick menu -----
+      var quickBtn = document.getElementById('quick-btn'), quickMenu = document.getElementById('quick-menu');
+      function setQuickMenu(open) {
+        quickMenu.hidden = !open;
+        quickBtn.classList.toggle('open', open);
+        if (open) refreshQuickMenu();
+      }
+      quickBtn.addEventListener('click', function(e) { e.stopPropagation(); setQuickMenu(quickMenu.hidden); });
+      document.addEventListener('pointerdown', function(e) {
+        if (!quickMenu.hidden && !quickMenu.contains(e.target) && e.target !== quickBtn && !quickBtn.contains(e.target)) setQuickMenu(false);
+      }, true);
+
+      // Volume: a gain step between the game's sound and the speakers (works right away)
+      var quickVolume = 1, quickMuted = false;
+      try { var v = parseFloat(localStorage.getItem('sm64_volume')); if (v >= 0 && v <= 1) quickVolume = v; quickMuted = localStorage.getItem('sm64_muted') === '1'; } catch (e) {}
+      function applyVolume() {
+        var S = (window.Module && Module.SDL2) || window.SDL2;
+        var node = S && S.audio && S.audio.scriptProcessorNode;
+        if (!node) return;
+        var ctx = node.context;
+        if (!node.__gain || node.__gain.context !== ctx) {
+          try { node.disconnect(); } catch (e) {}
+          node.__gain = ctx.createGain();
+          node.connect(node.__gain);
+          node.__gain.connect(ctx.destination);
+        }
+        node.__gain.gain.value = quickMuted ? 0 : quickVolume;
+      }
+      setInterval(applyVolume, 2000); // also catches the audio being rebuilt after an interruption
+      function refreshQuickMenu() {
+        var slider = document.getElementById('quick-volume');
+        slider.value = Math.round(quickVolume * 100);
+        document.getElementById('quick-volume-value').textContent = quickMuted ? 'Muted' : slider.value + '%';
+        document.getElementById('quick-mute').innerHTML = quickMuted || quickVolume === 0 ? '&#128263;' : '&#128266;';
+        document.querySelector('[data-quick="touch"]').classList.toggle('on', isTouchControlsVisible());
+        document.querySelector('[data-quick="bar"]').textContent = toolbar.classList.contains('collapsed') ? 'Show top bar' : 'Hide top bar';
+        document.querySelector('[data-quick="edit"]').disabled = !isTouchControlsVisible();
+        var values = parseSettings(readSettingsText());
+        document.getElementById('quick-fps').checked = (values.frame_rate === undefined ? '1' : values.frame_rate) !== '0';
+      }
+      document.getElementById('quick-volume').addEventListener('input', function(e) {
+        quickVolume = e.target.value / 100; quickMuted = false;
+        try { localStorage.setItem('sm64_volume', String(quickVolume)); localStorage.setItem('sm64_muted', '0'); } catch (err) {}
+        applyVolume(); refreshQuickMenu();
+      });
+      document.getElementById('quick-mute').addEventListener('click', function() {
+        quickMuted = !quickMuted;
+        try { localStorage.setItem('sm64_muted', quickMuted ? '1' : '0'); } catch (err) {}
+        applyVolume(); refreshQuickMenu();
+      });
+      quickMenu.querySelectorAll('[data-quick]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var what = btn.getAttribute('data-quick');
+          if (what === 'touch') { toggleTouchControls(); refreshQuickMenu(); return; }
+          setQuickMenu(false);
+          if (what === 'edit') { if (!isEditMode) setEditMode(true); }
+          else if (what === 'bar') setToolbarHidden(!toolbar.classList.contains('collapsed'));
+          else if (what === 'fullscreen') toggleFullscreen();
+          else if (what === 'save') toggleSaveWindow();
+          else if (what === 'settings') toggleSettings();
+          else if (what === 'tips') startTips(true);
+        });
+      });
+      document.getElementById('quick-fps').addEventListener('change', function(e) {
+        writeSettingsChanges({ frame_rate: e.target.checked ? '1' : '0' });
+        document.getElementById('quick-restart-note').hidden = false;
+      });
+      document.getElementById('quick-restart').addEventListener('click', function() { location.reload(); });
+      if (runningAsAppEarly()) document.querySelector('[data-quick="fullscreen"]').hidden = true;
+      function runningAsAppEarly() {
+        return (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches)) || navigator.standalone === true;
+      }
+
+      // ----- First-time tips -----
+      var TIPS_KEY = 'sm64plus_tips_seen', tipIndex = 0, tipList = [];
+      function buildTips() {
+        var touch = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
+        var list = [
+          { title: 'Welcome to Super Mario 64 Plus Web!', text: 'A few quick tips to get you started. You can skip them anytime.' },
+          { el: '#toolbar', title: 'The top bar', text: 'Info, settings, other versions, your save file and more live up here. The little tab under it hides the bar while you play.' }
+        ];
+        if (touch) list.push({ el: '#edit-layout-btn', title: 'Touch controls', text: 'Tap the pencil to move and resize buttons, hide the ones you don\'t use, or turn on a camera stick.' });
+        list.push({ el: '#quick-btn', title: 'Quick menu', text: 'Volume, touch controls, 60 FPS and shortcuts, one tap away while you play.' });
+        list.push({ el: '#btn-save', title: 'Your saves', text: 'The game saves by itself. Save file keeps your last 10 saves, so you can go back, and lets you back up to a file.' });
+        list.push({ el: '#btn-settings', title: 'Make it yours', text: 'Settings has 60 FPS, a better camera, extra moves, bonus modes, button mapping and texture packs.' });
+        list.push({ title: 'Play anywhere', text: 'Add the site to your home screen (see info) and it opens full screen. After the first visit it even works offline. Have fun!' });
+        return list;
+      }
+      function showTip() {
+        var tip = tipList[tipIndex];
+        document.getElementById('tips-step').textContent = (tipIndex + 1) + ' / ' + tipList.length;
+        document.getElementById('tips-title').textContent = tip.title;
+        document.getElementById('tips-text').textContent = tip.text;
+        document.getElementById('tips-back').hidden = tipIndex === 0;
+        document.getElementById('tips-next').textContent = tipIndex === tipList.length - 1 ? "Let's play!" : 'Next';
+        var spot = document.getElementById('tips-spot'), card = document.getElementById('tips-card');
+        var target = tip.el && document.querySelector(tip.el);
+        var r = target && target.getBoundingClientRect();
+        if (r && r.width && r.height) {
+          var pad = 6;
+          spot.style.display = 'block';
+          spot.style.left = (r.left - pad) + 'px'; spot.style.top = (r.top - pad) + 'px';
+          spot.style.width = (r.width + pad * 2) + 'px'; spot.style.height = (r.height + pad * 2) + 'px';
+          // the card goes below the highlight, or above it if there's no room
+          var below = r.bottom + 14, cardH = card.offsetHeight || 160;
+          card.style.top = (below + cardH < window.innerHeight ? below : Math.max(10, r.top - cardH - 14)) + 'px';
+          card.classList.remove('centered');
+          document.getElementById('tips').classList.remove('dim');
+        } else {
+          spot.style.display = 'none';
+          card.style.top = '';
+          card.classList.add('centered');
+          document.getElementById('tips').classList.add('dim');
+        }
+        card.classList.remove('tip-in'); void card.offsetWidth; card.classList.add('tip-in');
+      }
+      function endTips() {
+        document.getElementById('tips').hidden = true;
+        try { localStorage.setItem(TIPS_KEY, '1'); } catch (e) {}
+      }
+      function startTips(force) {
+        if (!force) { try { if (localStorage.getItem(TIPS_KEY)) return; } catch (e) { return; } }
+        tipList = buildTips(); tipIndex = 0;
+        if (toolbar.classList.contains('collapsed')) setToolbarHidden(false);
+        document.querySelectorAll('.modal').forEach(function(m) { m.style.display = 'none'; });
+        document.getElementById('tips').hidden = false;
+        showTip();
+      }
+      document.getElementById('tips-next').addEventListener('click', function() {
+        if (tipIndex >= tipList.length - 1) { endTips(); return; }
+        tipIndex++; showTip();
+      });
+      document.getElementById('tips-back').addEventListener('click', function() { if (tipIndex > 0) { tipIndex--; showTip(); } });
+      document.getElementById('tips-skip').addEventListener('click', endTips);
+      window.addEventListener('resize', function() { if (!document.getElementById('tips').hidden) showTip(); });
+
+      // ----- Offline play -----
+      // sw.js saves the site and the (locked) game files, so after one visit the game
+      // starts fast and works without internet. The ROM stays in IndexedDB as before.
+      var OFFLINE_CACHE = 'sm64web-v1';
+      function sendFilesToCache() {
+        if (!navigator.serviceWorker || !navigator.serviceWorker.controller && !navigator.serviceWorker.ready) return;
+        navigator.serviceWorker.ready.then(function(reg) {
+          var urls = [location.href.split('#')[0]];
+          (performance.getEntriesByType('resource') || []).forEach(function(e) {
+            if (e.name.indexOf(location.origin) === 0 && e.name.indexOf('/feedback/') === -1) urls.push(e.name);
+          });
+          if (reg.active) reg.active.postMessage({ type: 'cache-urls', urls: urls });
+        });
+      }
+      function updateOfflineInfo() {
+        var el = document.getElementById('offline-info');
+        if (!el) return;
+        if (!('serviceWorker' in navigator) || !window.caches) { el.textContent = 'Offline play: not supported in this browser.'; return; }
+        caches.open(OFFLINE_CACHE).then(function(cache) {
+          return cache.keys();
+        }).then(function(keys) {
+          var hasGame = keys.some(function(k) { return /sm64plus\.wasm\.gz\.x/.test(k.url) && (!gameVersion || k.url.indexOf(gameVersion.slice(1)) !== -1); });
+          el.textContent = hasGame ? 'Offline play: ready \u2713 The game now works without internet.'
+                                   : 'Offline play: getting ready (stay online until the game has loaded once).';
+          el.classList.toggle('ready', hasGame);
+        }).catch(function() {});
+      }
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('sw.js').then(function() { sendFilesToCache(); }).catch(function(e) { console.warn('Offline play unavailable:', e); });
+        });
+        navigator.serviceWorker.addEventListener('message', function(e) { if (e.data && e.data.type === 'cached') updateOfflineInfo(); });
+      }
+      document.getElementById('btn-instructions').addEventListener('click', updateOfflineInfo);
 
       // ----- Add to Home Screen -----
       // Android (Chrome) offers its own install prompt; iPhone needs Share > Add to Home Screen.
