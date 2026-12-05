@@ -4,9 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Classic Web!🎩</title>
-    <link rel="stylesheet" href="../Old%20Stuff/style.css" />
+    <link rel="stylesheet" href="../Old%20Stuff/style.css?v=51af80db3c" />
     <!-- N64-colored theme for the classic port (colors only) -->
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=8b30e6ae01" />
     <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
   </head>
   <body>
@@ -231,24 +231,41 @@
           <span class="icon">🔄</span>
         </div>
 
-        <!-- Layout settings (only visible in Edit Mode) -->
-        <div id="layout-panel">
-          <div id="layout-selection">
+        <!-- Layout options (only visible in Edit Mode). Can be hidden or dragged out of the way. -->
+        <div id="layout-panel" data-mode="all">
+          <div id="layout-panel-head">
+            <span id="layout-panel-grip" title="Drag to move this box" aria-hidden="true"></span>
+            <span id="layout-selection-icon" class="layout-preview" aria-hidden="true"></span>
             <span id="layout-selection-name">All buttons</span>
             <button id="layout-select-all" type="button">All buttons</button>
+            <button id="layout-panel-hide" type="button" aria-label="Hide layout options" title="Hide">&#9662;</button>
           </div>
-          <div id="layout-hint">Tap a button to resize just that one</div>
+          <div id="layout-hint">Tap a button to change just that one</div>
           <label for="touch-size">Size <span id="touch-size-value">100%</span></label>
           <input type="range" id="touch-size" min="50" max="150" step="5" value="100">
-          <label for="touch-opacity">Opacity <span id="touch-opacity-value">100%</span></label>
-          <input type="range" id="touch-opacity" min="10" max="100" step="5" value="100">
-          <label for="touch-deadzone">Joystick dead zone <span id="touch-deadzone-value">0%</span></label>
-          <input type="range" id="touch-deadzone" min="0" max="50" step="5" value="0">
-          <label class="layout-toggle" for="touch-floating">
+          <div class="layout-only-all">
+            <label for="touch-opacity">Opacity <span id="touch-opacity-value">100%</span></label>
+            <input type="range" id="touch-opacity" min="10" max="100" step="5" value="100">
+          </div>
+          <div class="layout-only-stick">
+            <label for="touch-deadzone">Dead zone <span id="touch-deadzone-value">0%</span></label>
+            <input type="range" id="touch-deadzone" min="0" max="50" step="5" value="0">
+          </div>
+          <label class="layout-toggle layout-only-joystick" for="touch-floating">
             Floating joystick
             <input type="checkbox" id="touch-floating">
           </label>
+          <label class="layout-toggle layout-only-one" for="touch-visible">
+            Show this button
+            <input type="checkbox" id="touch-visible" checked>
+          </label>
+          <label class="layout-toggle layout-only-all" id="touch-vibrate-row" for="touch-vibrate">
+            Vibrate on press
+            <input type="checkbox" id="touch-vibrate">
+          </label>
+          <button id="layout-reset-one" class="layout-only-one" type="button">Reset this button</button>
         </div>
+        <button id="layout-panel-show" type="button" aria-label="Show layout options">Layout options &#9652;</button>
 
         <!-- Floating joystick: touching anywhere in this left-side area summons the stick -->
         <div id="joystick-zone"></div>
@@ -336,7 +353,7 @@ resetBtn.addEventListener('click', () => {
     if (!isEditMode) return;
     playAnimation(resetBtn, 'spin');
     setTimeout(() => {
-        if (confirm("Reset touch controls to default positions, size, opacity and dead zone?")) {
+        if (confirm("Reset all touch controls to their default positions, sizes, opacity and options?")) {
             localStorage.removeItem('sm64_touch_layout');
             localStorage.removeItem('sm64_touch_style');
             location.reload();
@@ -346,7 +363,8 @@ resetBtn.addEventListener('click', () => {
 
 // ===== Size, Opacity & Floating Joystick =====
 // size = size of all buttons; sizes = extra size for single buttons (multiplied on top)
-let touchStyle = { size: 100, opacity: 100, sizes: {}, floating: false, deadzone: 0 }; // sizes/opacity/deadzone in %
+let touchStyle = { size: 100, opacity: 100, sizes: {}, floating: false, deadzone: 0, camDeadzone: 0,
+                   hidden: {}, vibrate: false, camStick: false, panelHidden: false, panelPos: null }; // sizes/opacity/dead zones in %
 const deadzoneSlider = document.getElementById('touch-deadzone');
 const deadzoneValue = document.getElementById('touch-deadzone-value');
 const sizeSlider = document.getElementById('touch-size');
@@ -356,13 +374,21 @@ const opacityValue = document.getElementById('touch-opacity-value');
 const floatingToggle = document.getElementById('touch-floating');
 const selectionName = document.getElementById('layout-selection-name');
 const selectAllBtn = document.getElementById('layout-select-all');
+const layoutPanel = document.getElementById('layout-panel');
+const selectionIcon = document.getElementById('layout-selection-icon');
+const visibleToggle = document.getElementById('touch-visible');
+const vibrateToggle = document.getElementById('touch-vibrate');
+const camStickToggle = document.getElementById('touch-camstick'); // SM64 Plus only
+const panelShowBtn = document.getElementById('layout-panel-show');
 let selectedControl = null; // button being resized on its own (null = all buttons)
 
 const CONTROL_NAMES = {
     'joystick-container': 'Joystick', 'touch-a': 'A button', 'touch-b': 'B button',
     'touch-z': 'Z button', 'touch-r': 'R button', 'touch-start': 'Start button',
-    'touch-c-up': 'C Up', 'touch-c-down': 'C Down', 'touch-c-left': 'C Left', 'touch-c-right': 'C Right'
+    'touch-c-up': 'C Up', 'touch-c-down': 'C Down', 'touch-c-left': 'C Left', 'touch-c-right': 'C Right',
+    'camstick-container': 'Camera stick'
 };
+const STICK_IDS = { 'joystick-container': true, 'camstick-container': true };
 
 // Where the floating joystick has been moved to (in px), 0,0 = its normal spot
 let floatOffset = { x: 0, y: 0 };
@@ -384,6 +410,7 @@ function applyTouchStyle() {
     controls.forEach(control => {
         applyControlTransform(control);
         control.style.opacity = touchStyle.opacity / 100;
+        control.classList.toggle('layout-hidden', !!touchStyle.hidden[control.id]);
     });
     // The size slider shows whatever is selected: one button, or all of them
     const shownSize = selectedControl ? (touchStyle.sizes[selectedControl.id] || 100) : touchStyle.size;
@@ -392,8 +419,22 @@ function applyTouchStyle() {
     opacitySlider.value = touchStyle.opacity;
     opacityValue.textContent = touchStyle.opacity + '%';
     floatingToggle.checked = touchStyle.floating;
-    deadzoneSlider.value = touchStyle.deadzone;
-    deadzoneValue.textContent = touchStyle.deadzone + '%';
+    // The dead zone slider belongs to whichever stick is selected
+    const camSelected = selectedControl && selectedControl.id === 'camstick-container';
+    const shownDeadzone = camSelected ? touchStyle.camDeadzone : touchStyle.deadzone;
+    deadzoneSlider.value = shownDeadzone;
+    deadzoneValue.textContent = shownDeadzone + '%';
+    visibleToggle.checked = !(selectedControl && touchStyle.hidden[selectedControl.id]);
+    vibrateToggle.checked = touchStyle.vibrate;
+    if (camStickToggle) camStickToggle.checked = touchStyle.camStick;
+    document.body.classList.toggle('camstick-on', !!touchStyle.camStick);
+    document.body.classList.toggle('layout-panel-hidden', !!touchStyle.panelHidden);
+    applyPanelPosition();
+    const camBase = document.getElementById('camstick-base');
+    if (camBase) {
+        camBase.style.setProperty('--deadzone', touchStyle.camDeadzone / 100);
+        camBase.classList.toggle('has-deadzone', touchStyle.camDeadzone > 0);
+    }
     // Lets the joystick draw a ring showing the dead zone while editing
     const base = document.getElementById('joystick-base');
     base.style.setProperty('--deadzone', touchStyle.deadzone / 100);
@@ -405,9 +446,38 @@ function selectControl(control) {
     if (selectedControl) selectedControl.classList.remove('layout-selected');
     selectedControl = control;
     if (control) control.classList.add('layout-selected');
-    selectionName.textContent = control ? CONTROL_NAMES[control.id] || 'Button' : 'All buttons';
+    const name = control ? CONTROL_NAMES[control.id] || 'Button' : 'All buttons';
+    selectionName.textContent = name;
+    layoutPanel.setAttribute('aria-label', 'Layout options: ' + name);
+    layoutPanel.dataset.mode = !control ? 'all'
+        : control.id === 'joystick-container' ? 'joystick'
+        : control.id === 'camstick-container' ? 'camstick' : 'button';
+    renderSelectionIcon(control);
     selectAllBtn.style.visibility = control ? 'visible' : 'hidden';
     applyTouchStyle();
+}
+
+// Shows the selected control itself (a small copy of the button) instead of its name
+function renderSelectionIcon(control) {
+    selectionIcon.innerHTML = '';
+    selectionIcon.title = control ? CONTROL_NAMES[control.id] || '' : '';
+    if (!control) return;
+    if (STICK_IDS[control.id]) {
+        const stick = document.createElement('span');
+        stick.className = 'layout-preview-stick' + (control.id === 'camstick-container' ? ' cam' : '');
+        stick.appendChild(document.createElement('span'));
+        selectionIcon.appendChild(stick);
+        return;
+    }
+    const actionClass = Array.from(control.classList).find(c => c.indexOf('action-') === 0);
+    const copy = document.createElement('span');
+    copy.className = 't-btn layout-preview-btn ' + (actionClass || '');
+    const w = control.offsetWidth || 50, h = control.offsetHeight || 50;
+    const fit = Math.min(34 / w, 34 / h);
+    copy.style.setProperty('--w', w + 'px');
+    copy.style.setProperty('--h', h + 'px');
+    copy.style.setProperty('--s', fit);
+    selectionIcon.appendChild(copy);
 }
 
 selectAllBtn.addEventListener('click', () => selectControl(null));
@@ -427,6 +497,17 @@ function loadTouchStyle() {
             touchStyle.floating = saved.floating === true;
             const deadzone = Number(saved.deadzone);
             if (deadzone >= 0 && deadzone <= 50) touchStyle.deadzone = deadzone;
+            const camDeadzone = Number(saved.camDeadzone);
+            if (camDeadzone >= 0 && camDeadzone <= 50) touchStyle.camDeadzone = camDeadzone;
+            touchStyle.vibrate = saved.vibrate === true;
+            touchStyle.camStick = saved.camStick === true && !!document.getElementById('camstick-container');
+            touchStyle.panelHidden = saved.panelHidden === true;
+            if (saved.panelPos && isFinite(saved.panelPos.x) && isFinite(saved.panelPos.y)) {
+                touchStyle.panelPos = { x: Number(saved.panelPos.x), y: Number(saved.panelPos.y) };
+            }
+            if (saved.hidden && typeof saved.hidden === 'object') {
+                for (const id in saved.hidden) if (CONTROL_NAMES[id] && saved.hidden[id] === true) touchStyle.hidden[id] = true;
+            }
             if (saved.sizes && typeof saved.sizes === 'object') {
                 for (const id in saved.sizes) {
                     const own = Number(saved.sizes[id]);
@@ -450,7 +531,8 @@ sizeSlider.addEventListener('input', () => {
 });
 
 deadzoneSlider.addEventListener('input', () => {
-    touchStyle.deadzone = Number(deadzoneSlider.value);
+    if (selectedControl && selectedControl.id === 'camstick-container') touchStyle.camDeadzone = Number(deadzoneSlider.value);
+    else touchStyle.deadzone = Number(deadzoneSlider.value);
     applyTouchStyle();
     saveTouchStyle();
 });
@@ -466,6 +548,103 @@ opacitySlider.addEventListener('input', () => {
     applyTouchStyle();
     saveTouchStyle();
 });
+
+visibleToggle.addEventListener('change', () => {
+    if (!selectedControl) return;
+    if (visibleToggle.checked) delete touchStyle.hidden[selectedControl.id];
+    else touchStyle.hidden[selectedControl.id] = true;
+    applyTouchStyle();
+    saveTouchStyle();
+});
+
+// Puts just the selected button back where it started, at normal size and shown
+document.getElementById('layout-reset-one').addEventListener('click', () => {
+    if (!selectedControl) return;
+    const control = selectedControl;
+    delete control.dataset.layoutX;
+    delete control.dataset.layoutY;
+    delete touchStyle.sizes[control.id];
+    delete touchStyle.hidden[control.id];
+    if (control.id === 'camstick-container') touchStyle.camDeadzone = 0;
+    if (control.id === 'joystick-container') touchStyle.deadzone = 0;
+    playAnimation(control, 'layout-reset-flash');
+    applyTouchStyle();
+    saveTouchStyle();
+    saveLayout();
+});
+
+// Vibration is an Android feature (iPhone browsers don't offer it), so only show it there
+if (!navigator.vibrate) document.getElementById('touch-vibrate-row').style.display = 'none';
+vibrateToggle.addEventListener('change', () => {
+    touchStyle.vibrate = vibrateToggle.checked;
+    if (touchStyle.vibrate) navigator.vibrate(15); // a sample buzz
+    saveTouchStyle();
+});
+
+if (camStickToggle) camStickToggle.addEventListener('change', () => {
+    touchStyle.camStick = camStickToggle.checked;
+    applyTouchStyle();
+    saveTouchStyle();
+    if (touchStyle.camStick) {
+        const stick = document.getElementById('camstick-container');
+        playAnimation(stick, 'layout-reset-flash');
+        if (typeof ensureAnalogCamera === 'function') setTimeout(ensureAnalogCamera, 250);
+    }
+});
+
+// ----- Hide / show and move the options box -----
+document.getElementById('layout-panel-hide').addEventListener('click', () => {
+    touchStyle.panelHidden = true;
+    applyTouchStyle();
+    saveTouchStyle();
+});
+panelShowBtn.addEventListener('click', () => {
+    touchStyle.panelHidden = false;
+    applyTouchStyle();
+    saveTouchStyle();
+});
+
+function applyPanelPosition() {
+    const p = touchStyle.panelPos;
+    layoutPanel.style.transform = p ? `translate(calc(-50% + ${p.x}px), ${p.y}px)` : '';
+}
+
+(function makePanelMovable() {
+    const head = document.getElementById('layout-panel-head');
+    let drag = null;
+    head.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return; // the head's buttons still work as buttons
+        const start = touchStyle.panelPos || { x: 0, y: 0 };
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, start: start, rect: layoutPanel.getBoundingClientRect() };
+        head.setPointerCapture(e.pointerId);
+        layoutPanel.classList.add('moving');
+    });
+    head.addEventListener('pointermove', (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        let dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        // keep at least part of the box on screen
+        const r = drag.rect, margin = 40;
+        dx = Math.max(-r.right + margin, Math.min(window.innerWidth - r.left - margin, dx));
+        dy = Math.max(-r.top, Math.min(window.innerHeight - r.top - margin, dy));
+        touchStyle.panelPos = { x: drag.start.x + dx, y: drag.start.y + dy };
+        applyPanelPosition();
+    });
+    function end(e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        drag = null;
+        layoutPanel.classList.remove('moving');
+        saveTouchStyle();
+    }
+    head.addEventListener('pointerup', end);
+    head.addEventListener('pointercancel', end);
+    // Double-tap the grip to put the box back in the middle
+    head.addEventListener('dblclick', (e) => {
+        if (e.target.closest('button')) return;
+        touchStyle.panelPos = null;
+        applyPanelPosition();
+        saveTouchStyle();
+    });
+})();
 
 // Dragging Logic Variables
 let activeControl = null;
@@ -490,6 +669,7 @@ controls.forEach(control => {
 
         // Small wiggles count as a tap, not a drag
         if (!dragMoved && Math.hypot(e.clientX - startX, e.clientY - startY) < 8) return;
+        if (!dragMoved) document.body.classList.add('layout-dragging');
         dragMoved = true;
 
         const newX = initialX + ((e.clientX - startX) / window.innerWidth) * 100;
@@ -502,6 +682,8 @@ controls.forEach(control => {
     function finishDrag(e) {
         if (activeControl !== control) return;
         activeControl = null;
+        document.body.classList.remove('layout-dragging');
+        if (dragMoved) saveLayout();
         // A tap (no drag) selects the button so it can be resized on its own;
         // tapping the selected button again goes back to "All buttons"
         if (e.type === 'pointerup' && !dragMoved && isEditMode) {
@@ -1211,6 +1393,7 @@ selectControl(null);
         heldTouchKeys[key] = (heldTouchKeys[key] || 0) + 1;
         if (heldTouchKeys[key] === 1) {
           setButtonPressed(key, true);
+          if (touchStyle.vibrate && navigator.vibrate) navigator.vibrate(12);
           window.dispatchEvent(makeKeyEvent('keydown', key));
         }
       }

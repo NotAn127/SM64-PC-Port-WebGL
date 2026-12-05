@@ -1879,3 +1879,241 @@ html.as-app #btn-fullscreen { display: none; }
   #btn-fullscreen { display: none; }
 }
 #install-help { display: block; font-size: 0.9em; color: #ffe0c2; }
+
+/* ===== Layout options box: header, hide/show, move, per-mode options ===== */
+#layout-panel-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    margin: -4px -6px 0;
+    padding: 2px 4px;
+    color: #fff;
+    cursor: move;
+    touch-action: none; /* dragging the header moves the box */
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+#layout-panel-grip {
+    flex-shrink: 0;
+    width: 12px;
+    height: 22px;
+    opacity: 0.7;
+    background: radial-gradient(circle, #ffc229 1.4px, transparent 1.6px) 0 0 / 6px 6px;
+}
+
+#layout-selection-name { flex: 1; }
+#layout-select-all { margin-left: auto; }
+
+/* The selected control, drawn small */
+.layout-preview {
+    position: relative;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.07);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+}
+.layout-preview:empty { display: none; }
+
+.layout-preview .layout-preview-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    bottom: auto !important;
+    right: auto !important;
+    width: var(--w);
+    height: var(--h);
+    transform: translate(-50%, -50%) scale(var(--s));
+    pointer-events: none;
+}
+
+.layout-preview-stick {
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
+}
+.layout-preview-stick span {
+    position: absolute;
+    inset: 9px;
+    border-radius: 50%;
+    background: rgba(220, 220, 220, 0.9);
+}
+.layout-preview-stick.cam { box-shadow: inset 0 0 0 2px #ffc229; }
+.layout-preview-stick.cam span { background: #ffc229; }
+
+/* With a control selected, its picture replaces the name (still read out by screen readers) */
+#layout-panel:not([data-mode="all"]) #layout-selection-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Which options show for what's selected */
+#layout-panel:not([data-mode="all"]) .layout-only-all,
+#layout-panel[data-mode="all"] .layout-only-one,
+#layout-panel:not([data-mode="joystick"]):not([data-mode="camstick"]) .layout-only-stick,
+#layout-panel:not([data-mode="joystick"]) .layout-only-joystick {
+    display: none !important;
+}
+
+#layout-panel-hide {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid #ff6a1a;
+    background: transparent;
+    color: #ffc229;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+#layout-reset-one {
+    align-self: flex-start;
+    margin-top: 2px;
+    padding: 5px 12px;
+    border-radius: 10px;
+    border: 1px solid #ff6a1a;
+    background: transparent;
+    color: #ffc229;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+#layout-panel { transition: opacity 0.2s ease; }
+#layout-panel.moving { opacity: 0.85; }
+
+/* The small tab that brings the box back after hiding it */
+#layout-panel-show {
+    display: none;
+    position: absolute;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    padding: 7px 16px;
+    border-radius: 999px;
+    border: 1px solid #ff6a1a;
+    background: rgba(0, 0, 0, 0.75);
+    color: #ffc229;
+    font-family: inherit;
+    font-size: 15px;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: opacity 0.2s ease;
+}
+
+body.edit-mode-active.layout-panel-hidden #layout-panel { display: none; }
+body.edit-mode-active.layout-panel-hidden #layout-panel-show { display: block; }
+
+/* While a button is being dragged, the box steps out of the way */
+body.layout-dragging #layout-panel,
+body.layout-dragging #layout-panel-show {
+    opacity: 0.12;
+    pointer-events: none;
+}
+
+/* Buttons the player chose to hide: gone while playing, faded while editing */
+body:not(.edit-mode-active) .touch-button.layout-hidden { display: none !important; }
+body.edit-mode-active .touch-button.layout-hidden {
+    opacity: 0.3 !important;
+    outline: 2px dashed rgba(255, 255, 255, 0.7);
+    outline-offset: 3px;
+}
+
+/* A quick glow when a button is reset or the camera stick appears */
+.touch-button.layout-reset-flash { animation: layout-reset-flash 0.6s ease-out; }
+@keyframes layout-reset-flash {
+    0%   { filter: brightness(1.8) drop-shadow(0 0 10px #ffc229); }
+    100% { filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .touch-button.layout-reset-flash { animation: none; }
+}
+
+/* ===== Camera stick (optional second joystick: turns the camera) ===== */
+#camstick-container {
+    display: none;
+    position: absolute;
+    bottom: 12px;
+    right: 280px; /* left of the C buttons, low enough to clear the options box */
+    width: 110px;
+    height: 110px;
+    pointer-events: auto;
+}
+/* Upright phones: above the A/B/C buttons, away from the move joystick */
+@media (orientation: portrait) {
+    #camstick-container { bottom: 290px; right: 40px; }
+}
+body.camstick-on #camstick-container { display: block; }
+
+#camstick-base {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 0 0 2px rgba(255, 194, 41, 0.55);
+    transition: background-color 0.1s, box-shadow 0.1s;
+}
+
+/* "CAM" printed on the ring so it's clear which stick is which */
+#camstick-base::after {
+    content: "CAM";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 6px;
+    text-align: center;
+    font-family: "Mario64", sans-serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: rgba(255, 220, 140, 0.8);
+    pointer-events: none;
+}
+
+#camstick-base.active {
+    background-color: rgba(255, 255, 255, 0.2);
+    box-shadow: inset 0 0 0 2px rgba(255, 194, 41, 0.9), 0 0 14px rgba(255, 194, 41, 0.3);
+}
+
+#camstick-knob {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    top: calc(50% - 25px);
+    left: calc(50% - 25px);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 238, 150, 0.95), rgba(240, 175, 30, 0.85) 60%, rgba(160, 100, 0, 0.9));
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+}
+
+/* Dead zone ring while editing, like the main joystick */
+#camstick-base::before {
+    content: "";
+    position: absolute;
+    top: calc((1 - var(--deadzone, 0)) * 50%);
+    bottom: calc((1 - var(--deadzone, 0)) * 50%);
+    left: calc((1 - var(--deadzone, 0)) * 50%);
+    right: calc((1 - var(--deadzone, 0)) * 50%);
+    border-radius: 50%;
+    border: 2px dashed rgba(255, 194, 41, 0.9);
+    background: rgba(255, 194, 41, 0.15);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+body.edit-mode-active #camstick-base.has-deadzone::before { opacity: 1; }

@@ -238,3 +238,11 @@ body.edit-mode-active .touch-button.layout-selected {
 .port-about ul {
   color: #d6d6dc;
 }
+
+/* Layout options box (header, hide tab, reset button) in N64 colors */
+#layout-panel-hide, #layout-reset-one, #layout-panel-show {
+  color: var(--n64-light);
+  border-color: #6a6a72;
+}
+#layout-panel-show { background: rgba(24, 24, 27, 0.9); }
+#layout-panel-grip { background: radial-gradient(circle, var(--n64-light) 1.4px, transparent 1.6px) 0 0 / 6px 6px; }
