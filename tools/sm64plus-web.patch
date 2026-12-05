@@ -49,7 +49,7 @@ index eec314e..7bf530d 100644
  ifeq ($(CUSTOM_TEXTURES),1)
    SKYCONV_ARGS := --store-names --write-tiles "$(BUILD_DIR)/textures/skybox_tiles"
 diff --git a/src/pc/audio/audio_sdl2.c b/src/pc/audio/audio_sdl2.c
-index 3b0a0b8..5bc3e7a 100644
+index 3b0a0b8..a4a7c23 100644
 --- a/src/pc/audio/audio_sdl2.c
 +++ b/src/pc/audio/audio_sdl2.c
 @@ -12,6 +12,12 @@
@@ -57,7 +57,7 @@ index 3b0a0b8..5bc3e7a 100644
  static SDL_AudioDeviceID dev;
  
 +#ifdef TARGET_WEB
-+#define AUDIO_MAX_QUEUED 8000
++#define AUDIO_MAX_QUEUED 10000
 +#else
 +#define AUDIO_MAX_QUEUED 6000
 +#endif
@@ -77,19 +77,36 @@ index 3b0a0b8..5bc3e7a 100644
      want.callback = NULL;
      dev = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
      if (dev == 0) {
-@@ -38,11 +48,15 @@ static int audio_sdl_buffered(void) {
+@@ -38,11 +48,32 @@ static int audio_sdl_buffered(void) {
  }
  
  static int audio_sdl_get_desired_buffered(void) {
 +#ifdef TARGET_WEB
-+    return 2200; /* keep more sound queued in the browser to ride out frame hiccups */
++    return 3300; /* about 0.1 s queued: enough to ride out a late frame or two in the browser */
 +#else
      return 1100;
 +#endif
  }
  
++#ifdef TARGET_WEB
++/* If the browser has nearly run dry (the page was busy for a moment), top the queue
++   back up with a little silence at once. One tiny gap instead of many crackles while
++   the normal +16-samples-a-frame catch-up slowly refills it. */
++#define WEB_REFILL_BELOW 1100
++#define WEB_REFILL_TO 2200
++static uint8_t sSilence[WEB_REFILL_TO * 4];
++#endif
++
  static void audio_sdl_play(const uint8_t *buf, size_t len) {
 -    if (configOverallVolume > 0 && audio_sdl_buffered() < 6000) {
++#ifdef TARGET_WEB
++    if (configOverallVolume > 0) {
++        int queued = audio_sdl_buffered();
++        if (queued < WEB_REFILL_BELOW) {
++            SDL_QueueAudio(dev, sSilence, (WEB_REFILL_TO - queued) * 4);
++        }
++    }
++#endif
 +    if (configOverallVolume > 0 && audio_sdl_buffered() < AUDIO_MAX_QUEUED) {
  #if TARGET_MACOS
          SDL_QueueAudio(dev, buf, len);

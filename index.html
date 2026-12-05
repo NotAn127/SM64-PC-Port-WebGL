@@ -4,7 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!🎩</title>
-    <link rel="stylesheet" href="style.css" />
+    <!-- ?v= changes with every style update, so browsers never keep an old copy -->
+    <link rel="stylesheet" href="style.css?v=e712821445" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
   </head>
   <body>
@@ -235,7 +236,11 @@
         <div class="modal-content settings-content" role="dialog" aria-labelledby="settings-title">
           <span class="close-btn" onclick="toggleSettings()" aria-label="Close">&times;</span>
           <h2 id="settings-title" class="settings-title">Game Settings</h2>
-          <div id="settings-tabs" class="settings-tabs" role="tablist"></div>
+          <div class="settings-tabs-wrap" id="settings-tabs-wrap">
+            <button type="button" class="settings-tab-arrow left" aria-label="More tabs to the left">&#9664;</button>
+            <div id="settings-tabs" class="settings-tabs" role="tablist"></div>
+            <button type="button" class="settings-tab-arrow right" aria-label="More tabs to the right">&#9654;</button>
+          </div>
           <div id="settings-list" class="settings-list"></div>
           <div class="settings-presets">
             <span>Presets:</span>
@@ -1109,8 +1114,37 @@ selectControl(null);
           tabs.appendChild(b);
         });
         var active = tabs.children[settingsTab];
-        if (active && active.scrollIntoView) active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        if (active) {
+          // bring the chosen tab into view inside the row (not the whole page)
+          var left = active.offsetLeft - tabs.offsetLeft, right = left + active.offsetWidth;
+          if (left < tabs.scrollLeft + 20) tabs.scrollLeft = left - 24;
+          else if (right > tabs.scrollLeft + tabs.clientWidth - 20) tabs.scrollLeft = right - tabs.clientWidth + 24;
+        }
+        updateTabArrows();
       }
+
+      // Arrows and faded edges show when more tabs are hiding to either side
+      function updateTabArrows() {
+        var tabs = document.getElementById('settings-tabs');
+        var wrap = document.getElementById('settings-tabs-wrap');
+        wrap.classList.toggle('more-left', tabs.scrollLeft > 2);
+        wrap.classList.toggle('more-right', tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - 2);
+      }
+      (function() {
+        var tabs = document.getElementById('settings-tabs');
+        tabs.addEventListener('scroll', updateTabArrows, { passive: true });
+        window.addEventListener('resize', updateTabArrows);
+        // mouse wheel scrolls the tab row sideways on desktop
+        tabs.addEventListener('wheel', function(e) {
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { tabs.scrollLeft += e.deltaY; e.preventDefault(); }
+        }, { passive: false });
+        document.querySelectorAll('.settings-tab-arrow').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var dir = btn.classList.contains('left') ? -1 : 1;
+            tabs.scrollLeft += dir * Math.max(120, tabs.clientWidth * 0.7);
+          });
+        });
+      })();
 
       function renderSettingsList() {
         var cat = PLUS_SETTINGS[settingsTab];
@@ -1209,6 +1243,7 @@ selectControl(null);
           document.getElementById('ports-modal').style.display = 'none';
         }
         modal.style.display = open ? 'flex' : 'none';
+        if (open) renderSettingsTabs(); // now that it's visible, the tab row can measure itself
       }
 
       // Keys the presets may change: everything shown here except graphics, audio and

@@ -1559,6 +1559,7 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
   width: min(94vw, 640px);
   max-width: none;
   max-height: calc(100% - 24px);
+  max-height: min(calc(100% - 24px), calc(100dvh - 24px));
   padding: 14px 18px 12px;
   border-radius: 20px;
   text-align: left;
@@ -1578,35 +1579,86 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
 
 #settings-modal .close-btn { top: 8px; right: 16px; line-height: 1; padding: 4px; }
 
+/* Category tabs: a dark track of fire-colored tabs that scrolls sideways,
+   with arrows and faded edges when there are more tabs than fit */
+.settings-tabs-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(20, 3, 0, 0.75);
+  border: 1px solid rgba(255, 106, 26, 0.35);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+  flex-shrink: 0;
+}
+
 .settings-tabs {
+  flex: 1 1 auto;
   display: flex;
   gap: 6px;
   overflow-x: auto;
-  padding-bottom: 8px;
-  margin-bottom: 6px;
-  border-bottom: 1px solid rgba(255, 106, 26, 0.35);
-  scrollbar-width: thin;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  flex-shrink: 0;
+  padding: 2px;
+  /* fade the edge where more tabs are hiding */
+  -webkit-mask-image: linear-gradient(90deg, var(--fade-l, #000) 0, #000 18px, #000 calc(100% - 18px), var(--fade-r, #000) 100%);
+  mask-image: linear-gradient(90deg, var(--fade-l, #000) 0, #000 18px, #000 calc(100% - 18px), var(--fade-r, #000) 100%);
 }
+
+.settings-tabs::-webkit-scrollbar { display: none; }
+.settings-tabs-wrap.more-left .settings-tabs { --fade-l: transparent; }
+.settings-tabs-wrap.more-right .settings-tabs { --fade-r: transparent; }
 
 .settings-tabs button {
   flex-shrink: 0;
-  padding: 5px 11px;
-  border-radius: 8px;
+  padding: 6px 12px;
+  border-radius: 9px;
   border: 1px solid #ff6a1a;
-  background: rgba(90, 10, 0, 0.6);
+  background: linear-gradient(to bottom, #b52a00, #5a0a00);
   color: #ffc229;
   font-family: inherit;
-  font-size: 13px;
-  cursor: pointer;
+  font-size: 14px;
+  letter-spacing: 0.3px;
+  line-height: 1.1;
   white-space: nowrap;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.08s ease, box-shadow 0.15s ease;
 }
 
+.settings-tabs button:hover { background: linear-gradient(to bottom, #d63a00, #7a1400); }
+.settings-tabs button:active { transform: scale(0.95); }
+
 .settings-tabs button[aria-selected="true"] {
-  background: #ff6a1a;
-  color: #000;
+  background: linear-gradient(to bottom, #ffe066, #ff8a1a);
+  border-color: #fff1b0;
+  color: #3a0800;
+  box-shadow: 0 0 10px rgba(255, 194, 41, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
+
+.settings-tab-arrow {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 106, 26, 0.7);
+  background: #2a0600;
+  color: #ffc229;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  visibility: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.settings-tabs-wrap.more-left .settings-tab-arrow.left,
+.settings-tabs-wrap.more-right .settings-tab-arrow.right { visibility: visible; }
 
 .settings-list {
   flex: 1 1 auto;
@@ -1773,8 +1825,9 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
 @media (max-height: 500px) {
   #settings-modal .modal-content.settings-content { padding: 8px 14px 8px; max-height: calc(100% - 12px); }
   .settings-title { font-size: 17px; margin-bottom: 4px; }
-  .settings-tabs { padding-bottom: 5px; margin-bottom: 2px; }
-  .settings-tabs button { padding: 3px 9px; font-size: 12px; }
+  .settings-tabs-wrap { margin-bottom: 4px; padding: 3px; }
+  .settings-tabs button { padding: 4px 10px; font-size: 12px; }
+  .settings-tab-arrow { width: 22px; height: 22px; font-size: 12px; }
   .setting-row { padding: 5px 2px; }
   .setting-head label { font-size: 13px; }
   .setting-desc { font-size: 11px; }
