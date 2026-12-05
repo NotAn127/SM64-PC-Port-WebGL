@@ -22,6 +22,10 @@ body, html {
   background-color: #000;
   font-family: "Mario64", sans-serif;
   color: #fff;
+  /* iPhone enlarges long paragraphs when the phone is sideways ("text autosizing"),
+     which made setting descriptions bigger than their names. Keep sizes as written. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 #game-container {
