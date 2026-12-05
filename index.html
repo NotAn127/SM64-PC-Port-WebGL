@@ -30,101 +30,49 @@
         <div id="rom-content">
           <img src="images/SuperMario64.png" alt="Super Mario 64" id="rom-logo">
 
-          <div id="rom-stage" aria-hidden="true">
-            <!-- Console, seen from the front and a little above (original design) -->
-            <svg id="rom-console" viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="con-top" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#3b3e46"/>
-                  <stop offset="1" stop-color="#2a2c32"/>
-                </linearGradient>
-                <linearGradient id="con-front" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#202227"/>
-                  <stop offset="1" stop-color="#121316"/>
-                </linearGradient>
-                <linearGradient id="con-deck" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#474a53"/>
-                  <stop offset="1" stop-color="#33363d"/>
-                </linearGradient>
-                <linearGradient id="con-slot" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#000"/>
-                  <stop offset="1" stop-color="#15161a"/>
-                </linearGradient>
-              </defs>
-              <!-- Shadow under the console -->
-              <ellipse cx="200" cy="204" rx="190" ry="14" fill="#000" opacity="0.55"/>
-              <!-- Front face -->
-              <path d="M18 118 H382 V178 Q382 196 364 196 H36 Q18 196 18 178 Z" fill="url(#con-front)"/>
-              <line x1="26" y1="160" x2="374" y2="160" stroke="#0b0c0e" stroke-width="2"/>
-              <line x1="26" y1="162" x2="374" y2="162" stroke="#2c2e34" stroke-width="1"/>
-              <!-- Top face -->
-              <path d="M78 18 H322 Q338 18 346 30 L384 104 Q390 120 372 120 H28 Q10 120 16 104 L54 30 Q62 18 78 18 Z" fill="url(#con-top)"/>
-              <path d="M28 120 H372" stroke="#5a5e68" stroke-width="1.5" opacity="0.6"/>
-              <!-- Raised deck around the slot -->
-              <path d="M130 26 H270 Q282 26 286 36 L300 84 Q303 96 290 96 H110 Q97 96 100 84 L114 36 Q118 26 130 26 Z" fill="url(#con-deck)"/>
-              <path d="M110 96 H290" stroke="#62666f" stroke-width="1.2" opacity="0.7"/>
-              <!-- Cartridge shadow (fades in as the cartridge comes down) -->
-              <ellipse id="rom-cart-shadow" cx="200" cy="62" rx="70" ry="9" fill="#000" opacity="0"/>
-              <!-- The slot -->
-              <rect id="rom-slot-glow" x="135" y="41" width="130" height="22" rx="4" fill="none" stroke="#00aeff" stroke-width="3"/>
-              <path d="M144 44 H256 L262 60 H138 Z" fill="url(#con-slot)"/>
-              <path d="M138 60 H262" stroke="#6b707a" stroke-width="2"/>
-              <!-- Vent grooves on the top -->
-              <g stroke="#1d1f23" stroke-width="2.4" stroke-linecap="round">
-                <line x1="60" y1="70" x2="88" y2="70"/><line x1="56" y1="78" x2="86" y2="78"/>
-                <line x1="52" y1="86" x2="84" y2="86"/><line x1="48" y1="94" x2="82" y2="94"/>
-              </g>
-              <!-- Two round buttons -->
-              <ellipse cx="318" cy="72" rx="15" ry="8" fill="#1c1e22"/>
-              <ellipse cx="318" cy="70" rx="13" ry="6.5" fill="#4a4d56"/>
-              <ellipse cx="350" cy="96" rx="15" ry="8" fill="#1c1e22"/>
-              <ellipse cx="350" cy="94" rx="13" ry="6.5" fill="#4a4d56"/>
-              <!-- Power light strip on the front -->
-              <rect x="160" y="134" width="80" height="10" rx="5" fill="#0a0a0c"/>
-              <rect id="rom-led" x="164" y="136.5" width="72" height="5" rx="2.5" fill="#3a1414"/>
-              <!-- Feet -->
-              <rect x="40" y="194" width="50" height="6" rx="3" fill="#0c0d0f"/>
-              <rect x="310" y="194" width="50" height="6" rx="3" fill="#0c0d0f"/>
-            </svg>
-
-            <!-- The cartridge comes down into the slot; this box cuts it off at the slot edge -->
-            <div id="rom-cart-clip">
-              <svg id="rom-cart" viewBox="0 0 140 150" xmlns="http://www.w3.org/2000/svg">
+          <div id="rom-bottom">
+            <div id="rom-stage" aria-hidden="true">
+              <!-- The cartridge appears here after a ROM is inserted, then fades away -->
+              <svg id="rom-cart" viewBox="0 0 150 166" xmlns="http://www.w3.org/2000/svg">
                 <defs>
                   <linearGradient id="cart-front" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0" stop-color="#7d828c"/>
-                    <stop offset="0.15" stop-color="#a3a8b1"/>
-                    <stop offset="0.85" stop-color="#9ca1aa"/>
-                    <stop offset="1" stop-color="#7a7f88"/>
+                    <stop offset="0" stop-color="#80858f"/>
+                    <stop offset="0.15" stop-color="#a8adb6"/>
+                    <stop offset="0.85" stop-color="#a1a6af"/>
+                    <stop offset="1" stop-color="#7d828b"/>
                   </linearGradient>
                   <clipPath id="cart-label-clip">
-                    <rect x="16" y="38" width="96" height="67" rx="3"/>
+                    <rect x="20" y="44" width="96" height="67" rx="7"/>
+                  </clipPath>
+                  <clipPath id="cart-front-clip">
+                    <rect x="4" y="14" width="128" height="148" rx="22"/>
                   </clipPath>
                 </defs>
-                <!-- Side and top edges, for thickness -->
-                <path d="M124 16 L134 8 V142 L124 150 Z" fill="#5d626b"/>
-                <path d="M14 8 Q16 2 24 2 H128 Q134 2 134 8 L124 16 H4 Z" fill="#b9bec6"/>
+                <!-- Back of the cartridge, peeking out for thickness -->
+                <rect x="16" y="4" width="128" height="148" rx="22" fill="#5f646d"/>
+                <rect x="16" y="4" width="128" height="20" rx="10" fill="#bcc1c9" opacity="0.5"/>
                 <!-- Front -->
-                <path d="M4 16 Q4 12 8 12 H120 Q124 12 124 16 V150 H4 Z" fill="url(#cart-front)"/>
+                <rect x="4" y="14" width="128" height="148" rx="22" fill="url(#cart-front)"/>
                 <!-- Grip bar along the top -->
-                <rect x="10" y="17" width="108" height="15" rx="4" fill="#8c919a"/>
-                <g fill="#6c7079">
-                  <ellipse cx="30" cy="24.5" rx="6" ry="3"/><ellipse cx="47" cy="24.5" rx="6" ry="3"/>
-                  <ellipse cx="64" cy="24.5" rx="6" ry="3"/><ellipse cx="81" cy="24.5" rx="6" ry="3"/>
-                  <ellipse cx="98" cy="24.5" rx="6" ry="3"/>
+                <rect x="14" y="21" width="108" height="16" rx="8" fill="#8f949d"/>
+                <g fill="#6e737c">
+                  <ellipse cx="34" cy="29" rx="6" ry="3.2"/><ellipse cx="51" cy="29" rx="6" ry="3.2"/>
+                  <ellipse cx="68" cy="29" rx="6" ry="3.2"/><ellipse cx="85" cy="29" rx="6" ry="3.2"/>
+                  <ellipse cx="102" cy="29" rx="6" ry="3.2"/>
                 </g>
                 <!-- Label -->
-                <rect x="13" y="35" width="102" height="73" rx="4" fill="#5f646c"/>
-                <image href="images/IMG_0199.png" x="16" y="38" width="96" height="67" preserveAspectRatio="xMidYMid slice" clip-path="url(#cart-label-clip)"/>
+                <rect x="16" y="40" width="104" height="75" rx="10" fill="#62676f"/>
+                <image href="images/IMG_0199.png" x="20" y="44" width="96" height="67" preserveAspectRatio="xMidYMid slice" clip-path="url(#cart-label-clip)"/>
                 <!-- Grip ribs under the label -->
-                <g stroke="#7a7f88" stroke-width="2.4" stroke-linecap="round">
-                  <line x1="22" y1="118" x2="106" y2="118"/>
-                  <line x1="22" y1="126" x2="106" y2="126"/>
-                  <line x1="22" y1="134" x2="106" y2="134"/>
+                <g stroke="#7c818a" stroke-width="2.6" stroke-linecap="round">
+                  <line x1="28" y1="126" x2="108" y2="126"/>
+                  <line x1="28" y1="134" x2="108" y2="134"/>
+                  <line x1="28" y1="142" x2="108" y2="142"/>
                 </g>
+                <!-- Soft shine along the top edge -->
+                <rect x="4" y="14" width="128" height="148" rx="22" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2" clip-path="url(#cart-front-clip)"/>
               </svg>
             </div>
-          </div>
 
           <div id="rom-ui">
             <div id="rom-title">Insert your ROM to play</div>
@@ -132,6 +80,7 @@
             <div id="rom-hint">or drop a .z64, .n64 or .v64 file here</div>
             <div id="rom-message" role="status" aria-live="polite"></div>
             <div id="rom-note">Your ROM is only checked on your device. It's never uploaded.</div>
+          </div>
           </div>
         </div>
 
@@ -1436,7 +1385,7 @@ selectControl(null);
         var romInput = document.getElementById('rom-input');
         var insertBtn = document.getElementById('rom-insert-btn');
         var message = document.getElementById('rom-message');
-        var stage = document.getElementById('rom-stage');
+        var romUi = document.getElementById('rom-ui');
         var shots = document.getElementById('rom-shots');
         var busy = false;
         var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1473,9 +1422,9 @@ selectControl(null);
           message.textContent = text;
           message.classList.toggle('error', !!isError);
           if (isError) {
-            stage.classList.remove('shake');
-            void stage.offsetWidth;
-            stage.classList.add('shake');
+            romUi.classList.remove('shake');
+            void romUi.offsetWidth;
+            romUi.classList.add('shake');
           }
         }
 
@@ -1528,25 +1477,15 @@ selectControl(null);
           return new Promise(function(resolve) { setTimeout(resolve, reduceMotion ? Math.min(ms, 150) : ms); });
         }
 
-        // The cartridge comes down over the slot, slides in, gets pushed until it
-        // clicks, the power light comes on,
+        // The cartridge appears, holds for a moment and fades away,
         // then everything fades to black and into the loading screen
         function insertCartridge() {
           busy = true;
           showMessage('');
           romScreen.classList.add('inserting');
           wait(350)
-            .then(function() { romScreen.classList.add('cart-drop'); return wait(1100); })
-            .then(function() { romScreen.classList.add('cart-in'); return wait(600); })
-            .then(function() {
-              romScreen.classList.add('cart-seated'); // push it in until it clicks
-              return wait(220);
-            })
-            .then(function() {
-              stage.classList.add('thunk');
-              romScreen.classList.add('powered');
-              return wait(1000);
-            })
+            .then(function() { romScreen.classList.add('cart-show'); return wait(1700); })
+            .then(function() { romScreen.classList.add('cart-hide'); return wait(700); })
             .then(function() { romScreen.classList.add('to-black'); return wait(900); })
             .then(function() {
               var loading = document.getElementById('loading-screen');
