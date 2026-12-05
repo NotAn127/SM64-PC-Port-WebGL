@@ -39,7 +39,7 @@
   function realPads() {
     var list = [];
     try { list = Array.prototype.slice.call(prevGet() || []); } catch (e) {}
-    return list.filter(function (p) { return p && p.connected && !/Virtual Touch/i.test(p.id); });
+    return list.filter(function (p) { return p && p.connected && !/Virtual Touch|Touch Controls/i.test(p.id); });
   }
 
   // ----- Which menu is open -----
@@ -91,7 +91,7 @@
     if (!menuActive && !holdUntilRelease) return pads;
     var now = performance.now();
     return Array.prototype.map.call(pads, function (p) {
-      if (!p || /Virtual Touch/i.test(p.id)) return p;
+      if (!p || /Virtual Touch|Touch Controls/i.test(p.id)) return p;
       return { id: p.id, index: p.index, connected: p.connected, mapping: p.mapping, timestamp: now,
                axes: p.axes.map(function () { return 0; }),
                buttons: p.buttons.map(function () { return { pressed: false, touched: false, value: 0 }; }) };
