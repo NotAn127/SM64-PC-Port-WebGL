@@ -97,10 +97,12 @@
       align-items: center;
       gap: 10px;
       margin-top: 6px;
-      padding: 16px 30px;
+      max-width: 100%;
+      padding: 14px clamp(16px, 4vw, 30px);
       border-radius: 16px;
       font-family: "Mario64DS", "Mario64", sans-serif;
-      font-size: 24px;
+      font-size: clamp(17px, 3.6vw + 5px, 24px);
+      white-space: nowrap;
       color: #fff;
       text-decoration: none;
       text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
@@ -171,7 +173,7 @@
     <p class="intro">Got an idea, or found a bug? Tell us here.</p>
 
     <a class="send" id="feedback-link" target="_blank" rel="noopener"
-       href="https://github.com/NotAn127/SM64-PC-Port-WebGL/issues/new?template=feedback.yml">Send feedback</a>
+       href="https://github.com/NotAn127/SM64-PC-Port-WebGL/issues/new?template=feedback.yml">Send issue or suggestion</a>
 
     <div class="requires">
       <!-- GitHub icon: shown once the image file is in place -->
