@@ -2,6 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- Not open yet: only a link with ?preview shows this page; everyone else goes back to the game -->
+  <script>
+    if (!/[?&]preview\b/.test(location.search)) {
+      location.replace(/[?&]port=classic\b/i.test(location.search) ? "../classic/" : "../");
+    }
+  </script>
+  <meta name="robots" content="noindex">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Suggestions &amp; Bugs · Super Mario 64 PC Web</title>
   <meta name="description" content="Suggest an idea or report a bug for Super Mario 64 PC Web.">
