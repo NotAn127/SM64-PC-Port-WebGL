@@ -125,23 +125,40 @@
       transform: scale(0.97);
     }
 
-    /* "GitHub account required" notice */
+    /* "GitHub account required" notice. Its colors follow the background:
+       white logo on a dark pill over the SM64 pattern, dark logo on a light pill over the sky. */
     .requires {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 7px 14px;
-      border-radius: 10px;
-      background: rgba(0, 0, 0, 0.5);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      font-size: 14px;
-      color: #e6f2ff;
+      gap: 12px;
+      padding: 8px 16px 8px 12px;
+      border-radius: 12px;
+      font-size: 16px;
+      color: #ffffff;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: color 4s ease-in-out, background-color 4s ease-in-out, border-color 4s ease-in-out;
     }
 
-    .requires img {
-      width: 22px;
-      height: 22px;
-      object-fit: contain;
+    /* The logo is used as a stencil so it takes the text color */
+    .gh-logo {
+      flex: none;
+      width: 50px;
+      height: 45px;
+      background-color: currentColor;
+      -webkit-mask: url(../images/github-logo.png) center / contain no-repeat;
+      mask: url(../images/github-logo.png) center / contain no-repeat;
+    }
+
+    body.sky .requires {
+      color: #0b1f45;
+      background: rgba(255, 255, 255, 0.85);
+      border-color: rgba(11, 31, 69, 0.3);
+    }
+
+    .requires small {
+      font-size: 12px;
+      opacity: 0.8;
     }
 
     .small-links {
@@ -159,7 +176,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       .send { transition: none; }
-      .backdrop { transition-duration: 0.01s; }
+      .backdrop, .requires { transition-duration: 0.01s; }
     }
   </style>
 </head>
@@ -176,9 +193,8 @@
        href="https://github.com/NotAn127/SM64-PC-Port-WebGL/issues/new?template=feedback.yml">Send issue or suggestion</a>
 
     <div class="requires">
-      <!-- GitHub icon: shown once the image file is in place -->
-      <img src="../images/github-icon.png" alt="" onerror="this.remove()">
-      <span>GitHub account required</span>
+      <span class="gh-logo" role="img" aria-label="GitHub"></span>
+      <span>Account required<br><small>Free to sign up</small></span>
     </div>
 
     <div class="small-links">
