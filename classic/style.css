@@ -246,3 +246,6 @@ body.edit-mode-active .touch-button.layout-selected {
 }
 #layout-panel-show { background: rgba(24, 24, 27, 0.9); }
 #layout-panel-grip { background: radial-gradient(circle, var(--n64-light) 1.4px, transparent 1.6px) 0 0 / 6px 6px; }
+
+/* Versions pop-up in N64 colors */
+#versions-modal .modal-content.versions-content { box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5); }

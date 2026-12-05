@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
-    <link rel="stylesheet" href="style.css?v=d643515482" />
+    <link rel="stylesheet" href="style.css?v=2f4a5fa967" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <!-- Add to Home Screen: opens full screen like an app (Android and iPhone) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -109,6 +109,7 @@
         <button id="btn-instructions" onclick="toggleInstructions()">info</button>
         <button id="btn-settings" onclick="toggleSettings()">settings</button>
         <button id="btn-other-ports" onclick="togglePorts()">other ports</button>
+        <button id="btn-versions" onclick="toggleVersions()">versions</button>
         <button id="btn-export-save" onclick="exportSave()">backup save</button>
         <button id="btn-import-save" onclick="document.getElementById('file-input').click()">load save</button>
         <button id="btn-touch">toggle touch</button>
@@ -262,6 +263,39 @@
             <button type="button" id="settings-save" disabled>Save &amp; restart</button>
           </div>
           <p class="settings-credit">Options and descriptions from the <a href="https://github.com/MorsGames/sm64plus-launcher" target="_blank" rel="noopener">SM64 Plus launcher</a> by MorsGames.</p>
+        </div>
+      </div>
+
+      <!-- Versions pop-up: the other builds of Super Mario 64 on this site -->
+      <div id="versions-modal" class="modal" onclick="if (event.target === this) toggleVersions()">
+        <div class="modal-content versions-content" role="dialog" aria-labelledby="versions-title">
+          <span class="close-btn" onclick="toggleVersions()" aria-label="Close">&times;</span>
+          <h2 id="versions-title" class="versions-title">Versions</h2>
+          <div class="versions-grid">
+            <div class="version-card version-old">
+              <div class="version-art" style="background-image: url('images/rom-screen/bg-blur.jpg')">
+                <img src="images/SuperMario64.png" alt="Super Mario 64" draggable="false">
+              </div>
+              <div class="version-head">
+                <h3>Old Version</h3>
+                <span class="version-tag">Normal PC port</span>
+              </div>
+              <p>The Super Mario 64 PC port running in your browser: what this site played before SM64 Plus. The original game with the PC port's smoother, sharper picture. Web build by <a href="https://augustberchelmann.com/mario/" target="_blank" rel="noopener">August Berchelmann</a>.</p>
+              <a class="version-play" href="Old%20Stuff/">Play Old Version</a>
+            </div>
+            <div class="version-card version-classic">
+              <div class="version-art" style="background-image: url('images/rom-screen/sea-blur.jpg')">
+                <img src="images/SuperMario64.png" alt="Super Mario 64" draggable="false">
+              </div>
+              <div class="version-head">
+                <h3>Classic</h3>
+                <span class="version-tag">Just Super Mario 64</span>
+              </div>
+              <p>Plain Super Mario 64, the way it played on the N64, with no extras. It comes from froggi's browser version (froggi.es/mario), one of the first complete ports of the game to run in a browser. It showed up in May 2020, soon after the PC port, and spread widely in 2021 when people found it ran on Xbox and iPhone. That site is gone now, but its build lives on here.</p>
+              <a class="version-play" href="classic/">Play Classic</a>
+            </div>
+          </div>
+          <p class="versions-note">All versions share the same save file, so your progress comes with you.</p>
         </div>
       </div>
 
@@ -1478,6 +1512,7 @@ selectControl(null);
           document.getElementById('controls-modal').style.display = 'none';
           document.getElementById('ports-modal').style.display = 'none';
           document.getElementById('report-modal').style.display = 'none';
+          document.getElementById('versions-modal').style.display = 'none';
         }
         modal.style.display = open ? 'flex' : 'none';
         if (open) renderSettingsTabs(); // now that it's visible, the tab row can measure itself
@@ -1603,6 +1638,14 @@ selectControl(null);
         }
       };
 
+      // ----- Versions pop-up -----
+      function toggleVersions() {
+        var modal = document.getElementById('versions-modal');
+        var open = modal.style.display !== 'flex';
+        if (open) document.querySelectorAll('.modal').forEach(function(m) { if (m !== modal) m.style.display = 'none'; });
+        modal.style.display = open ? 'flex' : 'none';
+      }
+
       // ----- Report pop-up -----
       function describeDeviceForReport() {
         var ua = navigator.userAgent;
@@ -1631,7 +1674,7 @@ selectControl(null);
       function toggleReport() {
         var modal = document.getElementById('report-modal');
         var open = modal.style.display !== 'flex';
-        if (open) ['controls-modal', 'ports-modal', 'settings-modal'].forEach(function(id) {
+        if (open) ['controls-modal', 'ports-modal', 'settings-modal', 'versions-modal'].forEach(function(id) {
           document.getElementById(id).style.display = 'none';
         });
         modal.style.display = open ? 'flex' : 'none';
@@ -1687,7 +1730,7 @@ selectControl(null);
         var open = modal.style.display !== 'flex';
         modal.style.display = open ? 'flex' : 'none';
         document.querySelectorAll('.port-card.choosing').forEach(function(card) { card.classList.remove('choosing'); });
-        if (open) { document.getElementById('controls-modal').style.display = 'none'; document.getElementById('settings-modal').style.display = 'none'; document.getElementById('report-modal').style.display = 'none'; }
+        if (open) { document.getElementById('controls-modal').style.display = 'none'; document.getElementById('settings-modal').style.display = 'none'; document.getElementById('report-modal').style.display = 'none'; document.getElementById('versions-modal').style.display = 'none'; }
       }
 
       document.querySelectorAll('.port-card').forEach(function(card) {
@@ -1707,7 +1750,7 @@ selectControl(null);
       function toggleInstructions() {
         var modal = document.getElementById('controls-modal');
         modal.style.display = (modal.style.display === 'flex') ? 'none' : 'flex';
-        if (modal.style.display === 'flex') { document.getElementById('ports-modal').style.display = 'none'; document.getElementById('settings-modal').style.display = 'none'; document.getElementById('report-modal').style.display = 'none'; }
+        if (modal.style.display === 'flex') { document.getElementById('ports-modal').style.display = 'none'; document.getElementById('settings-modal').style.display = 'none'; document.getElementById('report-modal').style.display = 'none'; document.getElementById('versions-modal').style.display = 'none'; }
       }
 
       function exportSave() {

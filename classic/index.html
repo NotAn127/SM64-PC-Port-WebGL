@@ -4,9 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Classic Web!🎩</title>
-    <link rel="stylesheet" href="../Old%20Stuff/style.css?v=51af80db3c" />
+    <link rel="stylesheet" href="../Old%20Stuff/style.css?v=4da7f2780a" />
     <!-- N64-colored theme for the classic port (colors only) -->
-    <link rel="stylesheet" href="style.css?v=8b30e6ae01" />
+    <link rel="stylesheet" href="style.css?v=0ecfb378b3" />
     <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
   </head>
   <body>
@@ -95,6 +95,7 @@
         <button id="btn-fullscreen" onclick="toggleFullscreen()">full screen</button>
         <button id="btn-instructions" onclick="toggleInstructions()">info</button>
         <button id="btn-other-ports" onclick="togglePorts()">other ports</button>
+        <button id="btn-versions" onclick="toggleVersions()">versions</button>
         <button id="btn-export-save" onclick="exportSave()">backup save</button>
         <button id="btn-import-save" onclick="document.getElementById('file-input').click()">load save</button>
         <button id="btn-touch">toggle touch</button>
@@ -218,6 +219,39 @@
               </details>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- Versions pop-up: the other builds of Super Mario 64 on this site -->
+      <div id="versions-modal" class="modal" onclick="if (event.target === this) toggleVersions()">
+        <div class="modal-content versions-content" role="dialog" aria-labelledby="versions-title">
+          <span class="close-btn" onclick="toggleVersions()" aria-label="Close">&times;</span>
+          <h2 id="versions-title" class="versions-title">Versions</h2>
+          <div class="versions-grid">
+            <div class="version-card version-plus">
+              <div class="version-art" style="background-image: url('../images/rom-screen/bg-fire.jpg')">
+                <img src="../images/SM64Plus.png" alt="Super Mario 64 Plus" draggable="false">
+              </div>
+              <div class="version-head">
+                <h3>SM64 Plus</h3>
+                <span class="version-tag">Main port</span>
+              </div>
+              <p><a href="https://github.com/MorsGames/sm64plus" target="_blank" rel="noopener">Super Mario 64 Plus</a> by MorsGames: the full game with lots of optional upgrades, like 60 FPS, extra moves, a better camera and bonus modes, all picked in Settings. Unlocked by your own ROM.</p>
+              <a class="version-play" href=".././">Play SM64 Plus</a>
+            </div>
+            <div class="version-card version-old">
+              <div class="version-art" style="background-image: url('../images/rom-screen/bg-blur.jpg')">
+                <img src="../images/SuperMario64.png" alt="Super Mario 64" draggable="false">
+              </div>
+              <div class="version-head">
+                <h3>Old Version</h3>
+                <span class="version-tag">Normal PC port</span>
+              </div>
+              <p>The Super Mario 64 PC port running in your browser: what this site played before SM64 Plus. The original game with the PC port's smoother, sharper picture. Web build by <a href="https://augustberchelmann.com/mario/" target="_blank" rel="noopener">August Berchelmann</a>.</p>
+              <a class="version-play" href="../Old%20Stuff/">Play Old Version</a>
+            </div>
+          </div>
+          <p class="versions-note">All versions share the same save file, so your progress comes with you.</p>
         </div>
       </div>
 
@@ -1160,6 +1194,14 @@ selectControl(null);
         }
       };
 
+      // ----- Versions pop-up -----
+      function toggleVersions() {
+        var modal = document.getElementById('versions-modal');
+        var open = modal.style.display !== 'flex';
+        if (open) document.querySelectorAll('.modal').forEach(function(m) { if (m !== modal) m.style.display = 'none'; });
+        modal.style.display = open ? 'flex' : 'none';
+      }
+
       // Toggles the entire game-container so overlays stay visible in Fullscreen
       function toggleFullscreen() {
         var container = document.getElementById('game-container');
@@ -1185,7 +1227,7 @@ selectControl(null);
         var open = modal.style.display !== 'flex';
         modal.style.display = open ? 'flex' : 'none';
         document.querySelectorAll('.port-card.choosing').forEach(function(card) { card.classList.remove('choosing'); });
-        if (open) document.getElementById('controls-modal').style.display = 'none';
+        if (open) { document.getElementById('controls-modal').style.display = 'none'; document.getElementById('versions-modal').style.display = 'none'; }
       }
 
       document.querySelectorAll('.port-card').forEach(function(card) {
@@ -1205,7 +1247,7 @@ selectControl(null);
       function toggleInstructions() {
         var modal = document.getElementById('controls-modal');
         modal.style.display = (modal.style.display === 'flex') ? 'none' : 'flex';
-        if (modal.style.display === 'flex') document.getElementById('ports-modal').style.display = 'none';
+        if (modal.style.display === 'flex') { document.getElementById('ports-modal').style.display = 'none'; document.getElementById('versions-modal').style.display = 'none'; }
       }
 
       function exportSave() {

@@ -1697,3 +1697,130 @@ body.edit-mode-active .touch-button.layout-hidden {
 @media (prefers-reduced-motion: reduce) {
     .touch-button.layout-reset-flash { animation: none; }
 }
+
+/* ===== Versions pop-up ===== */
+#versions-modal .modal-content.versions-content {
+  width: auto;
+  max-width: min(94vw, 720px);
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  padding: 16px 20px 14px;
+  border-radius: 20px;
+  text-align: left;
+  animation: modal-pop 0.35s ease-out;
+  box-shadow: 0 12px 28px rgba(0, 174, 255, 0.28);
+}
+#versions-modal .close-btn { top: 8px; right: 16px; line-height: 1; padding: 4px; }
+.versions-title {
+  margin: 0 0 12px;
+  font-family: "Mario64DS", "Mario64", sans-serif;
+  font-size: clamp(20px, 3vmin + 10px, 28px);
+  font-weight: normal;
+  letter-spacing: 1px;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 2px 0 #000;
+}
+.versions-grid { display: flex; gap: 14px; }
+.version-card {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 14px 14px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 2px solid var(--v-accent);
+}
+/* Each card wears its own version's colors and background */
+.version-plus { --v-accent: #ff6a1a; --v-text: #ffc229; }
+.version-old { --v-accent: #00aeff; --v-text: #00e5ff; }
+.version-classic { --v-accent: #ffc20e; --v-text: #ffd84d; }
+
+/* The game's logo on that version's insert-screen background */
+.version-art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 96px;
+  margin: 0 -14px 2px;
+  background-size: cover;
+  background-position: center;
+  border-bottom: 2px solid var(--v-accent);
+}
+.version-art::before { /* soft shade so the logo stands out */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.05) 0%, rgba(0, 0, 0, 0.45) 100%);
+}
+.version-art img {
+  position: relative;
+  max-height: 78%;
+  max-width: 70%;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7));
+  transition: transform 0.25s ease;
+}
+.version-card:hover .version-art img { transform: scale(1.06); }
+/* Classic gets the four N64 colors along its picture */
+.version-classic .version-art { border-bottom: 0; box-shadow: inset 0 -4px 0 0 transparent; }
+.version-classic .version-art::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #e3262b 0 25%, #00a651 25% 50%, #1e64d2 50% 75%, #ffc20e 75% 100%);
+}
+
+.version-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.version-head h3 {
+  margin: 0;
+  font-family: "Mario64DS", "Mario64", sans-serif;
+  font-size: 20px;
+  font-weight: normal;
+  color: #fff;
+}
+.version-tag {
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--v-accent);
+  color: var(--v-text);
+  font-size: 12px;
+}
+.version-card p { margin: 0; font-size: 13px; line-height: 1.45; color: rgba(255, 255, 255, 0.85); }
+.version-card p a { color: var(--v-text); }
+.version-play {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 7px 18px;
+  border-radius: 999px;
+  border: 2px solid var(--v-accent);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 15px;
+  text-decoration: none;
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.version-play:hover, .version-play:focus-visible { background: var(--v-accent); color: #000; transform: scale(1.04); outline: none; }
+.versions-note { margin: 12px 0 0; font-size: 12px; color: rgba(255, 255, 255, 0.7); text-align: center; }
+
+@media (max-width: 600px) {
+  .versions-grid { flex-direction: column; }
+  .version-card { flex: 0 0 auto; } /* stacked: each card takes the height it needs */
+}
+@media (max-height: 500px) {
+  #versions-modal .modal-content.versions-content { padding: 10px 16px 10px; }
+  .versions-title { font-size: 19px; margin-bottom: 6px; }
+  .version-card { padding: 0 12px 10px; gap: 5px; }
+  .version-art { height: 62px; margin: 0 -12px 1px; }
+  .version-card p { font-size: 12px; line-height: 1.35; }
+  .version-head h3 { font-size: 17px; }
+  .version-play { padding: 5px 14px; font-size: 13px; }
+  .versions-note { margin-top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #versions-modal .modal-content.versions-content { animation: none; }
+  .version-art img { transition: none; }
+}
