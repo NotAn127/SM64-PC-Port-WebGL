@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 PC Web!🎩</title>
-    <link rel="stylesheet" href="style.css?v=25c0e95e56" />
+    <link rel="stylesheet" href="style.css?v=d411ea4941" />
     <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
   </head>
   <body>
@@ -120,6 +120,7 @@
                 <li><strong>B (Attack):</strong> ,</li>
                 <li><strong>Z (Crouch):</strong> K</li>
                 <li><strong>R (Camera):</strong> Shift</li>
+                <li><strong>L:</strong> . (period)</li>
                 <li><strong>Start:</strong> Space</li>
                 <li><strong>C-Buttons:</strong> Arrow Keys</li>
               </ul>
@@ -306,6 +307,9 @@
           </div>
         </div>
 
+        <!-- L shoulder button (top-left, above the joystick) -->
+        <button id="touch-l" class="t-btn touch-button action-l" data-key="Period"></button>
+
         <div id="touch-actions">
           <!-- R & Start Buttons -->
           <button id="touch-r" class="t-btn touch-button action-r" data-key="ShiftRight"></button>
@@ -414,7 +418,7 @@ let selectedControl = null; // button being resized on its own (null = all butto
 
 const CONTROL_NAMES = {
     'joystick-container': 'Joystick', 'touch-a': 'A button', 'touch-b': 'B button',
-    'touch-z': 'Z button', 'touch-r': 'R button', 'touch-start': 'Start button',
+    'touch-z': 'Z button', 'touch-r': 'R button', 'touch-l': 'L button', 'touch-start': 'Start button',
     'touch-c-up': 'C Up', 'touch-c-down': 'C Down', 'touch-c-left': 'C Left', 'touch-c-right': 'C Right',
     'camstick-container': 'Camera stick'
 };

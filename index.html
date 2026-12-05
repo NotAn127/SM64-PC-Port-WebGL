@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
-    <link rel="stylesheet" href="style.css?v=06f4380d3c" />
+    <link rel="stylesheet" href="style.css?v=b20841accd" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <!-- Add to Home Screen: opens full screen like an app (Android and iPhone) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -383,6 +383,9 @@
           </div>
         </div>
 
+        <!-- L shoulder button (top-left, above the joystick) -->
+        <button id="touch-l" class="t-btn touch-button action-l" data-key="KeyC"></button>
+
         <div id="touch-actions">
           <!-- R & Start Buttons -->
           <button id="touch-r" class="t-btn touch-button action-r" data-key="ShiftRight"></button>
@@ -491,7 +494,7 @@ let selectedControl = null; // button being resized on its own (null = all butto
 
 const CONTROL_NAMES = {
     'joystick-container': 'Joystick', 'touch-a': 'A button', 'touch-b': 'B button',
-    'touch-z': 'Z button', 'touch-r': 'R button', 'touch-start': 'Start button',
+    'touch-z': 'Z button', 'touch-r': 'R button', 'touch-l': 'L button', 'touch-start': 'Start button',
     'touch-c-up': 'C Up', 'touch-c-down': 'C Down', 'touch-c-left': 'C Left', 'touch-c-right': 'C Right',
     'camstick-container': 'Camera stick'
 };

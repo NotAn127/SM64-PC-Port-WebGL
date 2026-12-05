@@ -2316,3 +2316,15 @@ body.edit-mode-active #camstick-base.has-deadzone::before { opacity: 1; }
         animation: none;
     }
 }
+
+/* L shoulder button: top-left, above the joystick (like R on the right) */
+.action-l {
+  left: 50px;
+  bottom: 200px;
+  width: 70px;
+  height: 40px;
+  border-radius: 10px 10px 8px 8px;
+  --btn-light: rgba(155, 155, 160, 0.92); --btn-base: rgba(85, 85, 92, 0.85);
+  --btn-dark: rgba(45, 45, 50, 0.88); --btn-glow: rgba(210, 210, 220, 0.85);
+  --btn-label: "L"; --btn-font: 18px;
+}
