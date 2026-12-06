@@ -9,14 +9,14 @@ Nintendo please don't sue me😬
 
 Enjoy it while you can, probably lmao so idk
 
-This one has more features than the dodo websites you see from other people, it also has mobile support with touch controls and customization for it too, I did have to use ai to change the website and to make the plus version and fixed a few issues that were there along the way so have fun
+This one has more features than the dodo websites you see from other people, it also has mobile support with touch controls and customization for it too, I did have to use ai to change the website and to make the plus version and fixed a few issues that were there along the way so have 
 
-these are old screenshot down below 
+<img src="images/SM64Plus.png" alt="Alt text" title="Optional title" width="250" height="100">
 
-<img src="screenshots/1.png" alt="Alt text" title="Menu">
-<img src="screenshots/2.png" alt="Alt text" title="OtherMenu">
-<img src="screenshots/3.png" alt="Alt text" title="Gameplay">
-<img src="screenshots/4.png" alt="Alt text" title="OptionsPcPort">
+<img src="images/plus1.png" alt="Alt text" title="Menu">
+<img src="images/plus2.png" alt="Alt text" title="OtherMenu">
+<img src="images/plus3.png" alt="Alt text" title="Gameplay">
+<img src="images/plus4.png" alt="Alt text" title="OptionsPcPort">
 
 ## Now running Super Mario 64 Plus
 
