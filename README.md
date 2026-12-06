@@ -11,7 +11,7 @@ Enjoy it while you can, probably lmao so idk
 
 This one has more features than the dodo websites you see from other people, it also has mobile support with touch controls and customization for it too, I did have to use ai to change the website and to make the plus version and fixed a few issues that were there along the way so have 
 
-<img src="images/SM64Plus.png" alt="Alt text" title="Optional title" width="250" height="100">
+<img src="images/SM64Plus.png" alt="Alt text" title="Optional title" width="250" height="150">
 
 <img src="images/rom-screen/plus1.jpg" alt="Alt text" title="Menu">
 <img src="images/rom-screen/plus2.jpg" alt="Alt text" title="OtherMenu">
