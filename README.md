@@ -13,10 +13,10 @@ This one has more features than the dodo websites you see from other people, it 
 
 <img src="images/SM64Plus.png" alt="Alt text" title="Optional title" width="250" height="100">
 
-<img src="images/rom-screen/plus1.png" alt="Alt text" title="Menu">
-<img src="images/rom-screen/plus2.png" alt="Alt text" title="OtherMenu">
-<img src="images/rom-screen/plus3.png" alt="Alt text" title="Gameplay">
-<img src="images/rom-screen/plus4.png" alt="Alt text" title="OptionsPcPort">
+<img src="images/rom-screen/plus1.jpg" alt="Alt text" title="Menu">
+<img src="images/rom-screen/plus2.jpg" alt="Alt text" title="OtherMenu">
+<img src="images/rom-screen/plus3.jpg" alt="Alt text" title="Gameplay">
+<img src="images/rom-screen/plus4.jpg" alt="Alt text" title="OptionsPcPort">
 
 ## Now running Super Mario 64 Plus
 
