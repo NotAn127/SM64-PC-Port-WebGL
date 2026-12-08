@@ -343,7 +343,12 @@ I18N.fr = {
     "This website": "Ce site",
     "Web version, site, themes, accessibility and translations.": "Version web, site, thèmes, accessibilité et traductions.",
     "Website": "Site web",
-    "Super Mario 64 is © Nintendo. This is a fan project, not affiliated with or endorsed by Nintendo.": "Super Mario 64 est © Nintendo. Ceci est un projet de fans, sans lien ni approbation de Nintendo."
+    "Super Mario 64 is © Nintendo. This is a fan project, not affiliated with or endorsed by Nintendo.": "Super Mario 64 est © Nintendo. Ceci est un projet de fans, sans lien ni approbation de Nintendo.",
+    "Modern Glassmorphic N64 UI": "Interface N64 moderne en verre",
+    "Frosted glass, a floating pill toolbar and N64 colors. By mrcuriousmind3-web.": "Verre givré, une barre flottante en forme de pilule et les couleurs N64. Par mrcuriousmind3-web.",
+    "Glassmorphic N64 theme": "Thème N64 en verre",
+    "The Modern Glassmorphic N64 UI theme.": "Le thème Interface N64 moderne en verre.",
+    "Where you are playing": "Où vous jouez"
   },
   patterns: [
     [/^Loading\.\.\. (\d+)%$/, function (m, a) { return 'Chargement... ' + a + ' %'; }],

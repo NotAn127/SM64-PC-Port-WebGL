@@ -3,16 +3,38 @@
   'use strict';
   var GH = 'https://github.com/';
   var CREDITS = [
-    { name: 'Super Mario 64 Plus', who: 'MorsGames', what: 'The enhanced game the main port runs.', link: GH + 'MorsGames/sm64plus', site: 'GitHub' },
-    { name: 'SM64 Plus Launcher', who: 'MorsGames', what: 'Settings options and descriptions.', link: GH + 'MorsGames/sm64plus-launcher', site: 'GitHub' },
-    { name: 'Super Mario 64 decompilation', who: 'n64decomp', what: 'The source code everything here is built from.', link: GH + 'n64decomp/sm64', site: 'GitHub' },
-    { name: 'sm64-port', who: 'sm64-port team', what: 'The PC port that SM64 Plus is based on.', link: GH + 'sm64-port/sm64-port', site: 'GitHub' },
+    { name: 'This website', who: 'NotAn127 & Claude (Anthropic)', what: 'Web version, site, themes, accessibility and translations.', link: GH + 'NotAn127/SM64-PC-Port-WebGL', site: 'GitHub', gh: 'NotAn127', star: true },
+    { name: 'Super Mario 64 Plus', who: 'MorsGames', what: 'The enhanced game the main port runs.', link: GH + 'MorsGames/sm64plus', site: 'GitHub', gh: 'MorsGames' },
+    { name: 'SM64 Plus Launcher', who: 'MorsGames', what: 'Settings options and descriptions.', link: GH + 'MorsGames/sm64plus-launcher', site: 'GitHub', gh: 'MorsGames' },
+    { name: 'Super Mario 64 decompilation', who: 'n64decomp', what: 'The source code everything here is built from.', link: GH + 'n64decomp/sm64', site: 'GitHub', gh: 'n64decomp' },
+    { name: 'sm64-port', who: 'sm64-port team', what: 'The PC port that SM64 Plus is based on.', link: GH + 'sm64-port/sm64-port', site: 'GitHub', gh: 'sm64-port' },
     { name: 'PC Port Web', who: 'August Berchelmann', what: 'The web build of the PC port.', link: 'https://augustberchelmann.com/mario/', site: 'Website' },
     { name: 'Classic', who: 'froggi', what: 'The 2020 browser version of Super Mario 64.' },
-    { name: 'sm64-binds', who: 'Gumbo64', what: 'The idea of unlocking the game with your own ROM.', link: GH + 'Gumbo64/sm64-binds', site: 'GitHub' },
-    { name: 'qrcode-generator', who: 'Kazuhiko Arase', what: 'QR codes for moving saves and settings (MIT).', link: GH + 'kazuhikoarase/qrcode-generator', site: 'GitHub' },
-    { name: 'This website', who: 'NotAn127 & Claude (Anthropic)', what: 'Web version, site, themes, accessibility and translations.', link: GH + 'NotAn127/SM64-PC-Port-WebGL', site: 'GitHub', star: true }
+    { name: 'sm64-binds', who: 'Gumbo64', what: 'The idea of unlocking the game with your own ROM.', link: GH + 'Gumbo64/sm64-binds', site: 'GitHub', gh: 'Gumbo64' },
+    { name: 'qrcode-generator', who: 'Kazuhiko Arase', what: 'QR codes for moving saves and settings (MIT).', link: GH + 'kazuhikoarase/qrcode-generator', site: 'GitHub', gh: 'kazuhikoarase' },
+    { name: 'Glassmorphic N64 theme', who: 'mrcuriousmind3-web', what: 'The Modern Glassmorphic N64 UI theme.', link: GH + 'mrcuriousmind3-web/SM64-PC-Port-WebGL', site: 'GitHub', gh: 'mrcuriousmind3-web' }
   ];
+
+  // Where the game is being played, shown as a small badge
+  function platformLabel() {
+    var ua = navigator.userAgent || '';
+    var app = (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches)) || navigator.standalone === true;
+    var where;
+    if (/Electron/.test(ua)) where = 'Desktop app';
+    else if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) where = 'Android app';
+    else if (/Xbox/.test(ua)) where = 'Xbox';
+    else if (/SMART-TV|SmartTV|Tizen|Web0S|webOS.*TV|AFT[A-Z]|CrKey|BRAVIA|Android TV|GoogleTV/i.test(ua)) where = 'TV';
+    else if (/PlayStation/.test(ua)) where = 'PlayStation';
+    else if (/iPhone|iPod/.test(ua)) where = 'iPhone';
+    else if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) where = 'iPad';
+    else if (/Android/.test(ua)) where = /Mobile/.test(ua) ? 'Android phone' : 'Android tablet';
+    else if (/CrOS/.test(ua)) where = 'Chromebook';
+    else if (/Windows/.test(ua)) where = 'Windows';
+    else if (/Macintosh/.test(ua)) where = 'Mac';
+    else if (/Linux/.test(ua)) where = 'Linux';
+    else where = 'Browser';
+    return '\u25CF ' + where + (app ? ' \u00b7 home screen app' : ' \u00b7 browser');
+  }
 
   function build() {
     if (document.getElementById('credits-modal')) return;
@@ -25,18 +47,30 @@
       '<h2 id="credits-title">Credits</h2>' +
       '<p class="credits-lead">Thanks to everyone whose work makes this possible.</p>' +
       '<ul class="credits-list"></ul>' +
-      '<p class="credits-note">Super Mario 64 is © Nintendo. This is a fan project, not affiliated with or endorsed by Nintendo.</p></div>';
+      '<div class="credits-foot"><span class="credits-note">Super Mario 64 is © Nintendo. This is a fan project, not affiliated with or endorsed by Nintendo.</span>' +
+      '<span class="credits-badge platform-badge no-translate" title="Where you are playing"></span></div></div>';
     modal.querySelector('.close-btn').addEventListener('click', function () { window.toggleCredits(); });
     var list = modal.querySelector('.credits-list');
     CREDITS.forEach(function (c) {
       var li = document.createElement('li');
       li.className = 'credit' + (c.star ? ' credit-star' : '');
+      // Their GitHub picture, or their initials when there isn't one (or while offline)
+      var pic = document.createElement('span');
+      pic.className = 'credit-pic no-translate';
+      var initials = c.who.replace(/\(.*?\)/g, '').split(/[\s&-]+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join('');
+      pic.textContent = initials;
+      if (c.gh) {
+        var img = new Image();
+        img.alt = '';
+        img.loading = 'lazy';
+        img.referrerPolicy = 'no-referrer';
+        img.onload = function () { pic.textContent = ''; pic.appendChild(img); pic.classList.add('has-img'); };
+        img.src = 'https://github.com/' + c.gh + '.png?size=120';
+      }
       var name = document.createElement('span'); name.className = 'credit-name'; name.textContent = c.name;
       var who = document.createElement('span'); who.className = 'credit-who no-translate'; who.textContent = c.who;
       var what = document.createElement('span'); what.className = 'credit-what'; what.textContent = c.what;
-      var text = document.createElement('span'); text.className = 'credit-text';
-      text.appendChild(name); text.appendChild(who); text.appendChild(what);
-      li.appendChild(text);
+      li.appendChild(pic); li.appendChild(name); li.appendChild(who); li.appendChild(what);
       if (c.link) {
         var a = document.createElement('a');
         a.className = 'credit-link'; a.href = c.link; a.target = '_blank'; a.rel = 'noopener';
@@ -45,8 +79,19 @@
       }
       list.appendChild(li);
     });
+    modal.querySelector('.credits-badge').textContent = platformLabel();
     document.body.appendChild(modal);
   }
+
+  // A small platform badge on the insert screen (shown by the Glassmorphic N64 theme)
+  document.addEventListener('DOMContentLoaded', function () {
+    var ui = document.getElementById('rom-ui');
+    if (!ui || ui.querySelector('.rom-platform-badge')) return;
+    var badge = document.createElement('span');
+    badge.className = 'platform-badge rom-platform-badge no-translate';
+    badge.textContent = platformLabel();
+    ui.insertBefore(badge, ui.firstChild);
+  });
 
   window.toggleCredits = function () {
     build();

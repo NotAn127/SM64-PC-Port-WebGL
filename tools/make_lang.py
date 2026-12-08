@@ -374,6 +374,11 @@ T = [
 ("Web version, site, themes, accessibility and translations.", "Versión web, sitio, temas, accesibilidad y traducciones.", "Versão web, site, temas, acessibilidade e traduções.", "Version web, site, thèmes, accessibilité et traductions."),
 ("Website", "Sitio web", "Site", "Site web"),
 ("Super Mario 64 is © Nintendo. This is a fan project, not affiliated with or endorsed by Nintendo.", "Super Mario 64 es © Nintendo. Es un proyecto de fans, sin relación ni respaldo de Nintendo.", "Super Mario 64 é © Nintendo. Este é um projeto de fãs, sem vínculo ou apoio da Nintendo.", "Super Mario 64 est © Nintendo. Ceci est un projet de fans, sans lien ni approbation de Nintendo."),
+("Modern Glassmorphic N64 UI", "Interfaz N64 moderna de cristal", "Interface N64 moderna de vidro", "Interface N64 moderne en verre"),
+("Frosted glass, a floating pill toolbar and N64 colors. By mrcuriousmind3-web.", "Cristal esmerilado, una barra flotante en forma de píldora y colores de N64. Por mrcuriousmind3-web.", "Vidro fosco, uma barra flutuante em formato de pílula e cores de N64. Por mrcuriousmind3-web.", "Verre givré, une barre flottante en forme de pilule et les couleurs N64. Par mrcuriousmind3-web."),
+("Glassmorphic N64 theme", "Tema N64 de cristal", "Tema N64 de vidro", "Thème N64 en verre"),
+("The Modern Glassmorphic N64 UI theme.", "El tema Interfaz N64 moderna de cristal.", "O tema Interface N64 moderna de vidro.", "Le thème Interface N64 moderne en verre."),
+("Where you are playing", "Dónde estás jugando", "Onde você está jogando", "Où vous jouez"),
 ]
 
 PATTERNS = {

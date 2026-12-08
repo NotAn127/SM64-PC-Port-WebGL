@@ -23,7 +23,7 @@
           // this device can't show it well.
           var theme = localStorage.getItem('site_theme') || 'fire';
           window.themeSupported = function(id) {
-            if (id !== 'glass' && id !== 'fluent') return true;
+            if (id !== 'glass' && id !== 'fluent' && id !== 'glassn64') return true;
             var blur = window.CSS && CSS.supports && (CSS.supports('backdrop-filter', 'blur(2px)') || CSS.supports('-webkit-backdrop-filter', 'blur(2px)'));
             var weak = (navigator.deviceMemory && navigator.deviceMemory < 4) ||
                        /Xbox|SMART-TV|SmartTV|Tizen|Web0S|webOS.*TV|AFT[A-Z]|CrKey|PlayStation|BRAVIA|Android TV|GoogleTV/i.test(ua);
@@ -39,10 +39,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
-    <link rel="stylesheet" href="style.css?v=e8d707fbbb" />
-    <script>window.I18N_VERSION = '5ebd86c580';</script>
+    <link rel="stylesheet" href="style.css?v=2983eb8841" />
+    <script>window.I18N_VERSION = 'da5ae1b75b';</script>
     <script src="libs/i18n.js?v=320c1064a0" defer></script>
-    <link rel="stylesheet" href="themes.css?v=7e7f530450" />
+    <link rel="stylesheet" href="themes.css?v=e59dfdf56d" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <!-- Add to Home Screen: opens full screen like an app (Android and iPhone) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -3238,7 +3238,8 @@ selectControl(null);
           'An FPS counter you can turn on in Settings > Accessibility.',
           'Swipe on the right side of the screen to look around (touch).',
           'Controller rumble, and a battery saver that offers 30 FPS when your battery is low.',
-          'The site now speaks Español, Português and Français: pick one in Settings > Accessibility (the game itself stays in English).'
+          'The site now speaks Español, Português and Français: pick one in Settings > Accessibility (the game itself stays in English).',
+          'New theme: Modern Glassmorphic N64 UI by mrcuriousmind3-web. And a credits button at the end of the top bar.'
         ] },
         { id: 3, when: 'December 2026', items: [
           'A message tells you when there\'s a new version of the site, with a one-tap reload.',
@@ -3377,7 +3378,8 @@ selectControl(null);
         { id: 'oled', name: 'Dark (OLED)', desc: 'Pure black and thin lines. Easy on OLED batteries.' },
         { id: 'light', name: 'Light', desc: 'Bright windows with dark text.' },
         { id: 'retro', name: 'Retro 64', desc: 'Grey plastic and colorful buttons.' },
-        { id: 'neon', name: 'Neon', desc: 'Dark with glowing outlines.' }
+        { id: 'neon', name: 'Neon', desc: 'Dark with glowing outlines.' },
+        { id: 'glassn64', name: 'Modern Glassmorphic N64 UI', desc: 'Frosted glass, a floating pill toolbar and N64 colors. By mrcuriousmind3-web.' }
       ];
       function currentTheme() { return document.documentElement.getAttribute('data-theme') || 'fire'; }
       function setTheme(id) {
@@ -3386,7 +3388,7 @@ selectControl(null);
         else { root.setAttribute('data-theme', id); root.classList.add('themed'); }
         try { localStorage.setItem('site_theme', id); } catch (e) {}
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.content = { fire: '#1a0400', light: '#f6f7f9', material: '#211f26', fluent: '#202020', retro: '#2c2c32', neon: '#0a0416' }[id] || '#000000';
+        if (meta) meta.content = { fire: '#1a0400', light: '#f6f7f9', material: '#211f26', fluent: '#202020', retro: '#2c2c32', neon: '#0a0416', glassn64: '#0b0e16' }[id] || '#000000';
         renderThemes();
       }
       function renderThemes() {
@@ -4513,7 +4515,7 @@ selectControl(null);
     <script>
     </script>
     <script src="libs/swipe-look.js?v=09e8990c63"></script>
-    <script src="libs/credits.js?v=b3f4fe3386"></script>
+    <script src="libs/credits.js?v=d29e610c86"></script>
     <script src="libs/update-check.js?v=0f955224b6"></script>
   </body>
 </html>

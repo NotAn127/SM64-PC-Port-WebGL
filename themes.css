@@ -221,3 +221,81 @@ html.themed .credit-star { border-color: var(--t-accent) !important; }
 html.themed .credit-who { color: var(--t-accent) !important; }
 html.themed .credit-link { color: var(--t-text) !important; }
 html.themed #toolbar #btn-credits { border-radius: var(--t-btn-radius) !important; }
+
+/* ==========================================================================
+   Modern Glassmorphic N64 UI
+   Theme design by mrcuriousmind3-web (github.com/mrcuriousmind3-web/SM64-PC-Port-WebGL):
+   frosted glass, a floating pill toolbar, refreshed windows, smooth motion and a
+   platform badge, in N64 red, gold, blue and green.
+   ========================================================================== */
+html[data-theme="glassn64"], .theme-card[data-preview="glassn64"] {
+  --t-panel: rgba(12, 15, 24, 0.9); --t-card: rgba(255, 255, 255, 0.045); --t-card-strong: rgba(255, 255, 255, 0.12);
+  --t-border: 1px solid rgba(255, 255, 255, 0.12); --t-text: #f3f6fc; --t-muted: rgba(226, 232, 245, 0.72);
+  --t-accent: #fbd000; --t-accent-text: #1a1200; --t-btn: rgba(255, 255, 255, 0.06); --t-btn-text: #f3f6fc;
+  --t-btn-border: 1px solid rgba(255, 255, 255, 0.12); --t-radius: 22px; --t-btn-radius: 999px;
+  --t-shadow: 0 28px 80px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --t-blur: blur(24px) saturate(150%); --t-heading: #ffffff; --t-glow: none;
+  --t-font: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+  --g64-red: #e52521; --g64-gold: #fbd000; --g64-blue: #049cd8; --g64-green: #43b047;
+}
+.theme-card[data-preview="glassn64"] .theme-preview { background: radial-gradient(circle at 25% 25%, rgba(229, 37, 33, 0.55), transparent 55%), radial-gradient(circle at 80% 80%, rgba(4, 156, 216, 0.55), transparent 55%), #0b0e16; }
+.theme-card[data-preview="glassn64"] .tp-window { border-top: 1px solid rgba(255, 255, 255, 0.35); }
+.theme-card[data-preview="glassn64"] .tp-btn { background: linear-gradient(135deg, #e52521, #ff5a1f); }
+
+/* Floating pill toolbar */
+html[data-theme="glassn64"] #toolbar {
+  background: rgba(14, 17, 26, 0.82) !important; border: 1px solid rgba(255, 255, 255, 0.12) !important; border-radius: 999px !important;
+  padding: 5px 8px !important; gap: 4px !important; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+}
+html[data-theme="glassn64"] #toolbar > button:not(#toolbar-toggle):not(#btn-credits) {
+  background: rgba(255, 255, 255, 0.05) !important; border: 1px solid transparent !important; font-weight: 600 !important;
+  text-transform: capitalize; -webkit-backdrop-filter: none; backdrop-filter: none;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease !important;
+}
+html[data-theme="glassn64"] #toolbar > button:not(#toolbar-toggle):hover { background: rgba(255, 255, 255, 0.14) !important; border-color: rgba(255, 255, 255, 0.24) !important; transform: translateY(-1px); }
+html[data-theme="glassn64"] #toolbar > button:not(#toolbar-toggle):active { transform: scale(0.97); }
+
+/* Refreshed windows: blurred backdrop, soft top light, round close button */
+html[data-theme="glassn64"] .modal { background: rgba(4, 6, 12, 0.6) !important; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+html[data-theme="glassn64"] .modal .modal-content { border-top: 1px solid rgba(255, 255, 255, 0.22) !important; }
+html[data-theme="glassn64"] .modal .close-btn {
+  display: inline-flex !important; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); font-size: 20px !important; line-height: 1 !important;
+  transition: background 0.16s ease, transform 0.2s ease, border-color 0.16s ease;
+}
+html[data-theme="glassn64"] .modal .close-btn:hover { background: rgba(229, 37, 33, 0.35); border-color: rgba(229, 37, 33, 0.6); transform: rotate(90deg); }
+html[data-theme="glassn64"] h2, html[data-theme="glassn64"] .settings-title {
+  background: linear-gradient(90deg, #ffffff, #fbd000); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+html[data-theme="glassn64"] .setting-row, html[data-theme="glassn64"] .instruction-box, html[data-theme="glassn64"] .version-card,
+html[data-theme="glassn64"] .save-file, html[data-theme="glassn64"] .credit { border-radius: 14px !important; }
+html[data-theme="glassn64"] .credit { transition: transform 0.18s ease, border-color 0.18s ease; }
+html[data-theme="glassn64"] .credit:hover { border-color: rgba(251, 208, 0, 0.45) !important; }
+html[data-theme="glassn64"] .credit-star { background: linear-gradient(135deg, rgba(229, 37, 33, 0.16), rgba(251, 208, 0, 0.08)) !important; }
+html[data-theme="glassn64"] #settings-save:not(:disabled), html[data-theme="glassn64"] .news-ok, html[data-theme="glassn64"] #news-notice-read {
+  background: linear-gradient(135deg, #e52521, #ff5a1f) !important; color: #fff !important; border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+/* Smooth motion on buttons and cards */
+html[data-theme="glassn64"] .modal button:not(.close-btn), html[data-theme="glassn64"] .theme-card { transition: transform 0.16s ease, filter 0.16s ease, background 0.16s ease; }
+html[data-theme="glassn64"] .modal button:not(.close-btn):not([role="tab"]):hover { transform: translateY(-1px); }
+
+/* Insert-ROM and loading screens */
+html[data-theme="glassn64"] #rom-ui {
+  background: rgba(14, 17, 26, 0.82) !important; border: 1px solid rgba(255, 255, 255, 0.12) !important; border-top-color: rgba(255, 255, 255, 0.22) !important;
+  border-radius: 24px !important; padding: 22px 26px !important; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%);
+}
+html[data-theme="glassn64"] #rom-insert-btn {
+  background: linear-gradient(135deg, #e52521, #ff5a1f) !important; border: 1px solid rgba(255, 255, 255, 0.25) !important; border-radius: 14px !important;
+  box-shadow: 0 10px 28px rgba(229, 37, 33, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important; transition: transform 0.16s ease, filter 0.2s ease !important;
+}
+html[data-theme="glassn64"] #rom-insert-btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+html[data-theme="glassn64"] .rom-chip { background: rgba(255, 255, 255, 0.08) !important; border: 1px solid rgba(255, 255, 255, 0.12) !important; }
+html[data-theme="glassn64"] #loading-bar { background: linear-gradient(90deg, #e52521, #ff7b00, #fbd000) !important; box-shadow: 0 0 18px rgba(251, 208, 0, 0.35) !important; }
+
+/* Platform badge on the insert screen (this theme only) */
+.rom-platform-badge { display: none !important; }
+html[data-theme="glassn64"] .rom-platform-badge { display: inline-flex !important; margin: 0 auto 10px; }
+html[data-theme="glassn64"].reduce-motion .modal .modal-content, html[data-theme="glassn64"].lite-effects .modal .modal-content { background: rgba(12, 15, 24, 0.98) !important; }

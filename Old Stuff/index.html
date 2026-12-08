@@ -23,7 +23,7 @@
           // this device can't show it well.
           var theme = localStorage.getItem('site_theme') || 'fire';
           window.themeSupported = function(id) {
-            if (id !== 'glass' && id !== 'fluent') return true;
+            if (id !== 'glass' && id !== 'fluent' && id !== 'glassn64') return true;
             var blur = window.CSS && CSS.supports && (CSS.supports('backdrop-filter', 'blur(2px)') || CSS.supports('-webkit-backdrop-filter', 'blur(2px)'));
             var weak = (navigator.deviceMemory && navigator.deviceMemory < 4) ||
                        /Xbox|SMART-TV|SmartTV|Tizen|Web0S|webOS.*TV|AFT[A-Z]|CrKey|PlayStation|BRAVIA|Android TV|GoogleTV/i.test(ua);
@@ -38,11 +38,11 @@
     <meta name="site-build" content="__SITE_BUILD__" data-root="../">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 PC Web!🎩</title>
-    <link rel="stylesheet" href="style.css?v=17a938cdd3" />
-    <script>window.I18N_VERSION = '5ebd86c580';</script>
+    <link rel="stylesheet" href="style.css?v=514bcf1ca9" />
+    <script>window.I18N_VERSION = 'da5ae1b75b';</script>
     <script src="../libs/i18n.js?v=320c1064a0" defer></script>
-    <link rel="stylesheet" href="../themes.css?v=7e7f530450" />
-    <script src="../libs/site-extras.js?v=1df1117ad3" defer></script>
+    <link rel="stylesheet" href="../themes.css?v=e59dfdf56d" />
+    <script src="../libs/site-extras.js?v=a97249b3a7" defer></script>
     <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
   </head>
   <body>
@@ -2195,7 +2195,7 @@ selectControl(null);
     <script>
     </script>
     <script src="../libs/swipe-look.js?v=09e8990c63"></script>
-    <script src="../libs/credits.js?v=b3f4fe3386"></script>
+    <script src="../libs/credits.js?v=d29e610c86"></script>
     <script src="../libs/update-check.js?v=0f955224b6"></script>
   </body>
 </html>

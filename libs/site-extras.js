@@ -22,7 +22,8 @@
     { id: 'oled', name: 'Dark (OLED)', desc: 'Pure black and thin lines. Easy on OLED batteries.' },
     { id: 'light', name: 'Light', desc: 'Bright windows with dark text.' },
     { id: 'retro', name: 'Retro 64', desc: 'Grey plastic and colorful buttons.' },
-    { id: 'neon', name: 'Neon', desc: 'Dark with glowing outlines.' }
+    { id: 'neon', name: 'Neon', desc: 'Dark with glowing outlines.' },
+    { id: 'glassn64', name: 'Modern Glassmorphic N64 UI', desc: 'Frosted glass, a floating pill toolbar and N64 colors. By mrcuriousmind3-web.' }
   ];
   function currentTheme() { return root.getAttribute('data-theme') || 'fire'; }
   function setTheme(id) {

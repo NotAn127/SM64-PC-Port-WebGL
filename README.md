@@ -30,7 +30,7 @@ The site doesn't contain a playable copy of the game. The game and its textures 
 - Touch controls you can move and resize, with ready-made layouts (including left-handed), a camera stick, and vibration on Android.
 - A Settings window with everything from the SM64 Plus launcher, plus keyboard and controller mapping and texture packs.
 - An Accessibility tab with bigger text, plain font, reduce motion, auto-pause, an FPS counter, brightness and color filters, tap-to-hold buttons and easier-play options.
-- Eight themes (Fire, Glass, Material, Fluent, Dark, Light, Retro 64, Neon) from the themes button. Themes a device can't run smoothly are hidden.
+- Nine themes (Fire, Glass, Material, Fluent, Dark, Light, Retro 64, Neon and Modern Glassmorphic N64 UI) from the themes button. Themes a device can't run smoothly are hidden.
 - Swipe to look around on touch screens, controller rumble, a battery saver, and the site in English, Español, Português and Français (`tools/make_lang.py` holds the translations; the game itself stays in English).
 - A save window with a star checklist, automatic save history, backups, and a QR code to move saves or settings to another device.
 - Menus you can use with a controller, keyboard shortcuts on computers, automatic performance help, a "new version" message and a "What's new" list.
@@ -84,6 +84,7 @@ Both work with a Super Mario 64 ROM from any region, and share the themes, acces
 - **PC Port Web:** the web build of the PC port by [August Berchelmann](https://augustberchelmann.com/mario/).
 - **Classic:** froggi's browser version of Super Mario 64 (2020).
 - The idea of locking the build with the ROM comes from [sm64-binds](https://github.com/Gumbo64/sm64-binds).
+- **Modern Glassmorphic N64 UI** theme (frosted glass, floating pill toolbar, refreshed windows, smooth animations and the platform badge) designed by [mrcuriousmind3-web](https://github.com/mrcuriousmind3-web/SM64-PC-Port-WebGL).
 - QR codes: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT), in `libs/qrcode.js`.
 - Other Ports links to Super Oliver 64 by [Oliver Sauter](https://olivers.tools) and [ShipWeb](https://github.com/samfisher753/ShipWeb) by samfisher753, built on [Ship of Harkinian](https://github.com/HarbourMasters/Shipwright) by HarbourMasters.
 - Web version, site, themes, accessibility and translations by NotAn127 and Claude (Anthropic).
