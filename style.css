@@ -2816,3 +2816,33 @@ html.device-mobile:not(.touch-forced) .desktop-only { display: none; }
 /* Short note for shortcuts (mute) */
 #flash-note { position: fixed; z-index: 25000; left: 50%; top: 42%; transform: translate(-50%, -50%) scale(0.92); padding: 10px 22px; border-radius: 14px; background: rgba(20, 4, 0, 0.88); border: 1px solid rgba(255, 194, 41, 0.6); color: #ffe0c2; font-size: 18px; pointer-events: none; opacity: 0; transition: opacity 0.2s ease, transform 0.2s ease; }
 #flash-note.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+/* ----- Accessibility ----- */
+.acc-section { margin: 14px 0 2px; padding-bottom: 4px; border-bottom: 1px solid rgba(255, 194, 41, 0.3); font-size: 15px; letter-spacing: 0.04em; color: #ffc229; }
+.acc-section:first-child { margin-top: 2px; }
+.acc-note { margin: 4px 0 6px !important; opacity: 0.85; }
+
+/* Reduce motion: no floating, drifting or sliding (the drifting pictures stand still) */
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+html.reduce-motion .rom-shot-track { animation: none !important; transform: translateX(calc(var(--lane-x, 0) * 1vw)); }
+html.reduce-motion .rom-shot { animation: none !important; opacity: 0.2; transform: rotate(var(--tilt)); }
+
+/* Plain font: the device's own font for the site (the game picture isn't affected) */
+html.plain-font body, html.plain-font body *:not(canvas), html.plain-font .t-btn::after {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  letter-spacing: normal !important;
+}
+
+/* High-contrast touch buttons */
+html.touch-contrast .t-btn::before { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #000, 0 3px 8px rgba(0, 0, 0, 0.6) !important; }
+html.touch-contrast .t-btn::after { text-shadow: 0 0 2px #000, 0 0 4px #000, 0 1px 0 #000 !important; font-weight: bold; }
+html.touch-contrast #joystick-base { box-shadow: inset 0 0 0 3px #fff, 0 0 0 2px #000 !important; background-color: rgba(0, 0, 0, 0.3) !important; }
+html.touch-contrast #joystick-knob { background-color: #fff !important; box-shadow: 0 0 0 2px #000 !important; }
+
+/* Tap to hold: a held button glows until it's tapped again */
+.t-btn.latched::before { filter: brightness(1.25); box-shadow: 0 0 0 3px #ffd84a, 0 0 14px 4px rgba(255, 216, 74, 0.75) !important; }

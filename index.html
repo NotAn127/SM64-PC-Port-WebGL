@@ -13,6 +13,14 @@
         var root = document.documentElement;
         root.classList.add(mobile ? 'device-mobile' : 'device-desktop');
         if (!mobile && forced) root.classList.add('touch-forced');
+        // Accessibility choices that change how the page looks (see Settings > Accessibility)
+        try {
+          var rm = localStorage.getItem('site_reduce_motion');
+          if (rm === '1' || (rm === null && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) root.classList.add('reduce-motion');
+          if (localStorage.getItem('site_plain_font') === '1') root.classList.add('plain-font');
+          var acc = JSON.parse(localStorage.getItem('sm64_access') || '{}');
+          if (acc.contrast) root.classList.add('touch-contrast');
+        } catch (e) {}
       })();
     </script>
     <meta charset="utf-8">
@@ -20,7 +28,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
-    <link rel="stylesheet" href="style.css?v=5f3ac8e63a" />
+    <link rel="stylesheet" href="style.css?v=e1a409f443" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <!-- Add to Home Screen: opens full screen like an app (Android and iPhone) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -434,6 +442,12 @@
       </div>
 
       <!-- Report pop-up: explains what reporting does before sending people to GitHub -->
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <filter id="cb-protan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0.4789 0.4769 0.0442 0 0  0.5973 -0.6887 1.0914 0 0  0 0 0 1 0"/></filter>
+        <filter id="cb-deutan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0.1628 0.7250 0.1122 0 0  0.4547 -0.6454 1.1907 0 0  0 0 0 1 0"/></filter>
+        <filter id="cb-tritan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.7412 -0.4072 0.6660 0 0  0.0751 0.5852 0.3397 0 0  0 0 1 0 0  0 0 0 1 0"/></filter>
+      </svg>
+
       <div id="news-modal" class="modal" onclick="if (event.target === this) toggleNews(false)">
         <div class="modal-content news-content" role="dialog" aria-labelledby="news-title">
           <span class="close-btn" onclick="toggleNews(false)">&times;</span>
@@ -1708,115 +1722,196 @@ selectControl(null);
           list.scrollTop = slideFrom ? 0 : keepScroll;
           return;
         }
-        cat.items.forEach(function(item, idx) {
+        cat.items.forEach(function(item) {
           if (WEB_HIDDEN_SETTINGS[item.k]) return;
-          var row = document.createElement('div');
-          row.className = 'setting-row' + (settingActive(cat, item) ? '' : ' inactive');
-          var id = 'set-' + item.k;
-          var head = document.createElement('div');
-          head.className = 'setting-head';
-          var label = document.createElement('label');
-          label.htmlFor = id;
-          label.textContent = item.n;
-          head.appendChild(label);
-
-          var value = getSetting(item), control;
-          if (item.t === 'bool') {
-            control = document.createElement('input');
-            control.type = 'checkbox';
-            control.className = 'setting-switch';
-            control.checked = value === 'true';
-            control.addEventListener('change', function() { setSetting(item, control.checked ? 'true' : 'false'); renderSettingsList(); });
-          } else if (item.t === 'choice') {
-            control = document.createElement('select');
-            var found = false;
-            item.c.forEach(function(opt) {
-              var o = document.createElement('option');
-              o.value = String(opt[0]);
-              o.textContent = opt[1];
-              if (Number(opt[0]) === Number(value)) { o.selected = true; found = true; }
-              control.appendChild(o);
-            });
-            if (!found) { // a value the list doesn't have: show it as it is
-              var o2 = document.createElement('option');
-              o2.value = value; o2.textContent = value; o2.selected = true;
-              control.appendChild(o2);
-            }
-            control.addEventListener('change', function() { setSetting(item, control.value); renderSettingsList(); });
-          } else if (item.t === 'pct' || item.t === 'num') {
-            var wrap = document.createElement('span');
-            wrap.className = 'setting-range';
-            control = document.createElement('input');
-            control.type = 'range';
-            var out = document.createElement('output');
-            if (item.t === 'pct') {
-              control.min = 0; control.max = 100; control.step = 5;
-              control.value = Math.round(Number(value) * 100);
-              out.textContent = control.value + '%';
-            } else {
-              control.min = item.r[0]; control.max = item.r[1]; control.step = item.r[2];
-              control.value = Number(value);
-              out.textContent = control.value;
-            }
-            control.addEventListener('input', function() {
-              if (item.t === 'pct') { out.textContent = control.value + '%'; setSetting(item, (control.value / 100).toFixed(6)); }
-              else { out.textContent = control.value; setSetting(item, item.int ? String(Math.round(control.value)) : Number(control.value).toFixed(6)); }
-            });
-            wrap.appendChild(control);
-            wrap.appendChild(out);
-            control.id = id;
-            head.appendChild(wrap);
-            control = null;
-          } else if (item.t === 'color') {
-            control = document.createElement('input');
-            control.type = 'color';
-            control.value = value;
-            control.addEventListener('input', function() { setSetting(item, control.value); });
-          }
-          if (control) { control.id = id; head.appendChild(control); }
-          row.appendChild(head);
-          var desc = document.createElement('p');
-          desc.className = 'setting-desc';
-          desc.textContent = item.d;
-          row.appendChild(desc);
-          list.appendChild(row);
+          list.appendChild(buildSettingRow(cat, item));
         });
         list.scrollTop = slideFrom ? 0 : keepScroll;
       }
 
-      // Accessibility: page options that apply right away (no restart, not part of settings.ini)
+      // One row of the Game Settings list (label, control, description)
+      function buildSettingRow(cat, item) {
+        var row = document.createElement('div');
+        row.className = 'setting-row' + (settingActive(cat, item) ? '' : ' inactive');
+        var id = 'set-' + item.k;
+        var head = document.createElement('div');
+        head.className = 'setting-head';
+        var label = document.createElement('label');
+        label.htmlFor = id;
+        label.textContent = item.n;
+        head.appendChild(label);
+
+        var value = getSetting(item), control;
+        if (item.t === 'bool') {
+          control = document.createElement('input');
+          control.type = 'checkbox';
+          control.className = 'setting-switch';
+          control.checked = value === 'true';
+          control.addEventListener('change', function() { setSetting(item, control.checked ? 'true' : 'false'); renderSettingsList(); });
+        } else if (item.t === 'choice') {
+          control = document.createElement('select');
+          var found = false;
+          item.c.forEach(function(opt) {
+            var o = document.createElement('option');
+            o.value = String(opt[0]);
+            o.textContent = opt[1];
+            if (Number(opt[0]) === Number(value)) { o.selected = true; found = true; }
+            control.appendChild(o);
+          });
+          if (!found) { // a value the list doesn't have: show it as it is
+            var o2 = document.createElement('option');
+            o2.value = value; o2.textContent = value; o2.selected = true;
+            control.appendChild(o2);
+          }
+          control.addEventListener('change', function() { setSetting(item, control.value); renderSettingsList(); });
+        } else if (item.t === 'pct' || item.t === 'num') {
+          var wrap = document.createElement('span');
+          wrap.className = 'setting-range';
+          control = document.createElement('input');
+          control.type = 'range';
+          var out = document.createElement('output');
+          if (item.t === 'pct') {
+            control.min = 0; control.max = 100; control.step = 5;
+            control.value = Math.round(Number(value) * 100);
+            out.textContent = control.value + '%';
+          } else {
+            control.min = item.r[0]; control.max = item.r[1]; control.step = item.r[2];
+            control.value = Number(value);
+            out.textContent = control.value;
+          }
+          control.addEventListener('input', function() {
+            if (item.t === 'pct') { out.textContent = control.value + '%'; setSetting(item, (control.value / 100).toFixed(6)); }
+            else { out.textContent = control.value; setSetting(item, item.int ? String(Math.round(control.value)) : Number(control.value).toFixed(6)); }
+          });
+          wrap.appendChild(control);
+          wrap.appendChild(out);
+          control.id = id;
+          head.appendChild(wrap);
+          control = null;
+        } else if (item.t === 'color') {
+          control = document.createElement('input');
+          control.type = 'color';
+          control.value = value;
+          control.addEventListener('input', function() { setSetting(item, control.value); });
+        }
+        if (control) { control.id = id; head.appendChild(control); }
+        row.appendChild(head);
+        var desc = document.createElement('p');
+        desc.className = 'setting-desc';
+        desc.textContent = item.d;
+        row.appendChild(desc);
+        return row;
+      }
+
+      // ----- Accessibility -----
+      // Page options (apply right away, kept in this browser) plus shortcuts to the game's own
+      // easier-play settings (those need Save & restart like any other game setting).
+      var access = { latch: {}, bigHit: false, contrast: false, brightness: 100, contrastLevel: 100, colorFilter: 'none' };
+      try { Object.assign(access, JSON.parse(localStorage.getItem('sm64_access') || '{}')); } catch (e) {}
+      function saveAccess() { try { localStorage.setItem('sm64_access', JSON.stringify(access)); } catch (e) {} }
+      function setPagePref(key, cls, on) {
+        document.documentElement.classList.toggle(cls, on);
+        try { localStorage.setItem(key, on ? '1' : '0'); } catch (e) {}
+      }
+      // Brightness, contrast and color filters on the game picture only
+      function applyScreenFilters() {
+        var c = document.getElementById('canvas');
+        if (!c) return;
+        var parts = [];
+        if (access.brightness !== 100) parts.push('brightness(' + access.brightness / 100 + ')');
+        if (access.contrastLevel !== 100) parts.push('contrast(' + access.contrastLevel / 100 + ')');
+        if (access.colorFilter !== 'none') parts.push('url(#cb-' + access.colorFilter + ')');
+        c.style.filter = parts.join(' ');
+      }
+      applyScreenFilters();
+      var LATCH_BUTTONS = [['KeyK', 'Z'], ['Comma', 'B'], ['KeyL', 'A']];
+
       function renderAccessibilityTab(list) {
-        var note = document.createElement('p');
-        note.className = 'setting-desc acc-note';
-        note.textContent = 'These change right away, no restart needed.';
-        list.appendChild(note);
-        [
-          { id: 'acc-big-ui', name: 'Bigger text', get: function() { return isBigUi(); }, set: function(on) { setBigUi(on); },
-            desc: 'Makes the windows, top bar and messages bigger and easier to read from a distance, like on a TV. Turns on by itself on Xbox and TV browsers.' },
-          { id: 'acc-auto-pause', name: 'Auto-pause', get: function() { return autoPause; }, set: function(on) { setAutoPause(on); },
-            desc: 'Pauses the game when you switch apps, lock the screen, or your controller disconnects. It only pauses where pressing Start would, so it never closes a pause menu that is already open.' }
-        ].forEach(function(opt) {
-          var row = document.createElement('div');
-          row.className = 'setting-row';
+        function section(title, note) {
+          var h = document.createElement('h4');
+          h.className = 'acc-section';
+          h.textContent = title;
+          list.appendChild(h);
+          if (note) { var p = document.createElement('p'); p.className = 'setting-desc acc-note'; p.textContent = note; list.appendChild(p); }
+        }
+        function row(id, name, desc, control) {
+          var r = document.createElement('div');
+          r.className = 'setting-row';
           var head = document.createElement('div');
           head.className = 'setting-head';
           var label = document.createElement('label');
-          label.htmlFor = opt.id;
-          label.textContent = opt.name;
-          var control = document.createElement('input');
-          control.type = 'checkbox';
-          control.className = 'setting-switch';
-          control.id = opt.id;
-          control.checked = opt.get();
-          control.addEventListener('change', function() { opt.set(control.checked); });
+          label.htmlFor = id;
+          label.textContent = name;
           head.appendChild(label);
           head.appendChild(control);
-          var desc = document.createElement('p');
-          desc.className = 'setting-desc';
-          desc.textContent = opt.desc;
-          row.appendChild(head);
-          row.appendChild(desc);
-          list.appendChild(row);
+          r.appendChild(head);
+          var d = document.createElement('p');
+          d.className = 'setting-desc';
+          d.textContent = desc;
+          r.appendChild(d);
+          list.appendChild(r);
+        }
+        function toggle(id, name, desc, get, set) {
+          var c = document.createElement('input');
+          c.type = 'checkbox'; c.className = 'setting-switch'; c.id = id; c.checked = !!get();
+          c.addEventListener('change', function() { set(c.checked); });
+          row(id, name, desc, c);
+        }
+        function slider(id, name, desc, min, max, step, get, set) {
+          var wrap = document.createElement('span');
+          wrap.className = 'setting-range';
+          var c = document.createElement('input');
+          c.type = 'range'; c.id = id; c.min = min; c.max = max; c.step = step; c.value = get();
+          var out = document.createElement('output');
+          out.textContent = c.value + '%';
+          c.addEventListener('input', function() { out.textContent = c.value + '%'; set(Number(c.value)); });
+          wrap.appendChild(c); wrap.appendChild(out);
+          row(id, name, desc, wrap);
+        }
+        function choice(id, name, desc, options, get, set) {
+          var c = document.createElement('select');
+          c.id = id;
+          options.forEach(function(o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; op.selected = o[0] === get(); c.appendChild(op); });
+          c.addEventListener('change', function() { set(c.value); });
+          row(id, name, desc, c);
+        }
+
+        section('Reading', 'These change right away, no restart needed.');
+        toggle('acc-big-ui', 'Bigger text', 'Makes the windows, top bar and messages bigger and easier to read from a distance, like on a TV. Turns on by itself on Xbox and TV browsers.',
+          function() { return isBigUi(); }, function(on) { setBigUi(on); });
+        toggle('acc-plain-font', 'Plain font', 'Uses your device\'s normal font for the site\'s menus and buttons instead of the Mario 64 style lettering. The game itself doesn\'t change.',
+          function() { return document.documentElement.classList.contains('plain-font'); }, function(on) { setPagePref('site_plain_font', 'plain-font', on); });
+        toggle('acc-reduce-motion', 'Reduce motion', 'Stops the floating windows, drifting pictures and sliding animations on the site. Starts on by itself if your device is set to reduce motion.',
+          function() { return document.documentElement.classList.contains('reduce-motion'); }, function(on) { setPagePref('site_reduce_motion', 'reduce-motion', on); });
+        toggle('acc-auto-pause', 'Auto-pause', 'Pauses the game when you switch apps, lock the screen, or your controller disconnects. It only pauses where pressing Start would, so it never closes a pause menu that is already open.',
+          function() { return autoPause; }, function(on) { setAutoPause(on); });
+
+        section('Screen', 'Changes how the game picture looks. Filters can slow down older phones a little.');
+        slider('acc-brightness', 'Brightness', 'Brightens dark places like caves and the haunted house (100% is normal).', 60, 160, 5,
+          function() { return access.brightness; }, function(v) { access.brightness = v; saveAccess(); applyScreenFilters(); });
+        slider('acc-contrast', 'Contrast', 'Makes things stand out more from the background (100% is normal).', 70, 150, 5,
+          function() { return access.contrastLevel; }, function(v) { access.contrastLevel = v; saveAccess(); applyScreenFilters(); });
+        choice('acc-color', 'Color filter', 'Shifts colors so the ones that are hard to tell apart become easier to see.',
+          [['none', 'Off'], ['protan', 'Red-weak (protanopia)'], ['deutan', 'Green-weak (deuteranopia)'], ['tritan', 'Blue-yellow (tritanopia)']],
+          function() { return access.colorFilter; }, function(v) { access.colorFilter = v; saveAccess(); applyScreenFilters(); });
+
+        section('Touch controls');
+        LATCH_BUTTONS.forEach(function(b) {
+          toggle('acc-latch-' + b[1].toLowerCase(), 'Tap to hold ' + b[1], 'Tap ' + b[1] + ' once to hold it down and tap again to let go, so you don\'t have to keep a finger on it.',
+            function() { return !!access.latch[b[0]]; },
+            function(on) { access.latch[b[0]] = on; if (!on) releaseLatch(b[0]); saveAccess(); });
+        });
+        toggle('acc-big-hit', 'Easier to press buttons', 'Counts taps that land just outside a button as pressing it, without making the buttons look bigger.',
+          function() { return access.bigHit; }, function(on) { access.bigHit = on; saveAccess(); });
+        toggle('acc-touch-contrast', 'High-contrast buttons', 'Gives the touch buttons and joystick bold outlines so they stand out on bright levels.',
+          function() { return access.contrast; }, function(on) { access.contrast = on; saveAccess(); document.documentElement.classList.toggle('touch-contrast', on); });
+
+        section('Easier game', 'These are SM64 Plus settings, so they apply after Save & restart.');
+        ['casual_mode', 'infinite_lives_mode', 'disable_fall_damage', 'skip_cutscenes'].forEach(function(k) {
+          for (var i = 0; i < PLUS_SETTINGS.length; i++) {
+            var cat = PLUS_SETTINGS[i];
+            for (var j = 0; j < cat.items.length; j++) if (cat.items[j].k === k) { list.appendChild(buildSettingRow(cat, cat.items[j])); return; }
+          }
         });
       }
 
@@ -2902,7 +2997,8 @@ selectControl(null);
       // Game settings (including button mapping), touch layout and page preferences, as a small
       // file or a link/QR code. The save and texture pack aren't included.
       var CFG_KEYS = ['sm64plus_settings', 'sm64_touch_style', 'sm64_touch_layout', 'sm64_volume', 'sm64_muted',
-                      'sm64_auto_pause', 'site_big_ui', 'sm64_toolbar_hidden', 'sm64_touch_on_pc'];
+                      'sm64_auto_pause', 'site_big_ui', 'sm64_toolbar_hidden', 'sm64_touch_on_pc',
+                      'sm64_access', 'site_reduce_motion', 'site_plain_font'];
       function collectConfig() {
         var data = {};
         CFG_KEYS.forEach(function(k) { try { var v = localStorage.getItem(k); if (v !== null) data[k] = v; } catch (e) {} });
@@ -2985,7 +3081,7 @@ selectControl(null);
           'A message tells you when there\'s a new version of the site, with a one-tap reload.',
           'Your saves are protected from being cleared when the device runs low on space (see info).',
           'Keyboard shortcuts on computers: F1 info, F2 settings, F3 save file, F4 full screen, F8 mute, Esc closes a window.',
-          'New Accessibility tab in Settings, with Bigger text and Auto-pause.'
+          'New Accessibility tab in Settings: bigger text, plain font, reduce motion, auto-pause, brightness and color filters, tap-to-hold and easier-to-press touch buttons, and the game\'s easier-play options in one place.'
         ] },
         { id: 2, when: 'December 2026', items: [
           'Star checklist: open "save file" and tap a file to see which stars it has in each course.',
@@ -3520,12 +3616,44 @@ selectControl(null);
       // interrupts a touch (notification, swipe gesture) or the app is backgrounded,
       // so no button stays "held" by accident
       function releaseAllTouchInput() {
+        latchedKeys = {};
+        document.querySelectorAll('.t-btn.latched').forEach(function(b) { b.classList.remove('latched'); });
         for (var key in heldTouchKeys) {
           heldTouchKeys[key] = 1;
           releaseTouchKey(key);
         }
         fingerOnButton = {};
         resetJoystick();
+      }
+
+      // Tap to hold: a latched button stays pressed until it's tapped again
+      var latchedKeys = {};
+      function isLatchKey(key) { return !!(access.latch && access.latch[key]); }
+      function tapLatch(key) {
+        if (latchedKeys[key]) { releaseLatch(key); return; }
+        latchedKeys[key] = true;
+        pressTouchKey(key);
+        document.querySelectorAll('.t-btn[data-key="' + key + '"]').forEach(function(b) { b.classList.add('latched'); });
+      }
+      function releaseLatch(key) {
+        if (!latchedKeys[key]) return;
+        delete latchedKeys[key];
+        releaseTouchKey(key);
+        document.querySelectorAll('.t-btn[data-key="' + key + '"]').forEach(function(b) { b.classList.remove('latched'); });
+      }
+
+      // Easier to press: the nearest button within a short distance of a tap that missed
+      var NEAR_MISS_PX = 16;
+      function nearbyButtonKey(x, y) {
+        var best = null, bestDist = Infinity;
+        document.querySelectorAll('#touch-controls .t-btn').forEach(function(btn) {
+          var r = btn.getBoundingClientRect();
+          if (!r.width || getComputedStyle(btn).display === 'none' || getComputedStyle(btn).visibility === 'hidden') return;
+          var dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom);
+          var d = Math.sqrt(dx * dx + dy * dy);
+          if (d <= NEAR_MISS_PX && d < bestDist) { bestDist = d; best = btn.getAttribute('data-key'); }
+        });
+        return best;
       }
 
       // Which touch button (if any) is under a screen point
@@ -3557,6 +3685,7 @@ selectControl(null);
             if (isEditMode) return;
             Array.prototype.forEach.call(e.changedTouches, function(t) {
               if (fingerOnButton[t.identifier]) return;
+              if (isLatchKey(key)) { tapLatch(key); return; }
               fingerOnButton[t.identifier] = key;
               pressTouchKey(key);
             });
@@ -3565,6 +3694,7 @@ selectControl(null);
           btn.addEventListener('mousedown', function(e) {
             e.preventDefault();
             if (isEditMode || mouseHeld) return;
+            if (isLatchKey(key)) { tapLatch(key); return; }
             mouseHeld = true;
             pressTouchKey(key);
           });
@@ -3578,12 +3708,31 @@ selectControl(null);
           btn.addEventListener('mouseleave', mouseRelease);
         });
 
+        // Easier to press: a tap just outside a button still counts (checked before anything else
+        // under the finger, like the floating joystick, sees it)
+        document.addEventListener('touchstart', function(e) {
+          if (!access.bigHit || isEditMode || !isTouchControlsVisible()) return;
+          if (e.target.closest && (e.target.closest('.t-btn') || e.target.closest('.modal, #toolbar, #layout-panel, #quick-menu, #tips, #perf-toast'))) return;
+          var handled = false;
+          Array.prototype.forEach.call(e.changedTouches, function(t) {
+            if (fingerOnButton[t.identifier]) return;
+            var key = nearbyButtonKey(t.clientX, t.clientY);
+            if (!key) return;
+            handled = true;
+            if (isLatchKey(key)) { tapLatch(key); return; }
+            fingerOnButton[t.identifier] = key;
+            pressTouchKey(key);
+          });
+          if (handled) { e.preventDefault(); e.stopPropagation(); }
+        }, { capture: true, passive: false });
+
         document.addEventListener('touchmove', function(e) {
           Array.prototype.forEach.call(e.changedTouches, function(t) {
             var current = fingerOnButton[t.identifier];
             if (!current) return; // only fingers that started on a button can slide between buttons
             var under = buttonKeyAt(t.clientX, t.clientY);
             if (!under || under === current) return; // off all buttons: keep holding the last one
+            if (isLatchKey(under)) return; // sliding over a tap-to-hold button doesn't toggle it
             fingerOnButton[t.identifier] = under;
             pressTouchKey(under);
             releaseTouchKey(current);
@@ -3963,7 +4112,7 @@ selectControl(null);
         var romUi = document.getElementById('rom-ui');
         var shots = document.getElementById('rom-shots');
         var busy = false;
-        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var reduceMotion = document.documentElement.classList.contains('reduce-motion') || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
         // The game's screenshots (one of each) drifting left to right in the
         // background, each in its own lane, looping forever. Spacing them evenly
@@ -3980,6 +4129,7 @@ selectControl(null);
           var track = document.createElement('div');
           track.className = 'rom-shot-track';
           track.style.setProperty('--lane', shot.lane + 'vh');
+          track.style.setProperty('--lane-x', 4 + i * 80 / SHOTS.length); // resting spot when motion is reduced
           track.style.setProperty('--dur', DRIFT_SECONDS + 's');
           track.style.setProperty('--delay', (-DRIFT_SECONDS * (i + 0.5) / SHOTS.length).toFixed(1) + 's');
           var card = document.createElement('img');

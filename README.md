@@ -33,7 +33,7 @@ The main port doesn't store a playable copy of the game. Its game file and its t
 - Game Settings window with everything the SM64 Plus launcher offers, keyboard and controller button mapping, dead zones, and custom texture packs (with warnings for phones and Chromebooks).
 - Automatic performance help: if the game stays slow, it offers 30 FPS or lighter graphics.
 - Menus work with a controller (View, D-pad, A, B, LB/RB).
-- Accessibility tab in Settings: "Bigger text" (turns on by itself on Xbox and TV browsers) and auto-pause when you switch apps, lock the screen, or the last controller disconnects.
+- Accessibility tab in Settings: bigger text (on by itself on Xbox and TV browsers), plain font instead of the Mario 64 lettering, reduce motion (follows the device setting), auto-pause, brightness, contrast and color filters for colorblind players, tap-to-hold Z/B/A, easier-to-press and high-contrast touch buttons, and the game's easier-play options (Casual Mode, Infinite Lives, no fall damage, skip cutscenes) in one place.
 - Keyboard shortcuts on computers: F1 info, F2 settings, F3 save file, F4 full screen, F8 mute, Esc closes a window. A shortcut steps aside if that key is mapped to a game button.
 
 **Saves and settings**
