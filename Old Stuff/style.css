@@ -2118,3 +2118,21 @@ html.big-ui .credits-content { zoom: 1.2; }
 .credits-foot .credits-note { margin: 0; }
 .platform-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: rgba(67, 176, 71, 0.16); border: 1px solid rgba(67, 176, 71, 0.45); color: #8ee592; font-size: 11.5px; font-weight: bold; white-space: nowrap; }
 @media (max-width: 520px) { .credits-list { grid-template-columns: repeat(2, 1fr); } }
+
+/* Logo glow and hover on the insert screen, and a floating logo while loading
+   (effects inspired by mrcuriousmind3-web's Glassmorphic N64 design) */
+#rom-logo {
+  filter: drop-shadow(0 10px 26px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 22px rgba(255, 200, 60, 0.28));
+  transition: opacity 0.8s ease, transform 0.8s ease, scale 0.35s ease, filter 0.35s ease;
+}
+#rom-logo:hover {
+  scale: 1.04;
+  filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 34px rgba(255, 210, 80, 0.55));
+}
+.loading-logo {
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 22px rgba(255, 200, 60, 0.25));
+  animation: loading-logo-float 3.4s ease-in-out infinite;
+}
+@keyframes loading-logo-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
+html.reduce-motion .loading-logo { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .loading-logo { animation: none; } #rom-logo:hover { scale: 1; } }
