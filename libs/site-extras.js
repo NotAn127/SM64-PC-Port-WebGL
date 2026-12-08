@@ -42,8 +42,8 @@
       card.type = 'button';
       card.className = 'theme-card' + (currentTheme() === t.id ? ' current' : '');
       card.setAttribute('aria-pressed', currentTheme() === t.id ? 'true' : 'false');
-      if (t.id !== 'fire') card.setAttribute('data-preview', t.id);
-      else card.classList.add('preview-original');
+      // each card shows its own colors, whatever theme is on (Original = this page's own look)
+      card.setAttribute('data-preview', t.id !== 'fire' ? t.id : /\/classic\//.test(location.pathname) ? 'original-classic' : 'original');
       card.innerHTML = '<span class="theme-preview"><span class="tp-window"><span class="tp-title"></span><span class="tp-line"></span>' +
         '<span class="tp-toggle"></span><span class="tp-btn"></span></span></span><span class="theme-name"></span><span class="theme-desc"></span>';
       card.querySelector('.theme-name').textContent = t.name;

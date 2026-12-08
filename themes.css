@@ -109,14 +109,14 @@ html.themed .acc-section, html.themed .sc-group, html.themed .news-entry h3 { co
 /* ----- Buttons ----- */
 html.themed #toolbar { background: transparent !important; }
 html.themed #toolbar button, html.themed #toolbar-toggle, html.themed #quick-btn,
-html.themed .modal button:not(.t-btn):not(.close-btn):not([role="tab"]):not(.save-qr-btn),
+html.themed .modal button:not(.t-btn):not(.close-btn):not([role="tab"]):not(.save-qr-btn):not(.theme-card),
 html.themed #quick-menu button, html.themed #tips button, html.themed #perf-toast button, html.themed #battery-toast button, html.themed #news-notice button,
 html.themed #layout-panel button, html.themed .layout-preset-row button {
   background: var(--t-btn) !important; color: var(--t-btn-text) !important; border: var(--t-btn-border) !important;
   border-radius: var(--t-btn-radius) !important; box-shadow: none !important; text-shadow: var(--t-glow) !important;
   -webkit-backdrop-filter: var(--t-blur); backdrop-filter: var(--t-blur);
 }
-html.themed #toolbar button:hover, html.themed .modal button:not(.t-btn):not(.close-btn):hover { filter: brightness(1.12); }
+html.themed #toolbar button:hover, html.themed .modal button:not(.t-btn):not(.close-btn):not(.theme-card):hover { filter: brightness(1.12); }
 /* The main action in each place uses the accent color */
 html.themed #settings-save:not(:disabled), html.themed .news-ok, html.themed #news-notice-read, html.themed #perf-yes,
 html.themed #tips-next, html.themed #battery-yes, html.themed .report-go, html.themed .version-play, html.themed #layout-preset-undo,
@@ -197,3 +197,20 @@ html[data-theme="retro"] .ports-title, html[data-theme="retro"] .versions-title,
 html.plain-font[data-theme="retro"] h2, html.plain-font[data-theme="retro"] .settings-title { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif !important; }
 html[data-theme="retro"] .modal .modal-content { border-top: 3px solid #d63b2e !important; }
 html[data-theme="retro"] .acc-section { color: #e8c33a !important; }
+
+/* Previews of each page's own look (Fire on the main port, Original on PC Port Web and Classic) */
+.theme-card[data-preview="fire"] {
+  --t-panel: linear-gradient(to bottom, #2a0700, #600c00); --t-border: 2px solid #ff6a1a; --t-heading: #ffffff; --t-muted: #ffe0c2;
+  --t-accent: #ffc229; --t-card-strong: rgba(255, 140, 20, 0.5); --t-radius: 14px; --t-btn-radius: 999px; --t-blur: none; --t-shadow: none;
+}
+.theme-card[data-preview="original"] {
+  --t-panel: linear-gradient(to bottom, #12204a, #070d22); --t-border: 2px solid #4a8cff; --t-heading: #ffffff; --t-muted: #dfe8ff;
+  --t-accent: #ffd84a; --t-card-strong: rgba(74, 140, 255, 0.45); --t-radius: 14px; --t-btn-radius: 999px; --t-blur: none; --t-shadow: none;
+}
+.theme-card[data-preview="original-classic"] {
+  --t-panel: linear-gradient(to bottom, #34343a, #17171a); --t-border: 2px solid #4d4d54; --t-heading: #ffffff; --t-muted: #d6d6dc;
+  --t-accent: #e3262b; --t-card-strong: rgba(255, 194, 14, 0.5); --t-radius: 14px; --t-btn-radius: 999px; --t-blur: none; --t-shadow: none;
+}
+/* The cards keep a plain card look in every theme */
+html.themed .theme-card { border-radius: 16px !important; }
+.theme-card[data-preview="original-classic"] .tp-window { border-top: 3px solid #ffc20e; }

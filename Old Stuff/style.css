@@ -2035,8 +2035,6 @@ body.left-handed #joystick-zone { left: auto; right: 0; }
 /* ----- Themes and Accessibility windows ----- */
 .themes-content, .access-content { width: min(640px, 100%); max-height: calc(100% - 24px); overflow-y: auto; text-align: left; }
 .themes-content h2, .access-content h2 { text-align: center; }
-.theme-card.preview-original .tp-window { background: linear-gradient(to bottom, #12204a, #070d22); border: 2px solid #4a8cff; }
-.theme-card.preview-original .tp-btn, .theme-card.preview-original .tp-toggle::after { background: #ffd84a; }
 .access-list { display: flex; flex-direction: column; }
 .acc-section { margin: 14px 0 2px; padding-bottom: 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.25); font-size: 15px; color: #ffd84a; }
 .acc-section:first-child { margin-top: 2px; }
