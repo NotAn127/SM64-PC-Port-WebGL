@@ -28,7 +28,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
-    <link rel="stylesheet" href="style.css?v=0b35e8a849" />
+    <link rel="stylesheet" href="style.css?v=b9bc87046b" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <!-- Add to Home Screen: opens full screen like an app (Android and iPhone) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -453,6 +453,7 @@
         <span class="news-notice-text"><b>What's new</b> <span id="news-notice-count"></span></span>
         <button type="button" id="news-notice-read">Read</button>
         <button type="button" id="news-notice-later">Later</button>
+        <button type="button" id="news-notice-never">Don't show again</button>
       </div>
 
       <div id="news-modal" class="modal" onclick="if (event.target === this) toggleNews(false)">
@@ -460,6 +461,7 @@
           <span class="close-btn" onclick="toggleNews(false)">&times;</span>
           <h2 id="news-title">What's new</h2>
           <div id="news-list" class="news-list"></div>
+          <label class="news-ask"><input type="checkbox" id="news-ask-toggle"> Let me know when there's something new</label>
           <div class="save-actions"><button type="button" class="news-ok" onclick="toggleNews(false)">Got it</button></div>
         </div>
       </div>
@@ -3103,6 +3105,9 @@ selectControl(null);
         ] }
       ];
       var NEWS_KEY = 'sm64plus_news_seen';
+      var NEWS_NEVER_KEY = 'sm64plus_news_never'; // "Don't show again": no note after updates (the list stays in info)
+      function newsNoteWanted() { try { return localStorage.getItem(NEWS_NEVER_KEY) !== '1'; } catch (e) { return true; } }
+      function setNewsNoteWanted(on) { try { if (on) localStorage.removeItem(NEWS_NEVER_KEY); else localStorage.setItem(NEWS_NEVER_KEY, '1'); } catch (e) {} }
       function renderNews(onlyNew) {
         var seen = 0;
         try { seen = Number(localStorage.getItem(NEWS_KEY)) || 0; } catch (e) {}
@@ -3126,6 +3131,7 @@ selectControl(null);
         var modal = document.getElementById('news-modal');
         if (open) {
           renderNews(!!onlyNew);
+          document.getElementById('news-ask-toggle').checked = newsNoteWanted();
           document.querySelectorAll('.modal').forEach(function(m) { if (m !== modal) m.style.display = 'none'; });
           var content = modal.querySelector('.modal-content');
           content.classList.remove('unfold');
@@ -3156,11 +3162,11 @@ selectControl(null);
         var seen = null, tipsSeen = null;
         try { seen = localStorage.getItem(NEWS_KEY); tipsSeen = localStorage.getItem(TIPS_KEY); } catch (e) { return; }
         if (!tipsSeen) { markNewsSeen(); return; } // first visit: the tips cover it
-        if (Number(seen) >= NEWS[0].id) return;
+        if (Number(seen) >= NEWS[0].id || !newsNoteWanted()) return;
         // wait for other windows and the backup reminder, so they don't overlap
         if (anyWindowOpen() || document.getElementById('backup-nudge').classList.contains('show')) { setTimeout(maybeShowNews, 3000); return; }
         var count = newCount(Number(seen) || 0);
-        document.getElementById('news-notice-count').textContent = count + (count === 1 ? ' new thing' : ' new things') + ' since your last visit';
+        document.getElementById('news-notice-count').textContent = count + (count === 1 ? ' new thing' : ' new things');
         document.getElementById('news-notice').hidden = false;
         newsNoticeTimer = setTimeout(hideNewsNotice, 20000); // tucks itself away; asks again next visit
       }
@@ -3171,6 +3177,13 @@ selectControl(null);
         toggleNews(true, seen !== null);
       });
       document.getElementById('news-notice-later').addEventListener('click', hideNewsNotice);
+      document.getElementById('news-notice-never').addEventListener('click', function() {
+        setNewsNoteWanted(false);
+        markNewsSeen();
+        hideNewsNotice();
+        flashNote("Got it. What's new is still in info");
+      });
+      document.getElementById('news-ask-toggle').addEventListener('change', function() { setNewsNoteWanted(this.checked); });
 
       // ----- Save protection -----
       // Asks the browser to keep this site's data (saves, settings, the unlocked game) even when

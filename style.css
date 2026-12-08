@@ -2884,3 +2884,8 @@ html.big-ui #news-notice { zoom: 1.3; }
 #news-modal .news-content.unfold .news-entry { opacity: 0; animation: news-entry-in 0.4s ease-out forwards; animation-delay: calc(0.35s + var(--i, 0) * 0.12s); }
 @keyframes news-entry-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 html.reduce-motion #news-modal .news-entry { opacity: 1 !important; }
+#news-notice-never { border-color: rgba(255, 194, 41, 0.45) !important; opacity: 0.85; font-size: 12px !important; }
+.news-ask { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0 0; font-size: 13px; color: #ffe0c2; cursor: pointer; }
+.news-ask input { width: 18px; height: 18px; accent-color: #ffc229; }
+@media (max-width: 560px) { #news-notice { flex-wrap: wrap; justify-content: center; border-radius: 18px; } }
+#news-notice button { white-space: nowrap; }
