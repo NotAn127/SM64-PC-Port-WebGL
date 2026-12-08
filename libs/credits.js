@@ -13,10 +13,10 @@
   var QR = { name: 'qrcode-generator', who: 'Kazuhiko Arase', what: 'QR codes for moving saves and settings (MIT).', link: GH + 'kazuhikoarase/qrcode-generator', site: 'GitHub', gh: 'kazuhikoarase' };
   var THEME = { name: 'Glassmorphic N64 theme', who: 'mrcuriousmind3-web', what: 'The Modern Glassmorphic N64 UI theme.', link: GH + 'mrcuriousmind3-web/SM64-PC-Port-WebGL', site: 'GitHub', gh: 'mrcuriousmind3-web' };
   function withWhat(c, what) { var o = {}; for (var k in c) o[k] = c[k]; o.what = what; return o; }
-  var UPDATED = 'Brought this version up to date: the insert ROM screen, touch and controller menus, save tools, themes, accessibility and translations.';
+  var UPDATED = 'Added this version to the site and brought it up to date.';
   var CREDITS = {
     plus: [
-      withWhat(US, 'Brought SM64 Plus to the web: the ROM unlock, touch and controller play, save tools, the star checklist and offline play. Plus the site, themes, accessibility and translations.'),
+      withWhat(US, 'Made SM64 Plus playable in the browser and built this site.'),
       { name: 'Super Mario 64 Plus', who: 'MorsGames', what: 'The enhanced game this version runs, with all its options and upgrades.', link: GH + 'MorsGames/sm64plus', site: 'GitHub', gh: 'MorsGames' },
       { name: 'SM64 Plus Launcher', who: 'MorsGames', what: 'The Game Settings options and their descriptions.', link: GH + 'MorsGames/sm64plus-launcher', site: 'GitHub', gh: 'MorsGames' },
       { name: 'sm64-port', who: 'sm64-port team', what: 'The PC port SM64 Plus is built on.', link: GH + 'sm64-port/sm64-port', site: 'GitHub', gh: 'sm64-port' },
@@ -32,7 +32,7 @@
     ],
     classic: [
       withWhat(US, UPDATED),
-      { name: 'Classic', who: 'froggi', what: 'The 2020 browser version of Super Mario 64 this version runs. Its original site is gone now.' },
+      { name: 'Classic', who: 'misyltoad (formerly froggi)', what: 'The 2020 browser version of Super Mario 64 this version runs. Its original site is gone now.', link: GH + 'misyltoad', site: 'GitHub', gh: 'misyltoad' },
       withWhat(DECOMP, 'The decompiled source code the game is built from.'),
       QR, THEME
     ]

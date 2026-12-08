@@ -78,7 +78,7 @@ Pushing to `gh-pages` deploys the site (`.github/workflows/static.yml`).
 ### Older versions
 
 - **[PC Port Web](https://notan127.github.io/SM64-PC-Port-WebGL/pc-port-web/)**: the port that came before SM64 Plus.
-- **[Classic](https://notan127.github.io/SM64-PC-Port-WebGL/classic/)**: froggi's 2020 browser version, one of the first complete browser ports.
+- **[Classic](https://notan127.github.io/SM64-PC-Port-WebGL/classic/)**: the 2020 browser version by [misyltoad](https://github.com/misyltoad) (formerly froggi), one of the first complete browser ports.
 
 Both work with a Super Mario 64 ROM from any region, and share the themes, accessibility options, controller menus, keyboard shortcuts and save tools.
 
@@ -93,10 +93,10 @@ Both work with a Super Mario 64 ROM from any region, and share the themes, acces
 - The web build of the PC port by [August Berchelmann](https://augustberchelmann.com/mario/), made from the [Super Mario 64 decompilation](https://github.com/n64decomp/sm64).
 
 **Classic**
-- froggi's 2020 browser version of Super Mario 64 (its original site is gone), made from the [Super Mario 64 decompilation](https://github.com/n64decomp/sm64).
+- The 2020 browser version of Super Mario 64 by [misyltoad](https://github.com/misyltoad) (formerly froggi), made from the [Super Mario 64 decompilation](https://github.com/n64decomp/sm64). Its original site, froggi.es/mario, is gone.
 
 **All versions**
-- **Website** by NotAn127 and Claude (Anthropic): the SM64 Plus web build, the ROM unlock and insert screen, touch controls and layouts, controller and keyboard menus, save tools (backups, history, QR codes), the star checklist, offline play and the home screen app, plus the site itself with its themes, accessibility options, translations and feedback page. They also brought PC Port Web and Classic up to date with the same features.
+- **This website** by NotAn127 and Claude (Anthropic): made SM64 Plus playable in the browser, built this site, and added PC Port Web and Classic to it.
 - **Modern Glassmorphic N64 UI** theme (frosted glass, floating pill toolbar, refreshed windows, smooth animations and the platform badge) designed by [mrcuriousmind3-web](https://github.com/mrcuriousmind3-web/SM64-PC-Port-WebGL).
 - QR codes: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT), in `libs/qrcode.js`.
 - Other Ports links to Super Oliver 64 by [Oliver Sauter](https://olivers.tools) and [ShipWeb](https://github.com/samfisher753/ShipWeb) by samfisher753, built on [Ship of Harkinian](https://github.com/HarbourMasters/Shipwright) by HarbourMasters.
