@@ -39,7 +39,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 PC Web!🎩</title>
     <link rel="stylesheet" href="style.css?v=b2c24e4e81" />
-    <link rel="stylesheet" href="../themes.css?v=38863e6ac1" />
+    <link rel="stylesheet" href="../themes.css?v=55b9ab5cf5" />
     <script src="../libs/site-extras.js?v=1c490c7512" defer></script>
     <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
   </head>
@@ -139,6 +139,7 @@
         <button id="btn-versions" onclick="toggleVersions()">versions</button>
         <button id="btn-save" onclick="toggleSaveWindow()">save file</button>
         <button id="btn-themes" onclick="toggleThemes()">themes</button>
+        <button id="btn-access" onclick="toggleAccess()">accessibility</button>
         <button id="btn-touch">toggle touch</button>
         <input type="file" id="file-input" style="display:none;" onchange="importSave(event)" accept=".bin">
         <!-- Pull tab under the bar: hides / shows the whole top bar -->
@@ -156,7 +157,6 @@
           <p class="themes-lead">Changes how the site's windows and buttons look. The game itself stays the same.</p>
           <div id="theme-grid" class="theme-grid"></div>
           <p id="themes-hidden-note" class="themes-hidden-note" hidden></p>
-          <p class="themes-lead"><a href="#" onclick="toggleAccess(); return false;">Accessibility options</a></p>
         </div>
       </div>
 
@@ -199,7 +199,6 @@
             <div class="instruction-box">
               <h3>Features & Info</h3>
               <p>Gamepad Supported, just plug in and play. Press <strong>View</strong> (Back / Select) to open the top bar, then use the D-pad, <strong>A</strong> and <strong>B</strong> in the menus.</p>
-              <p><a href="#" onclick="toggleAccess(); return false;">Accessibility</a> <span class="small-note">(bigger text, plain font, reduce motion, screen filters, touch help)</span></p>
               <p id="persist-info" class="persist-info">Save protection: checking…</p>
               <p class="desktop-only">Keyboard shortcuts: F1 info · F3 save file · F4 full screen · Esc closes a window</p>
               <p>Your progress saves automatically. Open "save file" to back it up, load a backup, or go back to an earlier save.</p>

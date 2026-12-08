@@ -50,13 +50,13 @@ html[data-theme="light"], .theme-card[data-preview="light"] {
   --t-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 html[data-theme="retro"], .theme-card[data-preview="retro"] {
-  --t-panel: linear-gradient(to bottom, #4a4a52, #2c2c32); --t-card: rgba(0, 0, 0, 0.28); --t-card-strong: rgba(0, 0, 0, 0.4);
-  --t-border: 3px solid #1b1b1f; --t-text: #f4f4f4; --t-muted: #c9c9cf;
-  --t-accent: #ffd200; --t-accent-text: #1b1b1f; --t-btn: #2f6fd6; --t-btn-text: #ffffff;
-  --t-btn-border: 2px solid #1b1b1f; --t-radius: 14px; --t-btn-radius: 999px;
-  --t-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18), 0 10px 26px rgba(0, 0, 0, 0.55); --t-blur: none;
-  --t-heading: #ffd200; --t-glow: none;
-  --t-font: "Mario64DS", "Mario64", system-ui, sans-serif;
+  --t-panel: linear-gradient(to bottom, #45454c, #2e2e34); --t-card: rgba(0, 0, 0, 0.22); --t-card-strong: rgba(0, 0, 0, 0.34);
+  --t-border: 2px solid #1d1d21; --t-text: #ececec; --t-muted: #b9b9c0;
+  --t-accent: #e8c33a; --t-accent-text: #1d1d21; --t-btn: linear-gradient(to bottom, #5c5c64, #47474e); --t-btn-text: #f1f1f1;
+  --t-btn-border: 1px solid #1d1d21; --t-radius: 14px; --t-btn-radius: 999px;
+  --t-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14), 0 10px 26px rgba(0, 0, 0, 0.55); --t-blur: none;
+  --t-heading: #e8c33a; --t-glow: none;
+  --t-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 html[data-theme="neon"], .theme-card[data-preview="neon"] {
   --t-panel: rgba(10, 4, 22, 0.94); --t-card: rgba(255, 43, 214, 0.06); --t-card-strong: rgba(0, 240, 255, 0.1);
@@ -148,10 +148,6 @@ html[data-theme="fluent"] .modal .modal-content { border-top: 1px solid rgba(255
 html[data-theme="material"] .setting-row { border-color: rgba(202, 196, 208, 0.12) !important; }
 html[data-theme="light"] .close-btn, html[data-theme="light"] #quick-btn span { color: #1b1c20 !important; }
 html[data-theme="light"] #toolbar button { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18) !important; }
-html[data-theme="retro"] #toolbar button:nth-child(4n+1), html[data-theme="retro"] .layout-preset-row button:nth-child(4n+1) { background: #d93a2b !important; }
-html[data-theme="retro"] #toolbar button:nth-child(4n+2), html[data-theme="retro"] .layout-preset-row button:nth-child(4n+2) { background: #2f6fd6 !important; }
-html[data-theme="retro"] #toolbar button:nth-child(4n+3), html[data-theme="retro"] .layout-preset-row button:nth-child(4n+3) { background: #2c9b45 !important; }
-html[data-theme="retro"] #toolbar button:nth-child(4n), html[data-theme="retro"] .layout-preset-row button:nth-child(4n) { background: #e5a800 !important; color: #1b1b1f !important; }
 html[data-theme="neon"] .modal .modal-content, html[data-theme="neon"] #news-notice { animation-name: modal-pop, neon-pulse !important; }
 @keyframes neon-pulse { 0%, 100% { box-shadow: 0 0 16px rgba(255, 43, 214, 0.45), 0 0 40px rgba(0, 240, 255, 0.15); } 50% { box-shadow: 0 0 26px rgba(255, 43, 214, 0.7), 0 0 60px rgba(0, 240, 255, 0.28); } }
 
@@ -192,4 +188,12 @@ html.themed .settings-presets, html.themed .settings-backup, html.themed .settin
 html.themed .setting-switch::after { background: var(--t-muted) !important; }
 html.themed .setting-switch:checked::after { background: var(--t-accent-text) !important; }
 html[data-theme="glass"] .setting-switch:checked::after, html[data-theme="oled"] .setting-switch:checked::after { background: #222 !important; }
-html[data-theme="retro"] .setting-desc, html[data-theme="retro"] .modal p, html[data-theme="retro"] .modal li { line-height: 1.45 !important; }
+
+/* Retro 64: the Mario 64 lettering only for titles, at a normal size; a touch of N64 color on the edges */
+html[data-theme="retro"] h2, html[data-theme="retro"] .settings-title, html[data-theme="retro"] .save-title,
+html[data-theme="retro"] .ports-title, html[data-theme="retro"] .versions-title, html[data-theme="retro"] .report-title {
+  font-family: "Mario64", system-ui, sans-serif !important; letter-spacing: 0.02em !important;
+}
+html.plain-font[data-theme="retro"] h2, html.plain-font[data-theme="retro"] .settings-title { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif !important; }
+html[data-theme="retro"] .modal .modal-content { border-top: 3px solid #d63b2e !important; }
+html[data-theme="retro"] .acc-section { color: #e8c33a !important; }
