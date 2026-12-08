@@ -1,24 +1,26 @@
+<p align="center"><img src="images/SuperMario64.png" alt="Super Mario 64 logo" width="160"></p>
+
 # SM64 (PC Port) Web
 
 Super Mario 64 in your web browser. No download or install, just insert your ROM and play.
-
-<img src="images/SuperMario64.png" alt="Super Mario 64 logo" width="250" height="100">
 
 Getting the PC port running on the web took a while. This site does more than most browser versions out there: it works on phones and tablets with touch controls you can fully customize, plays with a controller or keyboard on computers, Xbox and TVs, and keeps your saves safe. AI (Claude) helped build the website and the SM64 Plus web version and fixed issues along the way.
 
 Nintendo, please don't sue me 😬
 
-<img src="images/SM64Plus.png" alt="Super Mario 64 Plus logo" width="250" height="150">
-
-<img src="images/rom-screen/plus1.jpg" alt="Outside the castle with the touch controls">
-<img src="images/rom-screen/plus2.jpg" alt="The title screen">
-<img src="images/rom-screen/plus3.jpg" alt="Changing the touch layout">
-<img src="images/rom-screen/plus4.jpg" alt="Inside the castle with the top bar open">
-<img src="images/rom-screen/plus5.jpg" alt="Starting Bob-omb Battlefield">
-
 ## Now running Super Mario 64 Plus
 
+<p align="center"><img src="images/SM64Plus.png" alt="Super Mario 64 Plus logo" width="140"></p>
+
 [Super Mario 64 Plus](https://github.com/MorsGames/sm64plus) by MorsGames, built for the browser and unlocked by your own Super Mario 64 (USA) ROM.
+
+<p align="center">
+  <img src="images/rom-screen/plus1.jpg" alt="Outside the castle with the touch controls" width="32%">
+  <img src="images/rom-screen/plus4.jpg" alt="Inside the castle with the top bar open" width="32%">
+  <img src="images/rom-screen/plus5.jpg" alt="Starting Bob-omb Battlefield" width="32%">
+  <img src="images/rom-screen/plus2.jpg" alt="The title screen" width="32%">
+  <img src="images/rom-screen/plus3.jpg" alt="Changing the touch layout" width="32%">
+</p>
 
 The site doesn't contain a playable copy of the game. The game and its textures are stored **locked** (compressed, then XOR'd with the ROM's bytes). When you insert your ROM, the page checks it's the original US ROM, unlocks the files in your browser and starts the game. The ROM never leaves your device.
 
@@ -78,9 +80,12 @@ Both work with a Super Mario 64 ROM from any region, and share the themes, acces
 
 ### Credits
 
-- [Super Mario 64 Plus](https://github.com/MorsGames/sm64plus) by MorsGames, based on [sm64-port](https://github.com/sm64-port/sm64-port) and the [SM64 decompilation](https://github.com/n64decomp/sm64). Settings text comes from the [SM64 Plus launcher](https://github.com/MorsGames/sm64plus-launcher).
+- [Super Mario 64 Plus](https://github.com/MorsGames/sm64plus) by MorsGames, based on [sm64-port](https://github.com/sm64-port/sm64-port) and the [Super Mario 64 decompilation](https://github.com/n64decomp/sm64). The Game Settings options and descriptions come from the [SM64 Plus launcher](https://github.com/MorsGames/sm64plus-launcher).
+- **PC Port Web:** the web build of the PC port by [August Berchelmann](https://augustberchelmann.com/mario/).
+- **Classic:** froggi's browser version of Super Mario 64 (2020).
 - The idea of locking the build with the ROM comes from [sm64-binds](https://github.com/Gumbo64/sm64-binds).
-- QR codes: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT).
-- Web version and site by NotAn127 and Claude (Anthropic).
+- QR codes: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT), in `libs/qrcode.js`.
+- Other Ports links to Super Oliver 64 by [Oliver Sauter](https://olivers.tools) and [ShipWeb](https://github.com/samfisher753/ShipWeb) by samfisher753, built on [Ship of Harkinian](https://github.com/HarbourMasters/Shipwright) by HarbourMasters.
+- Web version, site, themes, accessibility and translations by NotAn127 and Claude (Anthropic).
 
 Super Mario 64 is © Nintendo. This is a fan project, not affiliated with or endorsed by Nintendo.
