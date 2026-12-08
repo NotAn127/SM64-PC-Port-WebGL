@@ -178,6 +178,8 @@
       toggle('acc-latch-' + b[1].toLowerCase(), 'Tap to hold ' + b[1], 'Tap ' + b[1] + " once to hold it down and tap again to let go, so you don't have to keep a finger on it.",
         function () { return !!access.latch[key]; }, function (on) { access.latch[key] = on; if (!on) releaseLatch(key); saveAccess(); });
     });
+    toggle('acc-swipe', 'Swipe to look around', 'Drag on an empty part of the right side of the screen (left side for left-handed layouts) to turn the camera.',
+      function () { return access.swipeLook !== false; }, function (on) { access.swipeLook = on; saveAccess(); });
     toggle('acc-big-hit', 'Easier to press buttons', 'Counts taps that land just outside a button as pressing it, without making the buttons look bigger.',
       function () { return access.bigHit; }, function (on) { access.bigHit = on; saveAccess(); });
     toggle('acc-touch-contrast', 'High-contrast buttons', 'Gives the touch buttons and joystick bold outlines so they stand out on bright levels.',

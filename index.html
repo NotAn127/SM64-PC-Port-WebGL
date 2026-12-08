@@ -39,8 +39,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
-    <link rel="stylesheet" href="style.css?v=83fba29ab7" />
-    <link rel="stylesheet" href="themes.css?v=55b9ab5cf5" />
+    <link rel="stylesheet" href="style.css?v=0766fdbf4c" />
+    <link rel="stylesheet" href="themes.css?v=117eab63ea" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <!-- Add to Home Screen: opens full screen like an app (Android and iPhone) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -444,6 +444,15 @@
       </div>
 
       <!-- Performance help: offered when the game runs slow on this device -->
+      <div id="battery-toast" role="alert" hidden>
+        <p id="battery-text"></p>
+        <div class="perf-actions">
+          <button type="button" id="battery-yes">Use 30 FPS &amp; restart</button>
+          <button type="button" id="battery-later">Not now</button>
+          <button type="button" id="battery-never">Don't ask again</button>
+        </div>
+      </div>
+
       <div id="perf-toast" role="alert" hidden>
         <p id="perf-text"></p>
         <div class="perf-actions">
@@ -1176,6 +1185,8 @@ selectControl(null);
         setTimeout(maybeShowBackupNudge, 3000); // gentle reminder once the game is running
         setTimeout(maybeShowNews, 4000);
         setTimeout(updateFpsCounter, 0);
+        hookRumble();
+        setTimeout(watchBattery, 6000);
         askToKeepData();
       }
 
@@ -1860,6 +1871,68 @@ selectControl(null);
       applyScreenFilters();
       var LATCH_BUTTONS = [['KeyK', 'Z'], ['Comma', 'B'], ['KeyL', 'A']];
 
+      // ----- Controller rumble -----
+      // SM64 Plus asks for rumble (Mario hurt, ground pound and so on); the page plays it on
+      // every real controller that can vibrate, and on the phone if asked.
+      function rumblePads() {
+        return getRealGamepads().filter(function(p) { return p && p.connected && p.vibrationActuator; });
+      }
+      function startRumble(strength, seconds) {
+        if (access.rumble === false) return;
+        var mag = Math.max(0.15, Math.min(1, (strength || 0.25) * 4));
+        var ms = Math.min(1500, Math.max(80, (seconds || 0.3) * 1000));
+        rumblePads().forEach(function(p) {
+          try { p.vibrationActuator.playEffect('dual-rumble', { startDelay: 0, duration: ms, weakMagnitude: mag * 0.6, strongMagnitude: mag }); } catch (e) {}
+        });
+        if (access.rumblePhone && navigator.vibrate && isTouchControlsVisible()) { try { navigator.vibrate(Math.min(ms, 400)); } catch (e) {} }
+      }
+      function stopRumble() {
+        rumblePads().forEach(function(p) { try { if (p.vibrationActuator.reset) p.vibrationActuator.reset(); } catch (e) {} });
+        if (navigator.vibrate) { try { navigator.vibrate(0); } catch (e) {} }
+      }
+      function hookRumble() {
+        if (!window.Module) return;
+        Module.onRumble = startRumble;
+        Module.onRumbleStop = stopRumble;
+      }
+
+      // ----- Battery saver -----
+      // With a low battery (and not charging), offers 30 FPS once per visit
+      var batteryAsked = false;
+      function checkBattery(battery) {
+        if (batteryAsked || access.batterySaver === false || !battery || battery.charging || battery.level > 0.2) return;
+        var v = parseSettings(readSettingsText());
+        if ((v.frame_rate === undefined ? '1' : v.frame_rate) === '0') return; // already 30 FPS
+        if (anyWindowOpen()) { setTimeout(function() { checkBattery(battery); }, 5000); return; }
+        batteryAsked = true;
+        document.getElementById('battery-text').textContent = 'Your battery is low (' + Math.round(battery.level * 100) + '%). Switch to 30 FPS so it lasts longer?';
+        document.getElementById('battery-toast').hidden = false;
+      }
+      function watchBattery() {
+        if (!navigator.getBattery) return;
+        navigator.getBattery().then(function(battery) {
+          checkBattery(battery);
+          battery.addEventListener('levelchange', function() { checkBattery(battery); });
+          battery.addEventListener('chargingchange', function() { checkBattery(battery); });
+        }).catch(function() {});
+      }
+      document.getElementById('battery-yes').addEventListener('click', function() {
+        writeSettingsChanges({ frame_rate: '0' });
+        location.reload();
+      });
+      document.getElementById('battery-later').addEventListener('click', function() { document.getElementById('battery-toast').hidden = true; });
+      document.getElementById('battery-never').addEventListener('click', function() {
+        access.batterySaver = false; saveAccess();
+        document.getElementById('battery-toast').hidden = true;
+      });
+
+      // Swipe to look around (libs/swipe-look.js) uses the analog camera when it can
+      window.swipeLookAnalog = function(x, y) {
+        if (typeof virtualPadEnabled === 'undefined' || !virtualPadEnabled || camStickPointer !== null) return false;
+        setVirtualCamStick(x, y);
+        return true;
+      };
+
       // FPS counter: counts the frames the game actually draws (each one clears the screen once),
       // at most one per screen refresh, and updates twice a second
       var fpsState = { drew: false, frames: 0, since: 0, running: false };
@@ -1967,10 +2040,20 @@ selectControl(null);
             function() { return !!access.latch[b[0]]; },
             function(on) { access.latch[b[0]] = on; if (!on) releaseLatch(b[0]); saveAccess(); });
         });
+        toggle('acc-swipe', 'Swipe to look around', 'Drag on an empty part of the right side of the screen (left side for left-handed layouts) to turn the camera.',
+          function() { return access.swipeLook !== false; }, function(on) { access.swipeLook = on; saveAccess(); });
         toggle('acc-big-hit', 'Easier to press buttons', 'Counts taps that land just outside a button as pressing it, without making the buttons look bigger.',
           function() { return access.bigHit; }, function(on) { access.bigHit = on; saveAccess(); });
         toggle('acc-touch-contrast', 'High-contrast buttons', 'Gives the touch buttons and joystick bold outlines so they stand out on bright levels.',
           function() { return access.contrast; }, function(on) { access.contrast = on; saveAccess(); document.documentElement.classList.toggle('touch-contrast', on); });
+
+        section('Controller & battery');
+        toggle('acc-rumble', 'Controller rumble', 'Your controller vibrates when Mario gets hurt, lands a ground pound and more (works with most Xbox and PlayStation controllers in Chrome and Edge).',
+          function() { return access.rumble !== false; }, function(on) { access.rumble = on; saveAccess(); if (!on) stopRumble(); });
+        toggle('acc-rumble-phone', 'Phone rumble', 'Vibrates the phone too while playing with touch controls (Android only; iPhones don\'t let websites vibrate).',
+          function() { return !!access.rumblePhone; }, function(on) { access.rumblePhone = on; saveAccess(); });
+        if (navigator.getBattery) toggle('acc-battery', 'Battery saver', 'When the battery runs low, offers to switch to 30 FPS so it lasts longer.',
+          function() { return access.batterySaver !== false; }, function(on) { access.batterySaver = on; saveAccess(); });
 
         section('Easier game', 'These are SM64 Plus settings, so they apply after Save & restart.');
         ['casual_mode', 'infinite_lives_mode', 'disable_fall_damage', 'skip_cutscenes'].forEach(function(k) {
@@ -3146,7 +3229,9 @@ selectControl(null);
         { id: 4, when: 'December 2026', items: [
           'Themes: a new themes button in the top bar with Glass, Material, Fluent, Dark (OLED), Light, Retro 64 and Neon. Themes your device can\'t run smoothly are hidden.',
           'Touch controls are now turned on and off from the quick menu (the button at the top left).',
-          'An FPS counter you can turn on in Settings > Accessibility.'
+          'An FPS counter you can turn on in Settings > Accessibility.',
+          'Swipe on the right side of the screen to look around (touch).',
+          'Controller rumble, and a battery saver that offers 30 FPS when your battery is low.'
         ] },
         { id: 3, when: 'December 2026', items: [
           'A message tells you when there\'s a new version of the site, with a one-tap reload.',
@@ -3420,7 +3505,8 @@ selectControl(null);
       var perf = { samples: [], last: 0, slowWindows: 0, startedAt: 0, snoozed: false };
       function anyWindowOpen() {
         return Array.prototype.some.call(document.querySelectorAll('.modal'), function(m) { return m.style.display === 'flex'; }) ||
-               !document.getElementById('tips').hidden || !document.getElementById('perf-toast').hidden || isEditMode;
+               !document.getElementById('tips').hidden || !document.getElementById('perf-toast').hidden ||
+               !document.getElementById('battery-toast').hidden || isEditMode;
       }
       function perfFrame(t) {
         if (perf.last && document.visibilityState === 'visible' && !anyWindowOpen()) {
@@ -4416,9 +4502,10 @@ selectControl(null);
     <script>
       window.GamepadMenuConfig = {};
     </script>
-    <script src="libs/gamepad-menu.js?v=71d045f483"></script>
+    <script src="libs/gamepad-menu.js?v=481b2f0da3"></script>
     <script>
     </script>
+    <script src="libs/swipe-look.js?v=09e8990c63"></script>
     <script src="libs/update-check.js?v=0f955224b6"></script>
   </body>
 </html>

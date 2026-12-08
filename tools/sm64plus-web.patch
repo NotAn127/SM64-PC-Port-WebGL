@@ -150,6 +150,42 @@ index 3b0a0b8..a4a7c23 100644
  #if TARGET_MACOS
          SDL_QueueAudio(dev, buf, len);
  #else
+diff --git a/src/pc/controller/controller_entry_point.c b/src/pc/controller/controller_entry_point.c
+index 32f2544..ec281e4 100644
+--- a/src/pc/controller/controller_entry_point.c
++++ b/src/pc/controller/controller_entry_point.c
+@@ -9,6 +9,10 @@
+ 
+ #include "game/settings.h"
+ 
++#ifdef TARGET_WEB
++#include <emscripten.h>
++#endif
++
+ static struct ControllerAPI *controller_implementations[] = {
+     &controller_recorded_tas,
+     &controller_sdl,
+@@ -59,6 +63,10 @@ void osContGetReadData(OSContPad *pad) {
+ }
+ 
+ void controller_rumble_play(float str, float time) {
++#ifdef TARGET_WEB
++    // The web page plays it on the controller (Gamepad vibration) and, if wanted, the phone
++    EM_ASM({ if (Module.onRumble) Module.onRumble($0, $1); }, str, time);
++#endif
+     for (size_t i = 0; i < sizeof(controller_implementations) / sizeof(struct ControllerAPI *); i++) {
+         if (controller_implementations[i]->rumble_play)
+             controller_implementations[i]->rumble_play(str, time);
+@@ -66,6 +74,9 @@ void controller_rumble_play(float str, float time) {
+ }
+ 
+ void controller_rumble_stop(void) {
++#ifdef TARGET_WEB
++    EM_ASM({ if (Module.onRumbleStop) Module.onRumbleStop(); });
++#endif
+     for (size_t i = 0; i < sizeof(controller_implementations) / sizeof(struct ControllerAPI *); i++) {
+         if (controller_implementations[i]->rumble_stop)
+             controller_implementations[i]->rumble_stop();
 diff --git a/src/pc/gfx/gfx_opengl.c b/src/pc/gfx/gfx_opengl.c
 index eb0a192..b3e4ad3 100644
 --- a/src/pc/gfx/gfx_opengl.c

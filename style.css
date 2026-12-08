@@ -2901,3 +2901,25 @@ html.reduce-motion #news-modal .news-entry { opacity: 1 !important; }
 #fps-counter.ok { color: #ffd84a; }
 #fps-counter.slow { color: #ff7a6b; }
 html.big-ui #fps-counter { zoom: 1.3; }
+
+/* Battery saver message: same look as the performance message */
+#battery-toast {
+  position: absolute;
+  z-index: 75;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(460px, calc(100vw - 24px));
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 2px solid #ffc229;
+  background: linear-gradient(to bottom, rgba(18, 2, 0, 0.95), rgba(90, 10, 0, 0.95));
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+  color: #ffe0c2;
+  animation: quick-in 0.25s ease-out;
+}
+#battery-toast[hidden] { display: none; }
+#battery-toast p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.45; }
+#battery-toast .perf-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+#battery-toast .perf-actions button { padding: 6px 12px; border-radius: 999px; font-family: inherit; font-size: 13px; cursor: pointer; border: 1px solid rgba(255, 194, 41, 0.6); background: transparent; color: #ffc229; }
+#battery-yes { background: #ffc229 !important; color: #2a0800 !important; font-weight: bold; }
