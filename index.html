@@ -19,6 +19,17 @@
           if (rm === '1' || (rm === null && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) root.classList.add('reduce-motion');
           if (localStorage.getItem('site_plain_font') === '1') root.classList.add('plain-font');
           var acc = JSON.parse(localStorage.getItem('sm64_access') || '{}');
+          // Theme (Settings isn't needed: picked from the themes button). Falls back to Fire if
+          // this device can't show it well.
+          var theme = localStorage.getItem('site_theme') || 'fire';
+          window.themeSupported = function(id) {
+            if (id !== 'glass' && id !== 'fluent') return true;
+            var blur = window.CSS && CSS.supports && (CSS.supports('backdrop-filter', 'blur(2px)') || CSS.supports('-webkit-backdrop-filter', 'blur(2px)'));
+            var weak = (navigator.deviceMemory && navigator.deviceMemory < 4) ||
+                       /Xbox|SMART-TV|SmartTV|Tizen|Web0S|webOS.*TV|AFT[A-Z]|CrKey|PlayStation|BRAVIA|Android TV|GoogleTV/i.test(ua);
+            return !!blur && !weak;
+          };
+          if (theme !== 'fire' && window.themeSupported(theme)) { root.setAttribute('data-theme', theme); root.classList.add('themed'); }
           if (acc.contrast) root.classList.add('touch-contrast');
         } catch (e) {}
       })();
@@ -29,6 +40,7 @@
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
     <link rel="stylesheet" href="style.css?v=b9bc87046b" />
+    <link rel="stylesheet" href="themes.css?v=5f960c0d38" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <!-- Add to Home Screen: opens full screen like an app (Android and iPhone) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -145,7 +157,7 @@
         <button id="btn-other-ports" onclick="togglePorts()">other ports</button>
         <button id="btn-versions" onclick="toggleVersions()">versions</button>
         <button id="btn-save" onclick="toggleSaveWindow()">save file</button>
-        <button id="btn-touch">toggle touch</button>
+        <button id="btn-themes" onclick="toggleThemes()">themes</button>
         <button id="btn-report" onclick="toggleReport()">report</button>
         <input type="file" id="file-input" style="display:none;" onchange="importSave(event)" accept=".bin">
         <!-- Pull tab under the bar: hides / shows the whole top bar -->
@@ -448,6 +460,16 @@
         <filter id="cb-tritan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.7412 -0.4072 0.6660 0 0  0.0751 0.5852 0.3397 0 0  0 0 1 0 0  0 0 0 1 0"/></filter>
       </svg>
 
+      <div id="themes-modal" class="modal" onclick="if (event.target === this) toggleThemes()">
+        <div class="modal-content themes-content" role="dialog" aria-labelledby="themes-title">
+          <span class="close-btn" onclick="toggleThemes()">&times;</span>
+          <h2 id="themes-title">Themes</h2>
+          <p class="themes-lead">Changes how the site's windows and buttons look. The game itself stays the same.</p>
+          <div id="theme-grid" class="theme-grid"></div>
+          <p id="themes-hidden-note" class="themes-hidden-note" hidden></p>
+        </div>
+      </div>
+
       <div id="news-notice" role="status" hidden>
         <span class="news-notice-spark" aria-hidden="true">&#10022;</span>
         <span class="news-notice-text"><b>What's new</b> <span id="news-notice-count"></span></span>
@@ -607,7 +629,7 @@ let isEditMode = false;
 const editBtn = document.getElementById('edit-layout-btn');
 const resetBtn = document.getElementById('reset-layout-btn');
 
-document.getElementById('btn-touch').addEventListener('click', toggleTouchControls);
+// (Touch controls are turned on and off from the quick menu)
 
 // ===== Hide / show the top bar =====
 const toolbar = document.getElementById('toolbar');
@@ -3007,7 +3029,7 @@ selectControl(null);
       // file or a link/QR code. The save and texture pack aren't included.
       var CFG_KEYS = ['sm64plus_settings', 'sm64_touch_style', 'sm64_touch_layout', 'sm64_volume', 'sm64_muted',
                       'sm64_auto_pause', 'site_big_ui', 'sm64_toolbar_hidden', 'sm64_touch_on_pc',
-                      'sm64_access', 'site_reduce_motion', 'site_plain_font'];
+                      'sm64_access', 'site_reduce_motion', 'site_plain_font', 'site_theme'];
       function collectConfig() {
         var data = {};
         CFG_KEYS.forEach(function(k) { try { var v = localStorage.getItem(k); if (v !== null) data[k] = v; } catch (e) {} });
@@ -3086,6 +3108,10 @@ selectControl(null);
       // Shown once after an update (newest first). New players get the first-time tips instead,
       // so for them the list is just marked as seen. Add new entries at the top with a higher id.
       var NEWS = [
+        { id: 4, when: 'December 2026', items: [
+          'Themes: a new themes button in the top bar with Glass, Material, Fluent, Dark (OLED), Light, Retro 64 and Neon. Themes your device can\'t run smoothly are hidden.',
+          'Touch controls are now turned on and off from the quick menu (the button at the top left).'
+        ] },
         { id: 3, when: 'December 2026', items: [
           'A message tells you when there\'s a new version of the site, with a one-tap reload.',
           'Your saves are protected from being cleared when the device runs low on space (see info).',
@@ -3214,6 +3240,61 @@ selectControl(null);
       if (navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(updatePersistInfo, function() {});
       else updatePersistInfo(false);
 
+      // ----- Themes -----
+      var THEMES = [
+        { id: 'fire', name: 'Fire', desc: 'The original look.' },
+        { id: 'glass', name: 'Glass', desc: 'Frosted, see-through windows over the game.' },
+        { id: 'material', name: 'Material', desc: 'Rounded cards and soft colors, inspired by Google\'s style.' },
+        { id: 'fluent', name: 'Fluent', desc: 'Lightly frosted panels, inspired by Windows 11.' },
+        { id: 'oled', name: 'Dark (OLED)', desc: 'Pure black and thin lines. Easy on OLED batteries.' },
+        { id: 'light', name: 'Light', desc: 'Bright windows with dark text.' },
+        { id: 'retro', name: 'Retro 64', desc: 'Grey plastic and colorful buttons.' },
+        { id: 'neon', name: 'Neon', desc: 'Dark with glowing outlines.' }
+      ];
+      function currentTheme() { return document.documentElement.getAttribute('data-theme') || 'fire'; }
+      function setTheme(id) {
+        var root = document.documentElement;
+        if (id === 'fire') { root.removeAttribute('data-theme'); root.classList.remove('themed'); }
+        else { root.setAttribute('data-theme', id); root.classList.add('themed'); }
+        try { localStorage.setItem('site_theme', id); } catch (e) {}
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = { fire: '#1a0400', light: '#f6f7f9', material: '#211f26', fluent: '#202020', retro: '#2c2c32', neon: '#0a0416' }[id] || '#000000';
+        renderThemes();
+      }
+      function renderThemes() {
+        var grid = document.getElementById('theme-grid');
+        grid.innerHTML = '';
+        var hidden = [];
+        THEMES.forEach(function(t) {
+          if (!themeSupported(t.id)) { hidden.push(t.name); return; }
+          var card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'theme-card' + (currentTheme() === t.id ? ' current' : '');
+          card.setAttribute('aria-pressed', currentTheme() === t.id ? 'true' : 'false');
+          if (t.id !== 'fire') card.setAttribute('data-preview', t.id);
+          card.innerHTML = '<span class="theme-preview"><span class="tp-window"><span class="tp-title"></span><span class="tp-line"></span>' +
+            '<span class="tp-toggle"></span><span class="tp-btn"></span></span></span><span class="theme-name"></span><span class="theme-desc"></span>';
+          card.querySelector('.theme-name').textContent = t.name;
+          card.querySelector('.theme-desc').textContent = t.desc;
+          card.addEventListener('click', function() { setTheme(t.id); });
+          grid.appendChild(card);
+        });
+        var note = document.getElementById('themes-hidden-note');
+        note.hidden = !hidden.length;
+        note.textContent = hidden.length ? hidden.join(' and ') + (hidden.length > 1 ? ' aren\'t' : ' isn\'t') + ' shown because this device can\'t run ' + (hidden.length > 1 ? 'them' : 'it') + ' smoothly.' : '';
+      }
+      function toggleThemes() {
+        var modal = document.getElementById('themes-modal');
+        var open = modal.style.display !== 'flex';
+        if (open) {
+          renderThemes();
+          document.querySelectorAll('.modal').forEach(function(m) { if (m !== modal) m.style.display = 'none'; });
+        }
+        modal.style.display = open ? 'flex' : 'none';
+      }
+      // A saved theme this device can't run (say, after moving settings over) goes back to Fire
+      try { var savedTheme = localStorage.getItem('site_theme'); if (savedTheme && savedTheme !== 'fire' && !themeSupported(savedTheme)) localStorage.setItem('site_theme', 'fire'); } catch (e) {}
+
       // ----- Keyboard shortcuts (computers) -----
       // Function keys the game doesn't use. If one has been mapped to a game button in
       // Settings, that key goes to the game instead.
@@ -3333,6 +3414,7 @@ selectControl(null);
         perf.slowWindows = fps < tip.limit ? perf.slowWindows + 1 : 0;
         if (perf.slowWindows < 3) return; // slow for about 15 seconds in a row
         perf.slowWindows = 0;
+        document.documentElement.classList.add('lite-effects'); // themes skip the blur from now on
         var toast = document.getElementById('perf-toast');
         document.getElementById('perf-text').textContent = tip.text + ' (About ' + Math.round(fps) + ' frames a second right now.)';
         var yes = document.getElementById('perf-yes');
