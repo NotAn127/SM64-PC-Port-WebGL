@@ -259,3 +259,13 @@ body.edit-mode-active .touch-button.layout-selected {
 .save-qr-btn svg { fill: var(--n64-yellow); }
 .save-qr-btn.active { background: var(--n64-yellow); }
 .save-entry-when em { background: var(--n64-yellow); }
+
+/* Insert screen panel in Classic's original look (other themes style it in themes.css) */
+html:not(.themed) #rom-ui {
+  background: linear-gradient(180deg, rgba(4, 12, 40, 0.66), rgba(12, 30, 90, 0.66));
+  border: 2px solid rgba(255, 194, 14, 0.6);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), 0 0 26px rgba(30, 100, 210, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+html:not(.themed) .rom-platform-badge { background: rgba(255, 194, 14, 0.14); border-color: rgba(255, 194, 14, 0.6); color: #ffd23f; }
+html:not(.themed).lite-effects #rom-ui, html:not(.themed).reduce-motion #rom-ui { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(180deg, rgba(4, 12, 40, 0.92), rgba(12, 30, 90, 0.92)); }

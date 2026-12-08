@@ -19,25 +19,39 @@
     { name: 'Glassmorphic N64 theme', who: 'mrcuriousmind3-web', what: 'The Modern Glassmorphic N64 UI theme.', link: GH + 'mrcuriousmind3-web/SM64-PC-Port-WebGL', site: 'GitHub', gh: 'mrcuriousmind3-web' }
   ];
 
-  // Where the game is being played, shown as a small badge
-  function platformLabel() {
+  // Where the game is being played, shown as a small badge with a device icon
+  function platformInfo() {
     var ua = navigator.userAgent || '';
     var app = (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches)) || navigator.standalone === true;
-    var where;
-    if (/Electron/.test(ua)) where = 'Desktop app';
-    else if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) where = 'Android app';
-    else if (/Xbox/.test(ua)) where = 'Xbox';
-    else if (/SMART-TV|SmartTV|Tizen|Web0S|webOS.*TV|AFT[A-Z]|CrKey|BRAVIA|Android TV|GoogleTV/i.test(ua)) where = 'TV';
-    else if (/PlayStation/.test(ua)) where = 'PlayStation';
-    else if (/iPhone|iPod/.test(ua)) where = 'iPhone';
-    else if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) where = 'iPad';
-    else if (/Android/.test(ua)) where = /Mobile/.test(ua) ? 'Android phone' : 'Android tablet';
-    else if (/CrOS/.test(ua)) where = 'Chromebook';
-    else if (/Windows/.test(ua)) where = 'Windows';
-    else if (/Macintosh/.test(ua)) where = 'Mac';
-    else if (/Linux/.test(ua)) where = 'Linux';
-    else where = 'Browser';
-    return '\u25CF ' + where + (app ? ' \u00b7 home screen app' : ' \u00b7 browser');
+    var where, icon;
+    if (/Electron/.test(ua)) { where = 'Desktop app'; icon = 'desktop'; }
+    else if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) { where = 'Android app'; icon = 'phone'; }
+    else if (/Xbox/.test(ua)) { where = 'Xbox'; icon = 'gamepad'; }
+    else if (/SMART-TV|SmartTV|Tizen|Web0S|webOS.*TV|AFT[A-Z]|CrKey|BRAVIA|Android TV|GoogleTV/i.test(ua)) { where = 'TV'; icon = 'tv'; }
+    else if (/PlayStation/.test(ua)) { where = 'PlayStation'; icon = 'gamepad'; }
+    else if (/iPhone|iPod/.test(ua)) { where = 'iPhone'; icon = 'phone'; }
+    else if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) { where = 'iPad'; icon = 'tablet'; }
+    else if (/Android/.test(ua)) { if (/Mobile/.test(ua)) { where = 'Android phone'; icon = 'phone'; } else { where = 'Android tablet'; icon = 'tablet'; } }
+    else if (/CrOS/.test(ua)) { where = 'Chromebook'; icon = 'laptop'; }
+    else if (/Windows/.test(ua)) { where = 'Windows'; icon = 'desktop'; }
+    else if (/Macintosh/.test(ua)) { where = 'Mac'; icon = 'laptop'; }
+    else if (/Linux/.test(ua)) { where = 'Linux'; icon = 'desktop'; }
+    else { where = 'Browser'; icon = 'desktop'; }
+    return { text: where + (app ? ' · home screen app' : ' · browser'), icon: icon };
+  }
+  var ICONS = {
+    phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.5h3"/>',
+    tablet: '<rect x="4.5" y="2.5" width="15" height="19" rx="2.2"/><path d="M10.5 18.5h3"/>',
+    laptop: '<rect x="5" y="5" width="14" height="10" rx="1.4"/><path d="M2.5 18.5h19"/>',
+    desktop: '<rect x="3" y="4" width="18" height="12" rx="1.6"/><path d="M9 20h6M12 16v4"/>',
+    tv: '<rect x="2.5" y="5" width="19" height="12.5" rx="1.8"/><path d="M8 21h8M9 2.5l3 2.5 3-2.5"/>',
+    gamepad: '<path d="M7 8h10a4.5 4.5 0 0 1 4.3 5.8l-1 3.2a2.2 2.2 0 0 1-3.6.9L14.5 16h-5l-2.2 1.9a2.2 2.2 0 0 1-3.6-.9l-1-3.2A4.5 4.5 0 0 1 7 8z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.5" cy="11.5" r=".6"/><circle cx="17" cy="13.5" r=".6"/>'
+  };
+  function fillBadge(el) {
+    var info = platformInfo();
+    el.innerHTML = '<span class="pb-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[info.icon] + '</svg></span>';
+    var t = document.createElement('span'); t.textContent = info.text; el.appendChild(t);
+    el.title = 'Where you are playing';
   }
 
   function build() {
@@ -105,17 +119,17 @@
       }
       list.appendChild(li);
     });
-    modal.querySelector('.credits-badge').textContent = platformLabel();
+    fillBadge(modal.querySelector('.credits-badge'));
     document.body.appendChild(modal);
   }
 
-  // A small platform badge on the insert screen (shown by the Glassmorphic N64 theme)
+  // A small platform badge on the insert screen (every theme)
   document.addEventListener('DOMContentLoaded', function () {
     var ui = document.getElementById('rom-ui');
     if (!ui || ui.querySelector('.rom-platform-badge')) return;
     var badge = document.createElement('span');
     badge.className = 'platform-badge rom-platform-badge no-translate';
-    badge.textContent = platformLabel();
+    fillBadge(badge);
     ui.insertBefore(badge, ui.firstChild);
   });
 

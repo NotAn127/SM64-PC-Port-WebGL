@@ -2195,3 +2195,13 @@ html.reduce-motion .credits-sparkles span, html.lite-effects .credits-sparkles s
 html.reduce-motion .credits-title .cr-word, html.lite-effects .credits-title .cr-word { background-position: 50% 0; }
 @media (prefers-reduced-motion: reduce) { #credits-modal *, #credits-modal .credits-content::before { animation: none !important; } .credits-sparkles span { opacity: 0.35; } }
 .credits-list .credit-star { aspect-ratio: auto; align-self: stretch; }
+
+/* Insert screen panel in PC Port Web's original look (other themes style it in themes.css) */
+html:not(.themed) #rom-ui {
+  background: linear-gradient(180deg, rgba(2, 8, 30, 0.68), rgba(4, 28, 80, 0.68));
+  border: 2px solid rgba(0, 229, 255, 0.45);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), 0 0 26px rgba(0, 180, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+html:not(.themed) .rom-platform-badge { background: rgba(0, 229, 255, 0.12); border-color: rgba(0, 229, 255, 0.5); color: #7ff3ff; }
+html:not(.themed).lite-effects #rom-ui, html:not(.themed).reduce-motion #rom-ui { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(180deg, rgba(2, 8, 30, 0.92), rgba(4, 28, 80, 0.92)); }

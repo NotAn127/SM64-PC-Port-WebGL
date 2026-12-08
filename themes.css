@@ -295,7 +295,48 @@ html[data-theme="glassn64"] #rom-insert-btn:hover { transform: translateY(-2px);
 html[data-theme="glassn64"] .rom-chip { background: rgba(255, 255, 255, 0.08) !important; border: 1px solid rgba(255, 255, 255, 0.12) !important; }
 html[data-theme="glassn64"] #loading-bar { background: linear-gradient(90deg, #e52521, #ff7b00, #fbd000) !important; box-shadow: 0 0 18px rgba(251, 208, 0, 0.35) !important; }
 
-/* Platform badge on the insert screen (this theme only) */
-.rom-platform-badge { display: none !important; }
-html[data-theme="glassn64"] .rom-platform-badge { display: inline-flex !important; margin: 0 auto 10px; }
+/* Platform badge: now on every theme (see the insert-screen panel rules at the end) */
 html[data-theme="glassn64"].reduce-motion .modal .modal-content, html[data-theme="glassn64"].lite-effects .modal .modal-content { background: rgba(12, 15, 24, 0.98) !important; }
+
+/* ===== Versions window: play buttons readable in every theme =====
+   (".modal a" turned their text the accent color, the same as their background) */
+html.themed .modal a.version-play { color: var(--t-accent-text) !important; text-decoration: none !important; }
+html[data-theme="glassn64"] .modal a.version-play {
+  background: linear-gradient(135deg, #e52521, #ff5a1f) !important; color: #fff !important; border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  box-shadow: 0 8px 22px rgba(229, 37, 33, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important; font-weight: 600;
+}
+html[data-theme="glassn64"] .modal a.version-play:hover { filter: brightness(1.08); }
+html[data-theme="glassn64"] .version-card { background: rgba(255, 255, 255, 0.04) !important; border: 1px solid rgba(255, 255, 255, 0.1) !important; border-top-color: rgba(255, 255, 255, 0.2) !important; overflow: hidden; }
+html[data-theme="glassn64"] .version-tag { border-radius: 999px !important; }
+
+/* ===== Insert screen: a panel behind the ROM box and a platform badge, on every theme ===== */
+#rom-ui { border-radius: 24px; padding: 18px 24px; transition: opacity 0.35s ease, transform 0.35s ease, background 0.3s ease; }
+.rom-platform-badge { margin: 0 auto 2px; }
+/* The original look of each page frames it in its own colors (in each page's style.css) */
+/* Every other theme: its own panel, border, corners and button */
+html.themed:not([data-theme="glassn64"]) #rom-ui {
+  background: var(--t-panel); border: var(--t-border); border-radius: var(--t-radius); box-shadow: var(--t-shadow); color: var(--t-text);
+  -webkit-backdrop-filter: var(--t-blur); backdrop-filter: var(--t-blur);
+}
+html.themed:not([data-theme="glassn64"]) #rom-title { color: var(--t-heading); text-shadow: none; }
+html.themed:not([data-theme="glassn64"]) #rom-hint, html.themed:not([data-theme="glassn64"]) #rom-note,
+html.themed:not([data-theme="glassn64"]) #rom-credits, html.themed:not([data-theme="glassn64"]) .rom-req-label,
+html.themed:not([data-theme="glassn64"]) .rom-req-more { color: var(--t-muted); text-shadow: none; }
+html.themed:not([data-theme="glassn64"]) #rom-credits a { color: var(--t-text); }
+html.themed:not([data-theme="glassn64"]) .rom-chip { background: var(--t-card); border: var(--t-border); color: var(--t-text); }
+html.themed:not([data-theme="glassn64"]) #rom-insert-btn {
+  background: var(--t-accent); color: var(--t-accent-text); border: 1px solid transparent; border-radius: var(--t-btn-radius);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35); text-shadow: none;
+}
+html.themed:not([data-theme="glassn64"]) #rom-insert-btn:hover, html.themed:not([data-theme="glassn64"]) #rom-insert-btn:focus-visible { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45); filter: brightness(1.06); }
+html.themed:not([data-theme="glassn64"]) .rom-platform-badge { background: var(--t-card-strong); border: var(--t-border); color: var(--t-text); }
+html.themed:not([data-theme="glassn64"]) .rom-platform-badge .pb-icon { color: var(--t-accent); }
+html[data-theme="glass"] .rom-platform-badge .pb-icon { color: #b8ffbf; }
+html[data-theme="retro"] #rom-ui, html[data-theme="neon"] #rom-ui { box-shadow: var(--t-shadow), var(--t-glow); }
+html[data-theme="glass"].lite-effects #rom-ui, html[data-theme="glass"].reduce-motion #rom-ui { background: rgba(40, 40, 60, 0.9); }
+html[data-theme="fluent"].lite-effects #rom-ui, html[data-theme="fluent"].reduce-motion #rom-ui { background: rgba(32, 32, 32, 0.97); }
+
+/* Platform badge icon */
+.platform-badge .pb-icon { display: inline-flex; width: 14px; height: 14px; flex: 0 0 14px; }
+.platform-badge .pb-icon svg { width: 100%; height: 100%; display: block; }
+html[data-theme="light"] .version-tag { color: var(--t-text) !important; }
