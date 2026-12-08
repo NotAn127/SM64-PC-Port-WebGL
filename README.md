@@ -1,15 +1,12 @@
 # SM64 (PC Port) Web
 
-    Enjoy this super cool port I guess
+Super Mario 64 in your web browser. No download or install, just insert your ROM and play.
 
 <img src="images/SuperMario64.png" alt="Super Mario 64 logo" width="250" height="100">
 
-PC Port in the Web, this took a while to get, 
-Nintendo please don't sue me😬
+Getting the PC port running on the web took a while. This site does more than most browser versions out there: it works on phones and tablets with touch controls you can fully customize, plays with a controller or keyboard on computers, Xbox and TVs, and keeps your saves safe. AI (Claude) helped build the website and the SM64 Plus web version and fixed issues along the way.
 
-Enjoy it while you can, probably lmao so idk
-
-This one has more features than the dodo websites you see from other people, it also has mobile support with touch controls and customization for it too, I did have to use ai to change the website and to make the plus version and fixed a few issues that were there along the way so have 
+Nintendo, please don't sue me 😬
 
 <img src="images/SM64Plus.png" alt="Super Mario 64 Plus logo" width="250" height="150">
 
