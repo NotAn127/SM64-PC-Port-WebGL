@@ -1239,7 +1239,7 @@ body.floating-joystick:not(.edit-mode-active) #joystick-zone {
   inset: 0;
   z-index: 20000; /* above everything, touch controls and toolbar included */
   overflow: hidden;
-  /* Blurred copy of images/bg.jpg (the classic port sets its own picture) */
+  /* Blurred copy of images/source/castle-pattern.jpg (the classic port sets its own picture) */
   background: #020617 url(../images/rom-screen/bg-blur.jpg) center / cover no-repeat;
   transition: opacity 0.6s ease;
   user-select: none;

@@ -1,4 +1,4 @@
-<p align="center"><img src="images/SuperMario64.png" alt="Super Mario 64 logo" width="160"></p>
+<p align="center"><img src="images/logos/super-mario-64.png" alt="Super Mario 64 logo" width="160"></p>
 
 # SM64 (PC Port) Web
 
@@ -10,7 +10,7 @@ Nintendo, please don't sue me 😬
 
 ## Now running Super Mario 64 Plus
 
-<p align="center"><img src="images/SM64Plus.png" alt="Super Mario 64 Plus logo" width="140"></p>
+<p align="center"><img src="images/logos/sm64-plus.png" alt="Super Mario 64 Plus logo" width="140"></p>
 
 [Super Mario 64 Plus](https://github.com/MorsGames/sm64plus) by MorsGames, built for the browser and unlocked by your own Super Mario 64 (USA) ROM.
 
@@ -64,16 +64,20 @@ Pushing to `gh-pages` deploys the site (`.github/workflows/static.yml`).
 
 | Path | What it is |
 | --- | --- |
-| `index.html`, `style.css`, `themes.css`, `libs/`, `images/`, `fonts/` | The main site (`themes.css` and `libs/` are shared with the older versions) |
+| `index.html`, `style.css`, `themes.css` | The main site (`themes.css` is shared with the older versions) |
+| `libs/` | Shared scripts: menus, translations (`libs/lang/`), credits, save tools and more |
+| `images/` | `logos/`, `ports/` (other ports' logos), `rom-screen/` (insert screen art), `credits/` (GitHub pictures), `icons/` (app icons), `source/` (full-size originals of the blurred backgrounds) |
+| `fonts/` | The Mario 64 fonts |
 | `game/` | The game's loader, the locked game and textures, and `manifest.json` (fingerprints used to check the unlock) |
 | `tools/` | `scramble.py` (makes the locked files) and `sm64plus-web.patch` |
 | `sw.js`, `manifest.webmanifest` | Offline play and Add to Home Screen |
-| `Old Stuff/`, `classic/` | Older versions (below) |
+| `pc-port-web/`, `classic/` | Older versions (below). `Old Stuff/` only forwards old links to `pc-port-web/` |
+| `screenshots/` | Full-size screenshots (`sm64-plus/`, `pc-port-web/`) |
 | `feedback/` | Suggestions and bug reports page |
 
 ### Older versions
 
-- **[PC Port Web](https://notan127.github.io/SM64-PC-Port-WebGL/Old%20Stuff/)**: the port that came before SM64 Plus.
+- **[PC Port Web](https://notan127.github.io/SM64-PC-Port-WebGL/pc-port-web/)**: the port that came before SM64 Plus.
 - **[Classic](https://notan127.github.io/SM64-PC-Port-WebGL/classic/)**: froggi's 2020 browser version, one of the first complete browser ports.
 
 Both work with a Super Mario 64 ROM from any region, and share the themes, accessibility options, controller menus, keyboard shortcuts and save tools.

@@ -38,9 +38,9 @@
     <meta name="site-build" content="__SITE_BUILD__" data-root="../">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Classic Web!🎩</title>
-    <link rel="stylesheet" href="../Old%20Stuff/style.css?v=8b23779c37" />
+    <link rel="stylesheet" href="../pc-port-web/style.css?v=43606b4f1d" />
     <!-- N64-colored theme for the classic port (colors only) -->
-    <link rel="stylesheet" href="style.css?v=8ae121ef61" />
+    <link rel="stylesheet" href="style.css?v=a1ff792310" />
     <script>window.I18N_VERSION = 'da5ae1b75b';</script>
     <script src="../libs/i18n.js?v=320c1064a0" defer></script>
     <link rel="stylesheet" href="../themes.css?v=0f69938605" />
@@ -57,7 +57,7 @@
 
       <!-- Loading Screen (removed automatically once the game starts) -->
       <div id="loading-screen" class="standby" role="status" aria-live="polite">
-        <img src="../images/SuperMario64.png" alt="" class="loading-logo">
+        <img src="../images/logos/super-mario-64.png" alt="" class="loading-logo">
         <div id="loading-track"><div id="loading-bar"></div></div>
         <div id="loading-text">Loading... 0%</div>
       </div>
@@ -68,7 +68,7 @@
         <div id="rom-vignette" aria-hidden="true"></div>
 
         <div id="rom-content">
-          <img src="../images/SuperMario64.png" alt="Super Mario 64" id="rom-logo">
+          <img src="../images/logos/super-mario-64.png" alt="Super Mario 64" id="rom-logo">
 
           <div id="rom-bottom">
             <div id="rom-stage" aria-hidden="true">
@@ -102,7 +102,7 @@
                 </g>
                 <!-- Label -->
                 <rect x="16" y="40" width="104" height="75" rx="10" fill="#62676f"/>
-                <image href="../images/IMG_0199.png" x="20" y="44" width="96" height="67" preserveAspectRatio="xMidYMid slice" clip-path="url(#cart-label-clip)"/>
+                <image href="../images/cartridge-label.png" x="20" y="44" width="96" height="67" preserveAspectRatio="xMidYMid slice" clip-path="url(#cart-label-clip)"/>
                 <!-- Grip ribs under the label -->
                 <g stroke="#7c818a" stroke-width="2.6" stroke-linecap="round">
                   <line x1="28" y1="126" x2="108" y2="126"/>
@@ -185,7 +185,7 @@
             <p class="save-small">Your save isn't included (use "save file" for that). The other device asks before changing anything.</p>
           </div>
           <span class="close-btn" onclick="toggleInstructions()">&times;</span>
-          <img src="../images/SuperMario64.png" alt="Super Mario 64" class="header-logo">
+          <img src="../images/logos/super-mario-64.png" alt="Super Mario 64" class="header-logo">
           
           <div class="instructions-grid">
             <div class="instruction-box">
@@ -228,8 +228,8 @@
             <div class="port-entry">
               <div class="port-card" id="port-oot" tabindex="0" role="button" aria-label="Ocarina of Time (Ship of Harkinian): choose a version">
                 <div class="port-face">
-                  <img src="../images/IMG_0206.png" class="port-logo-main" alt="The Legend of Zelda: Ocarina of Time" draggable="false">
-                  <img src="../images/IMG_0209.png" class="port-logo-sub" alt="Ship of Harkinian" draggable="false">
+                  <img src="../images/ports/oot-logo.png" class="port-logo-main" alt="The Legend of Zelda: Ocarina of Time" draggable="false">
+                  <img src="../images/ports/ship-of-harkinian-logo.png" class="port-logo-sub" alt="Ship of Harkinian" draggable="false">
                   <div class="port-tap-hint">Tap or click to play</div>
                 </div>
                 <div class="port-choices">
@@ -306,7 +306,7 @@
           <div class="versions-grid">
             <div class="version-card version-plus">
               <div class="version-art" style="background-image: url('../images/rom-screen/bg-fire.jpg')">
-                <img src="../images/SM64Plus.png" alt="Super Mario 64 Plus" draggable="false">
+                <img src="../images/logos/sm64-plus.png" alt="Super Mario 64 Plus" draggable="false">
               </div>
               <div class="version-head">
                 <h3>SM64 Plus</h3>
@@ -317,14 +317,14 @@
             </div>
             <div class="version-card version-old">
               <div class="version-art" style="background-image: url('../images/rom-screen/bg-blur.jpg')">
-                <img src="../images/SuperMario64.png" alt="Super Mario 64" draggable="false">
+                <img src="../images/logos/super-mario-64.png" alt="Super Mario 64" draggable="false">
               </div>
               <div class="version-head">
                 <h3>PC Port Web</h3>
                 <span class="version-tag">Previous port before SM64 Plus</span>
               </div>
               <p>The Super Mario 64 PC port running in your browser: what this site played before SM64 Plus. The original game with the PC port's smoother, sharper picture. Web build by <a href="https://augustberchelmann.com/mario/" target="_blank" rel="noopener">August Berchelmann</a>.</p>
-              <a class="version-play" href="../Old%20Stuff/">Play PC Port Web</a>
+              <a class="version-play" href="../pc-port-web/">Play PC Port Web</a>
             </div>
           </div>
           <p class="versions-note">All versions share the same save file, so your progress comes with you.</p>

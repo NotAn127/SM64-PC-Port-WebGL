@@ -3,3 +3,12 @@
 *.n64
 *.v64
 baserom*
+
+# System and editor leftovers
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.vscode/
+.idea/
+node_modules/

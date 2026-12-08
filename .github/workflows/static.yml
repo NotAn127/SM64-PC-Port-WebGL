@@ -35,7 +35,7 @@ jobs:
         run: |
           BUILD="${GITHUB_SHA::12}"
           echo "$BUILD" > version.txt
-          sed -i "s/__SITE_BUILD__/$BUILD/g" index.html "Old Stuff/index.html" classic/index.html
+          sed -i "s/__SITE_BUILD__/$BUILD/g" index.html pc-port-web/index.html classic/index.html
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:

@@ -1,5 +1,5 @@
 /* ===== Classic port: N64-colored theme =====
-   Loaded after the previous main port's stylesheet (../Old Stuff/style.css)
+   Loaded after the previous main port's stylesheet (../pc-port-web/style.css)
    and only changes colors. Charcoal plastic with red, green, blue
    and yellow accents. */
 
@@ -40,7 +40,7 @@
 }
 
 /* ----- Insert ROM screen ----- */
-/* Blurred sea-and-sky picture (a pre-blurred copy of images/IMG_0204.jpeg),
+/* Blurred sea-and-sky picture (a pre-blurred copy of images/source/sea.jpg),
    darkened so the text on top stays easy to read */
 #rom-screen {
   background: #0d2f5c url(../images/rom-screen/sea-blur.jpg) center / cover no-repeat;
