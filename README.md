@@ -29,6 +29,7 @@ The site doesn't contain a playable copy of the game. The game and its textures 
 - A Settings window with everything from the SM64 Plus launcher, plus keyboard and controller mapping and texture packs.
 - An Accessibility tab with bigger text, plain font, reduce motion, auto-pause, an FPS counter, brightness and color filters, tap-to-hold buttons and easier-play options.
 - Eight themes (Fire, Glass, Material, Fluent, Dark, Light, Retro 64, Neon) from the themes button. Themes a device can't run smoothly are hidden.
+- Swipe to look around on touch screens, controller rumble, a battery saver, and the site in English, Español, Português and Français (`tools/make_lang.py` holds the translations; the game itself stays in English).
 - A save window with a star checklist, automatic save history, backups, and a QR code to move saves or settings to another device.
 - Menus you can use with a controller, keyboard shortcuts on computers, automatic performance help, a "new version" message and a "What's new" list.
 

@@ -157,6 +157,8 @@
       row(id, name, desc, c);
     }
     section('Reading', 'These change right away.');
+    if (window.SITE_LANGS) choice('acc-lang', 'Language', "The site's menus and windows. The game itself stays in English.",
+      Object.keys(SITE_LANGS).map(function (c) { return [c, SITE_LANGS[c]]; }), function () { return getSiteLang(); }, function (v) { setSiteLang(v); });
     toggle('acc-big-ui', 'Bigger text', 'Makes the windows, top bar and messages bigger and easier to read from a distance, like on a TV.',
       function () { return window.isBigUi && isBigUi(); }, function (on) { if (window.setBigUi) setBigUi(on); });
     toggle('acc-plain-font', 'Plain font', "Uses your device's normal font for the site's menus and buttons. The game itself doesn't change.",
