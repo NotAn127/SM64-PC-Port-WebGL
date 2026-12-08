@@ -1,4 +1,4 @@
-/* Credits window (all three SM64 pages): the projects this site is built on, with links. */
+/* Credits window (all three SM64 pages): what each version is built from, with links. */
 (function () {
   'use strict';
   var GH = 'https://github.com/';
@@ -6,18 +6,37 @@
   var AVATAR_DIR = (function () {
     try { return new URL('../images/credits/', document.currentScript.src).href; } catch (e) { return '/images/credits/'; }
   })();
-  var CREDITS = [
-    { name: 'This website', who: 'NotAn127 & Claude (Anthropic)', what: 'Web version, site, themes, accessibility and translations.', link: GH + 'NotAn127/SM64-PC-Port-WebGL', site: 'GitHub', gh: 'NotAn127', star: true },
-    { name: 'Super Mario 64 Plus', who: 'MorsGames', what: 'The enhanced game the main port runs.', link: GH + 'MorsGames/sm64plus', site: 'GitHub', gh: 'MorsGames' },
-    { name: 'SM64 Plus Launcher', who: 'MorsGames', what: 'Settings options and descriptions.', link: GH + 'MorsGames/sm64plus-launcher', site: 'GitHub', gh: 'MorsGames' },
-    { name: 'Super Mario 64 decompilation', who: 'n64decomp', what: 'The source code everything here is built from.', link: GH + 'n64decomp/sm64', site: 'GitHub', gh: 'n64decomp' },
-    { name: 'sm64-port', who: 'sm64-port team', what: 'The PC port that SM64 Plus is based on.', link: GH + 'sm64-port/sm64-port', site: 'GitHub', gh: 'sm64-port' },
-    { name: 'PC Port Web', who: 'August Berchelmann', what: 'The web build of the PC port.', link: 'https://augustberchelmann.com/mario/', site: 'Website' },
-    { name: 'Classic', who: 'froggi', what: 'The 2020 browser version of Super Mario 64.' },
-    { name: 'sm64-binds', who: 'Gumbo64', what: 'The idea of unlocking the game with your own ROM.', link: GH + 'Gumbo64/sm64-binds', site: 'GitHub', gh: 'Gumbo64' },
-    { name: 'qrcode-generator', who: 'Kazuhiko Arase', what: 'QR codes for moving saves and settings (MIT).', link: GH + 'kazuhikoarase/qrcode-generator', site: 'GitHub', gh: 'kazuhikoarase' },
-    { name: 'Glassmorphic N64 theme', who: 'mrcuriousmind3-web', what: 'The Modern Glassmorphic N64 UI theme.', link: GH + 'mrcuriousmind3-web/SM64-PC-Port-WebGL', site: 'GitHub', gh: 'mrcuriousmind3-web' }
-  ];
+  // Which version this page is, so each one credits what it is actually built from
+  var VERSION = /\/(pc-port-web|Old%20Stuff|Old Stuff)\//.test(location.pathname) ? 'pcweb' : /\/classic\//.test(location.pathname) ? 'classic' : 'plus';
+  var US = { name: 'This website', who: 'NotAn127 & Claude (Anthropic)', link: GH + 'NotAn127/SM64-PC-Port-WebGL', site: 'GitHub', gh: 'NotAn127', star: true };
+  var DECOMP = { name: 'Super Mario 64 decompilation', who: 'n64decomp', link: GH + 'n64decomp/sm64', site: 'GitHub', gh: 'n64decomp' };
+  var QR = { name: 'qrcode-generator', who: 'Kazuhiko Arase', what: 'QR codes for moving saves and settings (MIT).', link: GH + 'kazuhikoarase/qrcode-generator', site: 'GitHub', gh: 'kazuhikoarase' };
+  var THEME = { name: 'Glassmorphic N64 theme', who: 'mrcuriousmind3-web', what: 'The Modern Glassmorphic N64 UI theme.', link: GH + 'mrcuriousmind3-web/SM64-PC-Port-WebGL', site: 'GitHub', gh: 'mrcuriousmind3-web' };
+  function withWhat(c, what) { var o = {}; for (var k in c) o[k] = c[k]; o.what = what; return o; }
+  var UPDATED = 'Brought this version up to date: the insert ROM screen, touch and controller menus, save tools, themes, accessibility and translations.';
+  var CREDITS = {
+    plus: [
+      withWhat(US, 'Brought SM64 Plus to the web: the ROM unlock, touch and controller play, save tools, the star checklist and offline play. Plus the site, themes, accessibility and translations.'),
+      { name: 'Super Mario 64 Plus', who: 'MorsGames', what: 'The enhanced game this version runs, with all its options and upgrades.', link: GH + 'MorsGames/sm64plus', site: 'GitHub', gh: 'MorsGames' },
+      { name: 'SM64 Plus Launcher', who: 'MorsGames', what: 'The Game Settings options and their descriptions.', link: GH + 'MorsGames/sm64plus-launcher', site: 'GitHub', gh: 'MorsGames' },
+      { name: 'sm64-port', who: 'sm64-port team', what: 'The PC port SM64 Plus is built on.', link: GH + 'sm64-port/sm64-port', site: 'GitHub', gh: 'sm64-port' },
+      withWhat(DECOMP, 'The decompiled source code behind it all.'),
+      { name: 'sm64-binds', who: 'Gumbo64', what: 'The idea of locking the game files to your own ROM.', link: GH + 'Gumbo64/sm64-binds', site: 'GitHub', gh: 'Gumbo64' },
+      QR, THEME
+    ],
+    pcweb: [
+      withWhat(US, UPDATED),
+      { name: 'PC Port Web', who: 'August Berchelmann', what: 'The web build of the PC port this version runs.', link: 'https://augustberchelmann.com/mario/', site: 'Website' },
+      withWhat(DECOMP, 'The decompiled source code the PC port is built from.'),
+      QR, THEME
+    ],
+    classic: [
+      withWhat(US, UPDATED),
+      { name: 'Classic', who: 'froggi', what: 'The 2020 browser version of Super Mario 64 this version runs. Its original site is gone now.' },
+      withWhat(DECOMP, 'The decompiled source code the game is built from.'),
+      QR, THEME
+    ]
+  }[VERSION];
 
   // Where the game is being played, shown as a small badge with a device icon
   function platformInfo() {

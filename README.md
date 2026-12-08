@@ -84,13 +84,21 @@ Both work with a Super Mario 64 ROM from any region, and share the themes, acces
 
 ### Credits
 
-- [Super Mario 64 Plus](https://github.com/MorsGames/sm64plus) by MorsGames, based on [sm64-port](https://github.com/sm64-port/sm64-port) and the [Super Mario 64 decompilation](https://github.com/n64decomp/sm64). The Game Settings options and descriptions come from the [SM64 Plus launcher](https://github.com/MorsGames/sm64plus-launcher).
-- **PC Port Web:** the web build of the PC port by [August Berchelmann](https://augustberchelmann.com/mario/).
-- **Classic:** froggi's browser version of Super Mario 64 (2020).
-- The idea of locking the build with the ROM comes from [sm64-binds](https://github.com/Gumbo64/sm64-binds).
+**SM64 Plus Web (main port)**
+- [Super Mario 64 Plus](https://github.com/MorsGames/sm64plus) by MorsGames: the enhanced game this version runs. The Game Settings options and descriptions come from the [SM64 Plus launcher](https://github.com/MorsGames/sm64plus-launcher).
+- SM64 Plus is built on [sm64-port](https://github.com/sm64-port/sm64-port) and the [Super Mario 64 decompilation](https://github.com/n64decomp/sm64).
+- The idea of locking the game files to your own ROM comes from [sm64-binds](https://github.com/Gumbo64/sm64-binds) by Gumbo64.
+
+**PC Port Web**
+- The web build of the PC port by [August Berchelmann](https://augustberchelmann.com/mario/), made from the [Super Mario 64 decompilation](https://github.com/n64decomp/sm64).
+
+**Classic**
+- froggi's 2020 browser version of Super Mario 64 (its original site is gone), made from the [Super Mario 64 decompilation](https://github.com/n64decomp/sm64).
+
+**All versions**
+- **Website** by NotAn127 and Claude (Anthropic): the SM64 Plus web build, the ROM unlock and insert screen, touch controls and layouts, controller and keyboard menus, save tools (backups, history, QR codes), the star checklist, offline play and the home screen app, plus the site itself with its themes, accessibility options, translations and feedback page. They also brought PC Port Web and Classic up to date with the same features.
 - **Modern Glassmorphic N64 UI** theme (frosted glass, floating pill toolbar, refreshed windows, smooth animations and the platform badge) designed by [mrcuriousmind3-web](https://github.com/mrcuriousmind3-web/SM64-PC-Port-WebGL).
 - QR codes: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT), in `libs/qrcode.js`.
 - Other Ports links to Super Oliver 64 by [Oliver Sauter](https://olivers.tools) and [ShipWeb](https://github.com/samfisher753/ShipWeb) by samfisher753, built on [Ship of Harkinian](https://github.com/HarbourMasters/Shipwright) by HarbourMasters.
-- Web version, site, themes, accessibility and translations by NotAn127 and Claude (Anthropic).
 
 Super Mario 64 is © Nintendo. This is a fan project, not affiliated with or endorsed by Nintendo.
