@@ -2,6 +2,10 @@
 (function () {
   'use strict';
   var GH = 'https://github.com/';
+  // Picture copies live in images/credits/, found relative to this script so it works from every page
+  var AVATAR_DIR = (function () {
+    try { return new URL('../images/credits/', document.currentScript.src).href; } catch (e) { return '/images/credits/'; }
+  })();
   var CREDITS = [
     { name: 'This website', who: 'NotAn127 & Claude (Anthropic)', what: 'Web version, site, themes, accessibility and translations.', link: GH + 'NotAn127/SM64-PC-Port-WebGL', site: 'GitHub', gh: 'NotAn127', star: true },
     { name: 'Super Mario 64 Plus', who: 'MorsGames', what: 'The enhanced game the main port runs.', link: GH + 'MorsGames/sm64plus', site: 'GitHub', gh: 'MorsGames' },
@@ -46,9 +50,9 @@
       '<span class="close-btn" aria-label="Close">&times;</span>' +
       '<h2 id="credits-title">Credits</h2>' +
       '<p class="credits-lead">Thanks to everyone whose work makes this possible.</p>' +
-      '<ul class="credits-list"></ul>' +
+      '<div class="credits-scroll"><ul class="credits-list"></ul>' +
       '<div class="credits-foot"><span class="credits-note">Super Mario 64 is © Nintendo. This is a fan project, not affiliated with or endorsed by Nintendo.</span>' +
-      '<span class="credits-badge platform-badge no-translate" title="Where you are playing"></span></div></div>';
+      '<span class="credits-badge platform-badge no-translate" title="Where you are playing"></span></div></div></div>';
     modal.querySelector('.close-btn').addEventListener('click', function () { window.toggleCredits(); });
     var list = modal.querySelector('.credits-list');
     CREDITS.forEach(function (c) {
@@ -58,14 +62,22 @@
       var pic = document.createElement('span');
       pic.className = 'credit-pic no-translate';
       var initials = c.who.replace(/\(.*?\)/g, '').split(/[\s&-]+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join('');
-      pic.textContent = initials;
+      var ini = document.createElement('span'); ini.className = 'credit-initials'; ini.textContent = initials;
+      pic.appendChild(ini);
       if (c.gh) {
-        var img = new Image();
+        // A copy of their picture ships with the site, so it shows right away (and offline).
+        // Then the live one from GitHub replaces it if it loads, so it stays current.
+        var img = document.createElement('img');
         img.alt = '';
-        img.loading = 'lazy';
-        img.referrerPolicy = 'no-referrer';
-        img.onload = function () { pic.textContent = ''; pic.appendChild(img); pic.classList.add('has-img'); };
-        img.src = 'https://github.com/' + c.gh + '.png?size=120';
+        img.decoding = 'async';
+        img.onload = function () { pic.classList.add('has-img'); };
+        img.onerror = function () { if (img.parentNode) img.parentNode.removeChild(img); pic.classList.remove('has-img'); };
+        img.src = AVATAR_DIR + encodeURIComponent(c.gh) + '.jpg';
+        pic.appendChild(img);
+        var live = new Image();
+        live.referrerPolicy = 'no-referrer';
+        live.onload = function () { if (img.parentNode) img.src = live.src; else { img.src = live.src; pic.appendChild(img); } };
+        live.src = 'https://avatars.githubusercontent.com/' + encodeURIComponent(c.gh) + '?s=128';
       }
       var name = document.createElement('span'); name.className = 'credit-name'; name.textContent = c.name;
       var who = document.createElement('span'); who.className = 'credit-who no-translate'; who.textContent = c.who;
@@ -99,5 +111,6 @@
     var open = modal.style.display !== 'flex';
     if (open) document.querySelectorAll('.modal').forEach(function (m) { if (m !== modal) { m.style.display = 'none'; m.classList.remove('open'); } });
     modal.style.display = open ? 'flex' : 'none';
+    if (open) { var sc = modal.querySelector('.credits-scroll'); if (sc) sc.scrollTop = 0; }
   };
 })();

@@ -2963,7 +2963,9 @@ html.big-ui .credits-content { zoom: 1.2; }
 .credit-pic { width: 54px; height: 54px; flex: 0 0 54px; display: grid; place-items: center; margin-bottom: 4px; border-radius: 50%; overflow: hidden;
   background: linear-gradient(135deg, #e52521, #fbd000); color: #1a0a00; font-weight: bold; font-size: 18px; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25); }
 .credit-pic.has-img { background: #fff; }
-.credit-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.credit-pic img { width: 100%; height: 100%; object-fit: cover; display: none; grid-area: 1 / 1; }
+.credit-pic.has-img img { display: block; }
+.credit-pic.has-img .credit-initials { display: none; }
 .credit-name { font-size: 13.5px; line-height: 1.2; }
 .credit-who { font-size: 12px; }
 .credit-what { font-size: 11.5px; line-height: 1.3; flex: 1; }
@@ -2991,3 +2993,9 @@ html.big-ui .credits-content { zoom: 1.2; }
 @keyframes loading-logo-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
 html.reduce-motion .loading-logo { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .loading-logo { animation: none; } #rom-logo:hover { scale: 1; } }
+
+/* Credits: title stays put, only the cards scroll (so the title is never cut off) */
+.credits-content { display: flex; flex-direction: column; overflow: hidden; max-height: calc(100% - 24px); max-height: calc(100dvh - 28px); }
+.credits-content > h2, .credits-content > .credits-lead { flex: 0 0 auto; }
+.credits-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 4px 4px 2px; margin: 0 -4px; }
+html.big-ui .credits-content { max-height: calc((100dvh - 28px) / 1.2); }
