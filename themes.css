@@ -92,7 +92,8 @@ html.themed #quick-menu, html.themed #tips-text, html.themed #perf-toast p { col
 html.themed .setting-desc, html.themed .save-small, html.themed .acc-note, html.themed .small-note,
 html.themed #settings-note, html.themed .quick-note, html.themed .report-note, html.themed .versions-note,
 html.themed .sc-extra, html.themed .save-entry-when, html.themed #tips-step { color: var(--t-muted) !important; }
-html.themed .modal a, html.themed #tips a { color: var(--t-accent) !important; }
+/* Text links take the accent color; links drawn as buttons keep their own text color */
+html.themed .modal a:not(.report-go):not(.version-play):not(.port-choice):not(.credit-link), html.themed #tips a { color: var(--t-accent) !important; }
 html.themed .close-btn { color: var(--t-text) !important; text-shadow: none !important; }
 html.themed #update-toast { --update-bg: var(--t-panel); --update-accent: var(--t-accent); --update-text: var(--t-text); --update-accent-text: var(--t-accent-text); }
 
@@ -361,3 +362,17 @@ html[data-theme="retro"] #credits-modal { --cr-glow: 255, 210, 63; }
 html[data-theme="neon"] #credits-modal { --cr-glow: 0, 255, 240; --cr-r2: #ff2bd6; }
 html[data-theme="glassn64"] #credits-modal { --cr-glow: 251, 208, 0; --cr-r1: #fbd000; --cr-r2: #ffffff; --cr-r3: #e52521; --cr-deep: #e52521; --cr-light: #ffffff; --cr-ink: #1a1200; }
 html[data-theme="glassn64"] #credits-modal .credit-star { background: linear-gradient(135deg, rgba(229, 37, 33, 0.18), rgba(251, 208, 0, 0.1)) !important; }
+
+/* Report button: readable in every theme */
+html.themed .modal a.report-go { color: var(--t-accent-text) !important; text-decoration: none !important; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3) !important; }
+html[data-theme="glassn64"] .modal a.report-go {
+  background: linear-gradient(135deg, #e52521, #ff5a1f) !important; color: #fff !important; border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  box-shadow: 0 8px 22px rgba(229, 37, 33, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important; font-weight: 600;
+}
+html.themed .modal .report-alt { color: var(--t-accent) !important; }
+/* Report window text follows the theme (the Light theme had white and orange text on white) */
+html.themed #report-modal .report-content strong, html.themed #report-modal .report-title { color: var(--t-heading) !important; }
+html.themed #report-modal .report-lead, html.themed #report-modal .report-steps, html.themed #report-modal .report-include { color: var(--t-text) !important; }
+html.themed #report-modal .report-note, html.themed #report-modal .report-details { color: var(--t-muted) !important; }
+html.themed #report-modal .report-details pre { background: var(--t-card) !important; color: var(--t-text) !important; border: var(--t-border); }
+html.themed #report-modal .report-include input { accent-color: var(--t-accent); }
