@@ -28,6 +28,7 @@ The site doesn't contain a playable copy of the game. The game and its textures 
 - Touch controls you can move and resize, with ready-made layouts (including left-handed), a camera stick, and vibration on Android.
 - A Settings window with everything from the SM64 Plus launcher, plus keyboard and controller mapping and texture packs.
 - An Accessibility tab with bigger text, plain font, reduce motion, auto-pause, brightness and color filters, tap-to-hold buttons and easier-play options.
+- Eight themes (Fire, Glass, Material, Fluent, Dark, Light, Retro 64, Neon) from the themes button. Themes a device can't run smoothly are hidden.
 - A save window with a star checklist, automatic save history, backups, and a QR code to move saves or settings to another device.
 - Menus you can use with a controller, keyboard shortcuts on computers, automatic performance help, a "new version" message and a "What's new" list.
 
@@ -60,7 +61,7 @@ Pushing to `gh-pages` deploys the site (`.github/workflows/static.yml`).
 
 | Path | What it is |
 | --- | --- |
-| `index.html`, `style.css`, `libs/`, `images/`, `fonts/` | The main site |
+| `index.html`, `style.css`, `themes.css`, `libs/`, `images/`, `fonts/` | The main site (`themes.css` and `libs/` are shared with the older versions) |
 | `game/` | The game's loader, the locked game and textures, and `manifest.json` (fingerprints used to check the unlock) |
 | `tools/` | `scramble.py` (makes the locked files) and `sm64plus-web.patch` |
 | `sw.js`, `manifest.webmanifest` | Offline play and Add to Home Screen |
@@ -72,7 +73,7 @@ Pushing to `gh-pages` deploys the site (`.github/workflows/static.yml`).
 - **[PC Port Web](https://notan127.github.io/SM64-PC-Port-WebGL/Old%20Stuff/)**: the port that came before SM64 Plus.
 - **[Classic](https://notan127.github.io/SM64-PC-Port-WebGL/classic/)**: froggi's 2020 browser version, one of the first complete browser ports.
 
-Both work with a Super Mario 64 ROM from any region.
+Both work with a Super Mario 64 ROM from any region, and share the themes, accessibility options, controller menus, keyboard shortcuts and save tools.
 
 ### Credits
 

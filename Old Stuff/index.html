@@ -13,13 +13,34 @@
         var root = document.documentElement;
         root.classList.add(mobile ? 'device-mobile' : 'device-desktop');
         if (!mobile && forced) root.classList.add('touch-forced');
+        // Accessibility choices that change how the page looks (see Settings > Accessibility)
+        try {
+          var rm = localStorage.getItem('site_reduce_motion');
+          if (rm === '1' || (rm === null && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) root.classList.add('reduce-motion');
+          if (localStorage.getItem('site_plain_font') === '1') root.classList.add('plain-font');
+          var acc = JSON.parse(localStorage.getItem('sm64_access') || '{}');
+          // Theme (Settings isn't needed: picked from the themes button). Falls back to Fire if
+          // this device can't show it well.
+          var theme = localStorage.getItem('site_theme') || 'fire';
+          window.themeSupported = function(id) {
+            if (id !== 'glass' && id !== 'fluent') return true;
+            var blur = window.CSS && CSS.supports && (CSS.supports('backdrop-filter', 'blur(2px)') || CSS.supports('-webkit-backdrop-filter', 'blur(2px)'));
+            var weak = (navigator.deviceMemory && navigator.deviceMemory < 4) ||
+                       /Xbox|SMART-TV|SmartTV|Tizen|Web0S|webOS.*TV|AFT[A-Z]|CrKey|PlayStation|BRAVIA|Android TV|GoogleTV/i.test(ua);
+            return !!blur && !weak;
+          };
+          if (theme !== 'fire' && window.themeSupported(theme)) { root.setAttribute('data-theme', theme); root.classList.add('themed'); }
+          if (acc.contrast) root.classList.add('touch-contrast');
+        } catch (e) {}
       })();
     </script>
     <meta charset="utf-8">
     <meta name="site-build" content="__SITE_BUILD__" data-root="../">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 PC Web!🎩</title>
-    <link rel="stylesheet" href="style.css?v=8f71f3670d" />
+    <link rel="stylesheet" href="style.css?v=b2c24e4e81" />
+    <link rel="stylesheet" href="../themes.css?v=38863e6ac1" />
+    <script src="../libs/site-extras.js?v=1c490c7512" defer></script>
     <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
   </head>
   <body>
@@ -117,6 +138,7 @@
         <button id="btn-other-ports" onclick="togglePorts()">other ports</button>
         <button id="btn-versions" onclick="toggleVersions()">versions</button>
         <button id="btn-save" onclick="toggleSaveWindow()">save file</button>
+        <button id="btn-themes" onclick="toggleThemes()">themes</button>
         <button id="btn-touch">toggle touch</button>
         <input type="file" id="file-input" style="display:none;" onchange="importSave(event)" accept=".bin">
         <!-- Pull tab under the bar: hides / shows the whole top bar -->
@@ -127,6 +149,25 @@
       <button id="backup-nudge" type="button"></button>
 
       <!-- Instructions Overlay Modal -->
+      <div id="themes-modal" class="modal" onclick="if (event.target === this) toggleThemes()">
+        <div class="modal-content themes-content" role="dialog" aria-labelledby="themes-title">
+          <span class="close-btn" onclick="toggleThemes()">&times;</span>
+          <h2 id="themes-title">Themes</h2>
+          <p class="themes-lead">Changes how the site's windows and buttons look. The game itself stays the same.</p>
+          <div id="theme-grid" class="theme-grid"></div>
+          <p id="themes-hidden-note" class="themes-hidden-note" hidden></p>
+          <p class="themes-lead"><a href="#" onclick="toggleAccess(); return false;">Accessibility options</a></p>
+        </div>
+      </div>
+
+      <div id="access-modal" class="modal" onclick="if (event.target === this) toggleAccess()">
+        <div class="modal-content access-content" role="dialog" aria-labelledby="access-title">
+          <span class="close-btn" onclick="toggleAccess()">&times;</span>
+          <h2 id="access-title">Accessibility</h2>
+          <div id="access-list" class="access-list"></div>
+        </div>
+      </div>
+
       <div id="controls-modal" class="modal">
         <div class="modal-content">
           <div id="cfg-qr-view" class="cfg-qr-view gp-subview" hidden>
@@ -158,7 +199,9 @@
             <div class="instruction-box">
               <h3>Features & Info</h3>
               <p>Gamepad Supported, just plug in and play. Press <strong>View</strong> (Back / Select) to open the top bar, then use the D-pad, <strong>A</strong> and <strong>B</strong> in the menus.</p>
-              <p><a href="#" id="big-ui-link" onclick="setBigUi(!isBigUi()); updateBigUiLink(); return false;">Bigger text: off</a> <span class="small-note">(easier to read on a TV)</span></p>
+              <p><a href="#" onclick="toggleAccess(); return false;">Accessibility</a> <span class="small-note">(bigger text, plain font, reduce motion, screen filters, touch help)</span></p>
+              <p id="persist-info" class="persist-info">Save protection: checking…</p>
+              <p class="desktop-only">Keyboard shortcuts: F1 info · F3 save file · F4 full screen · Esc closes a window</p>
               <p>Your progress saves automatically. Open "save file" to back it up, load a backup, or go back to an earlier save.</p>
               <p id="last-backup-info">Last backup: never</p>
               <!-- Hidden until the feedback page is ready:
@@ -987,6 +1030,7 @@ selectControl(null);
 
       function hideLoadingScreen() {
         if (!loadingScreen) return;
+        if (window.askToKeepData) askToKeepData();
         var screen = loadingScreen;
         loadingScreen = null;
         screen.classList.add('done');
@@ -1642,6 +1686,7 @@ selectControl(null);
       // interrupts a touch (notification, swipe gesture) or the app is backgrounded,
       // so no button stays "held" by accident
       function releaseAllTouchInput() {
+        if (window.clearLatches) clearLatches();
         for (var key in heldTouchKeys) {
           heldTouchKeys[key] = 1;
           releaseTouchKey(key);
@@ -1679,6 +1724,7 @@ selectControl(null);
             if (isEditMode) return;
             Array.prototype.forEach.call(e.changedTouches, function(t) {
               if (fingerOnButton[t.identifier]) return;
+              if (window.isLatchKey && isLatchKey(key)) { tapLatch(key); return; }
               fingerOnButton[t.identifier] = key;
               pressTouchKey(key);
             });
@@ -1687,6 +1733,7 @@ selectControl(null);
           btn.addEventListener('mousedown', function(e) {
             e.preventDefault();
             if (isEditMode || mouseHeld) return;
+            if (window.isLatchKey && isLatchKey(key)) { tapLatch(key); return; }
             mouseHeld = true;
             pressTouchKey(key);
           });
@@ -1700,12 +1747,30 @@ selectControl(null);
           btn.addEventListener('mouseleave', mouseRelease);
         });
 
+        // Easier to press (Accessibility): a tap just outside a button still counts
+        document.addEventListener('touchstart', function(e) {
+          if (!window.nearbyButtonKey || isEditMode || !isTouchControlsVisible()) return;
+          if (e.target.closest && (e.target.closest('.t-btn') || e.target.closest('.modal, #toolbar, #layout-panel'))) return;
+          var handled = false;
+          Array.prototype.forEach.call(e.changedTouches, function(t) {
+            if (fingerOnButton[t.identifier]) return;
+            var key = nearbyButtonKey(t.clientX, t.clientY);
+            if (!key) return;
+            handled = true;
+            if (isLatchKey(key)) { tapLatch(key); return; }
+            fingerOnButton[t.identifier] = key;
+            pressTouchKey(key);
+          });
+          if (handled) { e.preventDefault(); e.stopPropagation(); }
+        }, { capture: true, passive: false });
+
         document.addEventListener('touchmove', function(e) {
           Array.prototype.forEach.call(e.changedTouches, function(t) {
             var current = fingerOnButton[t.identifier];
             if (!current) return; // only fingers that started on a button can slide between buttons
             var under = buttonKeyAt(t.clientX, t.clientY);
             if (!under || under === current) return; // off all buttons: keep holding the last one
+            if (window.isLatchKey && isLatchKey(under)) return; // sliding over a tap-to-hold button doesn't toggle it
             fingerOnButton[t.identifier] = under;
             pressTouchKey(under);
             releaseTouchKey(current);
@@ -1986,7 +2051,7 @@ selectControl(null);
         var romUi = document.getElementById('rom-ui');
         var shots = document.getElementById('rom-shots');
         var busy = false;
-        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var reduceMotion = document.documentElement.classList.contains('reduce-motion') || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
         // The game's screenshots (one of each) drifting left to right in the
         // background, each in its own lane, looping forever. Spacing them evenly
@@ -2002,6 +2067,7 @@ selectControl(null);
           var track = document.createElement('div');
           track.className = 'rom-shot-track';
           track.style.setProperty('--lane', shot.lane + 'vh');
+          track.style.setProperty('--lane-x', 4 + i * 80 / SHOTS.length); // resting spot when motion is reduced
           track.style.setProperty('--dur', DRIFT_SECONDS + 's');
           track.style.setProperty('--delay', (-DRIFT_SECONDS * (i + 0.5) / SHOTS.length).toFixed(1) + 's');
           var card = document.createElement('img');
@@ -2125,8 +2191,6 @@ selectControl(null);
     <script src="../libs/layout-backup.js?v=0788e1bd75"></script>
     <script src="../libs/gamepad-menu.js?v=71d045f483"></script>
     <script>
-      function updateBigUiLink() { var l = document.getElementById('big-ui-link'); if (l) l.textContent = 'Bigger text: ' + (isBigUi() ? 'on' : 'off'); }
-      updateBigUiLink();
     </script>
     <script src="../libs/update-check.js?v=0f955224b6"></script>
   </body>
