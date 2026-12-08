@@ -48,16 +48,30 @@
     modal.addEventListener('click', function (e) { if (e.target === modal) window.toggleCredits(); });
     modal.innerHTML = '<div class="modal-content credits-content" role="dialog" aria-labelledby="credits-title">' +
       '<span class="close-btn" aria-label="Close">&times;</span>' +
-      '<h2 id="credits-title">Credits</h2>' +
+      '<div class="credits-sparkles" aria-hidden="true"></div>' +
+      '<h2 id="credits-title" class="credits-title"><span class="cr-star cr-star-l" aria-hidden="true">&#9733;</span><span class="cr-word">Credits</span><span class="cr-star cr-star-r" aria-hidden="true">&#9733;</span></h2>' +
       '<p class="credits-lead">Thanks to everyone whose work makes this possible.</p>' +
       '<div class="credits-scroll"><ul class="credits-list"></ul>' +
       '<div class="credits-foot"><span class="credits-note">Super Mario 64 is © Nintendo. This is a fan project, not affiliated with or endorsed by Nintendo.</span>' +
       '<span class="credits-badge platform-badge no-translate" title="Where you are playing"></span></div></div></div>';
     modal.querySelector('.close-btn').addEventListener('click', function () { window.toggleCredits(); });
     var list = modal.querySelector('.credits-list');
-    CREDITS.forEach(function (c) {
+    // Twinkling stars behind the cards
+    var sparkles = modal.querySelector('.credits-sparkles');
+    for (var k = 0; k < 14; k++) {
+      var st = document.createElement('span');
+      st.textContent = k % 3 ? '\u2726' : '\u2605';
+      st.style.left = (4 + Math.random() * 92) + '%';
+      st.style.top = (3 + Math.random() * 92) + '%';
+      st.style.fontSize = (8 + Math.random() * 10) + 'px';
+      st.style.animationDelay = (-Math.random() * 4).toFixed(2) + 's';
+      st.style.animationDuration = (2.6 + Math.random() * 2.4).toFixed(2) + 's';
+      sparkles.appendChild(st);
+    }
+    CREDITS.forEach(function (c, i) {
       var li = document.createElement('li');
       li.className = 'credit' + (c.star ? ' credit-star' : '');
+      li.style.setProperty('--i', i);
       // Their GitHub picture, or their initials when there isn't one (or while offline)
       var pic = document.createElement('span');
       pic.className = 'credit-pic no-translate';
@@ -111,6 +125,10 @@
     var open = modal.style.display !== 'flex';
     if (open) document.querySelectorAll('.modal').forEach(function (m) { if (m !== modal) { m.style.display = 'none'; m.classList.remove('open'); } });
     modal.style.display = open ? 'flex' : 'none';
-    if (open) { var sc = modal.querySelector('.credits-scroll'); if (sc) sc.scrollTop = 0; }
+    if (open) {
+      var sc = modal.querySelector('.credits-scroll'); if (sc) sc.scrollTop = 0;
+      // Replay the entrance each time it opens
+      modal.classList.remove('cr-open'); void modal.offsetWidth; modal.classList.add('cr-open');
+    }
   };
 })();
