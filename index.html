@@ -16,10 +16,11 @@
       })();
     </script>
     <meta charset="utf-8">
+    <meta name="site-build" content="__SITE_BUILD__" data-root="./">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
-    <link rel="stylesheet" href="style.css?v=c629e84cb9" />
+    <link rel="stylesheet" href="style.css?v=5f3ac8e63a" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <!-- Add to Home Screen: opens full screen like an app (Android and iPhone) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -176,6 +177,9 @@
               <p>Your progress saves automatically. Open "save file" to back it up, load a backup, or go back to an earlier save.</p>
               <p id="last-backup-info">Last backup: never</p>
               <p><a href="#" onclick="toggleInstructions(); startTips(true); return false;">Show first-time tips again</a></p>
+              <p><a href="#" onclick="toggleInstructions(); toggleNews(true); return false;">What's new</a></p>
+              <p id="persist-info" class="persist-info">Save protection: checking…</p>
+              <p class="desktop-only">Keyboard shortcuts: <span id="shortcut-list">F1 info · F2 settings · F3 save file · F4 full screen · F8 mute · Esc closes a window</span></p>
               <p><a href="#" id="auto-pause-link">Auto-pause: on</a> <span class="small-note">(pauses when you switch apps, lock the screen or a controller disconnects)</span></p>
               <p id="offline-info" class="offline-info">Offline play: getting ready...</p>
               <p id="install-info"><a href="#" id="install-link">Add to Home Screen</a> <span id="install-help"></span></p>
@@ -431,6 +435,15 @@
       </div>
 
       <!-- Report pop-up: explains what reporting does before sending people to GitHub -->
+      <div id="news-modal" class="modal" onclick="if (event.target === this) toggleNews(false)">
+        <div class="modal-content news-content" role="dialog" aria-labelledby="news-title">
+          <span class="close-btn" onclick="toggleNews(false)">&times;</span>
+          <h2 id="news-title">What's new</h2>
+          <div id="news-list" class="news-list"></div>
+          <div class="save-actions"><button type="button" class="news-ok" onclick="toggleNews(false)">Got it</button></div>
+        </div>
+      </div>
+
       <div id="report-modal" class="modal" onclick="if (event.target === this) toggleReport()">
         <div class="modal-content report-content" role="dialog" aria-labelledby="report-title">
           <span class="close-btn" onclick="toggleReport()" aria-label="Close">&times;</span>
@@ -1115,6 +1128,8 @@ selectControl(null);
         screen.classList.add('done');
         setTimeout(function() { screen.remove(); }, 600);
         setTimeout(maybeShowBackupNudge, 3000); // gentle reminder once the game is running
+        setTimeout(maybeShowNews, 2600);
+        askToKeepData();
       }
 
       function showLoadingError(message) {
@@ -2918,6 +2933,155 @@ selectControl(null);
         else prompt('Copy this link:', link);
       });
 
+      // ----- What's new -----
+      // Shown once after an update (newest first). New players get the first-time tips instead,
+      // so for them the list is just marked as seen. Add new entries at the top with a higher id.
+      var NEWS = [
+        { id: 3, when: 'December 2026', items: [
+          'A message tells you when there\'s a new version of the site, with a one-tap reload.',
+          'Your saves are protected from being cleared when the device runs low on space (see info).',
+          'Keyboard shortcuts on computers: F1 info, F2 settings, F3 save file, F4 full screen, F8 mute, Esc closes a window.'
+        ] },
+        { id: 2, when: 'December 2026', items: [
+          'Star checklist: open "save file" and tap a file to see which stars it has in each course.',
+          'Ready-made touch layouts: tap the pencil, then pick Left-handed, Compact, Big buttons or See-through.',
+          'Auto-pause when you switch apps, lock the screen or a controller disconnects.',
+          'Back up your settings, button mapping and touch layout in Settings, as a file or a QR code.'
+        ] },
+        { id: 1, when: 'December 2026', items: [
+          'Menus work with a controller: press View, then use the D-pad, A and B. "Bigger text" in info helps on TVs.',
+          'If the game runs slowly, it offers a lighter setting by itself.',
+          'Bug reports can include technical details that help fix problems faster.'
+        ] }
+      ];
+      var NEWS_KEY = 'sm64plus_news_seen';
+      function renderNews(onlyNew) {
+        var seen = 0;
+        try { seen = Number(localStorage.getItem(NEWS_KEY)) || 0; } catch (e) {}
+        var list = document.getElementById('news-list');
+        list.innerHTML = '';
+        NEWS.forEach(function(entry) {
+          if (onlyNew && entry.id <= seen) return;
+          var block = document.createElement('section');
+          block.className = 'news-entry' + (entry.id > seen ? ' fresh' : '');
+          var head = document.createElement('h3');
+          head.textContent = entry.when + (entry.id > seen ? ' · new' : '');
+          var ul = document.createElement('ul');
+          entry.items.forEach(function(text) { var li = document.createElement('li'); li.textContent = text; ul.appendChild(li); });
+          block.appendChild(head); block.appendChild(ul);
+          list.appendChild(block);
+        });
+      }
+      function markNewsSeen() { try { localStorage.setItem(NEWS_KEY, String(NEWS[0].id)); } catch (e) {} }
+      function toggleNews(open, onlyNew) {
+        var modal = document.getElementById('news-modal');
+        if (open) {
+          renderNews(!!onlyNew);
+          document.querySelectorAll('.modal').forEach(function(m) { if (m !== modal) m.style.display = 'none'; });
+          modal.style.display = 'flex';
+        } else {
+          modal.style.display = 'none';
+          markNewsSeen();
+        }
+      }
+      function maybeShowNews() {
+        var seen = null, tipsSeen = null;
+        try { seen = localStorage.getItem(NEWS_KEY); tipsSeen = localStorage.getItem(TIPS_KEY); } catch (e) { return; }
+        if (!tipsSeen) { markNewsSeen(); return; } // first visit: the tips cover it
+        if (Number(seen) >= NEWS[0].id) return;
+        if (anyWindowOpen()) { setTimeout(maybeShowNews, 5000); return; }
+        toggleNews(true, seen !== null);
+      }
+
+      // ----- Save protection -----
+      // Asks the browser to keep this site's data (saves, settings, the unlocked game) even when
+      // the device is low on space. Browsers decide for themselves: Chrome usually agrees for
+      // sites you use a lot or put on the home screen, Safari for home screen apps.
+      function updatePersistInfo(persisted) {
+        var el = document.getElementById('persist-info');
+        if (!navigator.storage || !navigator.storage.persist) { el.textContent = 'Save protection: not offered by this browser. Back up your save now and then.'; return; }
+        el.classList.toggle('on', !!persisted);
+        el.textContent = persisted
+          ? 'Save protection: on \u2713 This browser won\'t clear your saves to free up space.'
+          : 'Save protection: off. The browser may clear saves if space runs low. ' +
+            (runningAsApp ? 'Back up your save now and then.' : 'Adding the game to your home screen usually turns it on.');
+      }
+      function askToKeepData() {
+        if (!navigator.storage || !navigator.storage.persist) { updatePersistInfo(false); return; }
+        navigator.storage.persisted().then(function(already) {
+          if (already) { updatePersistInfo(true); return; }
+          // Asked on a tap or key press: some browsers only agree (or only ask) then
+          var ask = function() {
+            ['pointerdown', 'keydown'].forEach(function(t) { window.removeEventListener(t, ask, true); });
+            navigator.storage.persist().then(updatePersistInfo, function() { updatePersistInfo(false); });
+          };
+          ['pointerdown', 'keydown'].forEach(function(t) { window.addEventListener(t, ask, true); });
+          updatePersistInfo(false);
+        }, function() { updatePersistInfo(false); });
+      }
+      if (navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(updatePersistInfo, function() {});
+      else updatePersistInfo(false);
+
+      // ----- Keyboard shortcuts (computers) -----
+      // Function keys the game doesn't use. If one has been mapped to a game button in
+      // Settings, that key goes to the game instead.
+      var SHORTCUTS = [
+        { code: 'F1', scancode: 0x3B, label: 'info', run: function() { toggleInstructions(); } },
+        { code: 'F2', scancode: 0x3C, label: 'settings', run: function() { toggleSettings(); } },
+        { code: 'F3', scancode: 0x3D, label: 'save file', run: function() { toggleSaveWindow(); } },
+        { code: 'F4', scancode: 0x3E, label: 'full screen', run: function() { toggleFullscreen(); } },
+        { code: 'F8', scancode: 0x42, label: 'mute', run: function() {
+            document.getElementById('quick-mute').click();
+            flashNote(quickMuted ? 'Sound off' : 'Sound on');
+          } }
+      ];
+      function mappedScancodes() {
+        var used = {}, values = parseSettings(readSettingsText());
+        Object.keys(values).forEach(function(k) {
+          if (k.indexOf('key_') !== 0) return;
+          (String(values[k]).match(/0x[0-9a-f]+|\d+/gi) || []).forEach(function(n) { used[parseInt(n)] = true; });
+        });
+        return used;
+      }
+      function updateShortcutList() {
+        var used = mappedScancodes();
+        var parts = SHORTCUTS.filter(function(s) { return !used[s.scancode]; }).map(function(s) { return s.code + ' ' + s.label; });
+        parts.push('Esc closes a window');
+        document.getElementById('shortcut-list').textContent = parts.join(' \u00b7 ');
+      }
+      window.addEventListener('keydown', function(e) {
+        if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+        if (document.querySelector('.capturing')) return; // a button is waiting to be mapped
+        var t = e.target;
+        if (t && (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'range' || t.tagName === 'TEXTAREA')) return;
+        if (e.code === 'Escape') {
+          var open = Array.prototype.filter.call(document.querySelectorAll('.modal'), function(m) { return m.style.display === 'flex'; });
+          if (!open.length) return; // nothing open: the key goes to the game
+          var modal = open[open.length - 1];
+          var sub = modal.querySelector('.gp-subview:not([hidden]) .gp-back, #save-qr-view:not([hidden]) #save-qr-back');
+          if (sub) sub.click();
+          else { var close = modal.querySelector('.close-btn'); if (close) close.click(); else modal.style.display = 'none'; }
+          e.preventDefault(); e.stopPropagation();
+          return;
+        }
+        var hit = SHORTCUTS.filter(function(s) { return s.code === e.code; })[0];
+        if (!hit || mappedScancodes()[hit.scancode]) return;
+        e.preventDefault(); e.stopPropagation();
+        hit.run();
+      }, true);
+      updateShortcutList();
+
+      // A short note in the middle of the screen (for shortcuts like mute)
+      var flashTimer = null;
+      function flashNote(text) {
+        var el = document.getElementById('flash-note');
+        if (!el) { el = document.createElement('div'); el.id = 'flash-note'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+        el.textContent = text;
+        el.classList.add('show');
+        clearTimeout(flashTimer);
+        flashTimer = setTimeout(function() { el.classList.remove('show'); }, 1200);
+      }
+
       // ----- Auto-pause -----
       // Leaving the tab, locking the phone or losing the controller asks the game to pause.
       // The game only pauses where Start would (never closing an open pause menu), and the
@@ -3899,5 +4063,6 @@ selectControl(null);
       function updateBigUiLink() { var l = document.getElementById('big-ui-link'); if (l) l.textContent = 'Bigger text: ' + (isBigUi() ? 'on' : 'off'); }
       updateBigUiLink();
     </script>
+    <script src="libs/update-check.js?v=0f955224b6"></script>
   </body>
 </html>

@@ -29,6 +29,13 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      # Stamps this deploy into version.txt and the pages, so an open page can tell
+      # when the site has a newer version (libs/update-check.js)
+      - name: Stamp the build
+        run: |
+          BUILD="${GITHUB_SHA::12}"
+          echo "$BUILD" > version.txt
+          sed -i "s/__SITE_BUILD__/$BUILD/g" index.html "Old Stuff/index.html" classic/index.html
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:

@@ -2798,3 +2798,21 @@ body.left-handed #joystick-zone { left: auto; right: 0; }
 .save-file.clickable:hover, .save-file.clickable:focus-visible { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--sc-star); }
 .save-file-more { display: block; font-size: 10px; opacity: 0.75; margin-top: 2px; }
 @media (max-width: 520px) { .sc-row { grid-template-columns: 1fr auto; } .sc-extra { grid-column: 1 / 3; text-align: left; } .sc-star { width: 14px; font-size: 13px; } }
+
+/* What's new */
+.news-content { width: min(520px, 100%); text-align: left; }
+.news-content h2 { text-align: center; }
+.news-list { display: flex; flex-direction: column; gap: 10px; max-height: min(60vh, 420px); overflow-y: auto; }
+.news-entry { padding: 10px 12px; border-radius: 12px; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 194, 41, 0.2); }
+.news-entry.fresh { border-color: rgba(255, 194, 41, 0.7); background: rgba(255, 140, 20, 0.14); }
+.news-entry h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: 0.04em; color: #ffc229; }
+.news-entry ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; line-height: 1.4; color: #ffe0c2; }
+.news-ok { padding: 7px 22px; border-radius: 10px; border: 1px solid #ffc229; background: #ffc229; color: #2a0800; font: inherit; font-weight: bold; cursor: pointer; }
+
+/* Save protection and shortcuts in info */
+.persist-info.on { color: #8fe39b; }
+html.device-mobile:not(.touch-forced) .desktop-only { display: none; }
+
+/* Short note for shortcuts (mute) */
+#flash-note { position: fixed; z-index: 25000; left: 50%; top: 42%; transform: translate(-50%, -50%) scale(0.92); padding: 10px 22px; border-radius: 14px; background: rgba(20, 4, 0, 0.88); border: 1px solid rgba(255, 194, 41, 0.6); color: #ffe0c2; font-size: 18px; pointer-events: none; opacity: 0; transition: opacity 0.2s ease, transform 0.2s ease; }
+#flash-note.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }

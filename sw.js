@@ -89,6 +89,7 @@ self.addEventListener('fetch', function (event) {
   var url = new URL(request.url);
   if (url.origin !== self.location.origin) return; // other sites (GitHub, etc.) aren't touched
   if (url.pathname.indexOf('/feedback/') !== -1) return;
+  if (/\/version\.txt$/.test(url.pathname)) return; // the "new version" check always asks the site
 
   if (request.mode === 'navigate' || /\/manifest\.json$/.test(url.pathname)) {
     event.respondWith(networkFirst(request));
