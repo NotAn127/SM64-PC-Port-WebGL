@@ -328,7 +328,22 @@ I18N.es = {
     "Death Match": "Death Match",
     "Got it. What's new is still in info": "Entendido. Las novedades siguen en info",
     "Sound off": "Sonido desactivado",
-    "Sound on": "Sonido activado"
+    "Sound on": "Sonido activado",
+    "credits": "créditos",
+    "Credits": "Créditos",
+    "Thanks to everyone whose work makes this possible.": "Gracias a todos los que hacen esto posible con su trabajo.",
+    "The enhanced game the main port runs.": "El juego mejorado que usa el port principal.",
+    "Settings options and descriptions.": "Opciones y descripciones de los ajustes.",
+    "The source code everything here is built from.": "El código fuente del que sale todo esto.",
+    "The PC port that SM64 Plus is based on.": "El port de PC en el que se basa SM64 Plus.",
+    "The web build of the PC port.": "La versión web del port de PC.",
+    "The 2020 browser version of Super Mario 64.": "La versión de navegador de Super Mario 64 de 2020.",
+    "The idea of unlocking the game with your own ROM.": "La idea de desbloquear el juego con tu propia ROM.",
+    "QR codes for moving saves and settings (MIT).": "Códigos QR para llevar partidas y ajustes (MIT).",
+    "This website": "Este sitio web",
+    "Web version, site, themes, accessibility and translations.": "Versión web, sitio, temas, accesibilidad y traducciones.",
+    "Website": "Sitio web",
+    "Super Mario 64 is © Nintendo. This is a fan project, not affiliated with or endorsed by Nintendo.": "Super Mario 64 es © Nintendo. Es un proyecto de fans, sin relación ni respaldo de Nintendo."
   },
   patterns: [
     [/^Loading\.\.\. (\d+)%$/, function (m, a) { return 'Cargando... ' + a + '%'; }],

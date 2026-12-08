@@ -39,10 +39,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
-    <link rel="stylesheet" href="style.css?v=0766fdbf4c" />
-    <script>window.I18N_VERSION = '32b8bcacdf';</script>
+    <link rel="stylesheet" href="style.css?v=e8d707fbbb" />
+    <script>window.I18N_VERSION = '5ebd86c580';</script>
     <script src="libs/i18n.js?v=320c1064a0" defer></script>
-    <link rel="stylesheet" href="themes.css?v=b324500253" />
+    <link rel="stylesheet" href="themes.css?v=7e7f530450" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <!-- Add to Home Screen: opens full screen like an app (Android and iPhone) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -161,6 +161,7 @@
         <button id="btn-save" onclick="toggleSaveWindow()">save file</button>
         <button id="btn-themes" onclick="toggleThemes()">themes</button>
         <button id="btn-report" onclick="toggleReport()">report</button>
+        <button id="btn-credits" onclick="toggleCredits()"><span class="credits-star" aria-hidden="true">&#9733;</span> credits</button>
         <input type="file" id="file-input" style="display:none;" onchange="importSave(event)" accept=".bin">
         <!-- Pull tab under the bar: hides / shows the whole top bar -->
         <button id="toolbar-toggle" type="button" aria-label="Hide top bar" title="Hide top bar"></button>
@@ -4512,6 +4513,7 @@ selectControl(null);
     <script>
     </script>
     <script src="libs/swipe-look.js?v=09e8990c63"></script>
+    <script src="libs/credits.js?v=b3f4fe3386"></script>
     <script src="libs/update-check.js?v=0f955224b6"></script>
   </body>
 </html>

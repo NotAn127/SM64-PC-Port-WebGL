@@ -214,3 +214,10 @@ html[data-theme="retro"] .acc-section { color: #e8c33a !important; }
 /* The cards keep a plain card look in every theme */
 html.themed .theme-card { border-radius: 16px !important; }
 .theme-card[data-preview="original-classic"] .tp-window { border-top: 3px solid #ffc20e; }
+
+/* The credits button keeps its gold look in every theme; its window follows the theme */
+html.themed .credit { background: var(--t-card) !important; border: var(--t-border) !important; }
+html.themed .credit-star { border-color: var(--t-accent) !important; }
+html.themed .credit-who { color: var(--t-accent) !important; }
+html.themed .credit-link { color: var(--t-text) !important; }
+html.themed #toolbar #btn-credits { border-radius: var(--t-btn-radius) !important; }

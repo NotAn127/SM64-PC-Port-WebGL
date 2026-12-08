@@ -358,6 +358,22 @@ T = [
 ("Got it. What's new is still in info", "Entendido. Las novedades siguen en info", "Entendi. As novidades continuam em info", "Compris. Les nouveautés restent dans infos"),
 ("Sound off", "Sonido desactivado", "Som desligado", "Son coupé"),
 ("Sound on", "Sonido activado", "Som ligado", "Son activé"),
+# ----- Credits -----
+("credits", "créditos", "créditos", "crédits"),
+("Credits", "Créditos", "Créditos", "Crédits"),
+("Thanks to everyone whose work makes this possible.", "Gracias a todos los que hacen esto posible con su trabajo.", "Obrigado a todos cujo trabalho torna isto possível.", "Merci à tous ceux dont le travail rend ceci possible."),
+("The enhanced game the main port runs.", "El juego mejorado que usa el port principal.", "O jogo melhorado que o port principal roda.", "Le jeu amélioré du portage principal."),
+("Settings options and descriptions.", "Opciones y descripciones de los ajustes.", "Opções e descrições dos ajustes.", "Options et descriptions des réglages."),
+("The source code everything here is built from.", "El código fuente del que sale todo esto.", "O código-fonte de onde tudo isto vem.", "Le code source à la base de tout ceci."),
+("The PC port that SM64 Plus is based on.", "El port de PC en el que se basa SM64 Plus.", "O port de PC no qual o SM64 Plus se baseia.", "Le portage PC sur lequel SM64 Plus repose."),
+("The web build of the PC port.", "La versión web del port de PC.", "A versão web do port de PC.", "La version web du portage PC."),
+("The 2020 browser version of Super Mario 64.", "La versión de navegador de Super Mario 64 de 2020.", "A versão de navegador de Super Mario 64 de 2020.", "La version navigateur de Super Mario 64 de 2020."),
+("The idea of unlocking the game with your own ROM.", "La idea de desbloquear el juego con tu propia ROM.", "A ideia de desbloquear o jogo com sua própria ROM.", "L'idée de débloquer le jeu avec votre propre ROM."),
+("QR codes for moving saves and settings (MIT).", "Códigos QR para llevar partidas y ajustes (MIT).", "Códigos QR para levar salvamentos e ajustes (MIT).", "Codes QR pour emporter sauvegardes et réglages (MIT)."),
+("This website", "Este sitio web", "Este site", "Ce site"),
+("Web version, site, themes, accessibility and translations.", "Versión web, sitio, temas, accesibilidad y traducciones.", "Versão web, site, temas, acessibilidade e traduções.", "Version web, site, thèmes, accessibilité et traductions."),
+("Website", "Sitio web", "Site", "Site web"),
+("Super Mario 64 is © Nintendo. This is a fan project, not affiliated with or endorsed by Nintendo.", "Super Mario 64 es © Nintendo. Es un proyecto de fans, sin relación ni respaldo de Nintendo.", "Super Mario 64 é © Nintendo. Este é um projeto de fãs, sem vínculo ou apoio da Nintendo.", "Super Mario 64 est © Nintendo. Ceci est un projet de fans, sans lien ni approbation de Nintendo."),
 ]
 
 PATTERNS = {
