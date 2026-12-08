@@ -2,9 +2,10 @@
 
 # SM64 (PC Port) Web
 
-Super Mario 64 in your web browser. No download or install, just insert your ROM and play.
+Super Mario 64 in your web browser
+ROM Required
 
-Getting the PC port running on the web took a while. This site does more than most browser versions out there: it works on phones and tablets with touch controls you can fully customize, plays with a controller or keyboard on computers, Xbox and TVs, and keeps your saves safe. AI (Claude) helped build the website and the SM64 Plus web version and fixed issues along the way.
+Getting the PC port to run on this took a while. This site does more than most browser versions out there: it works on phones and tablets with touch controls you can fully customize, plays with a controller or keyboard on computers, Xbox and TVs, and keeps your saves safe. AI (Claude) helped making the web build possible for SM64 Plus and fixed issues along the way.
 
 Nintendo, please don't sue me 😬
 
