@@ -39,7 +39,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
-    <link rel="stylesheet" href="style.css?v=b9bc87046b" />
+    <link rel="stylesheet" href="style.css?v=83fba29ab7" />
     <link rel="stylesheet" href="themes.css?v=55b9ab5cf5" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <!-- Add to Home Screen: opens full screen like an app (Android and iPhone) -->
@@ -469,6 +469,8 @@
           <p id="themes-hidden-note" class="themes-hidden-note" hidden></p>
         </div>
       </div>
+
+      <div id="fps-counter" aria-hidden="true" hidden>-- FPS</div>
 
       <div id="news-notice" role="status" hidden>
         <span class="news-notice-spark" aria-hidden="true">&#10022;</span>
@@ -1173,6 +1175,7 @@ selectControl(null);
         setTimeout(function() { screen.remove(); }, 600);
         setTimeout(maybeShowBackupNudge, 3000); // gentle reminder once the game is running
         setTimeout(maybeShowNews, 4000);
+        setTimeout(updateFpsCounter, 0);
         askToKeepData();
       }
 
@@ -1857,6 +1860,36 @@ selectControl(null);
       applyScreenFilters();
       var LATCH_BUTTONS = [['KeyK', 'Z'], ['Comma', 'B'], ['KeyL', 'A']];
 
+      // FPS counter: counts the frames the game actually draws (each one clears the screen once),
+      // at most one per screen refresh, and updates twice a second
+      var fpsState = { drew: false, frames: 0, since: 0, running: false };
+      (function watchGameFrames() {
+        var proto = window.WebGL2RenderingContext && WebGL2RenderingContext.prototype;
+        if (!proto || proto.__fpsWrapped) return;
+        var clear = proto.clear;
+        proto.clear = function() { if (this.canvas && this.canvas.id === 'canvas') fpsState.drew = true; return clear.apply(this, arguments); };
+        proto.__fpsWrapped = true;
+      })();
+      function fpsTick(t) {
+        if (!fpsState.running) return;
+        if (fpsState.drew) { fpsState.frames++; fpsState.drew = false; }
+        if (!fpsState.since) fpsState.since = t;
+        if (t - fpsState.since >= 500) {
+          var fps = Math.round(fpsState.frames * 1000 / (t - fpsState.since));
+          var el = document.getElementById('fps-counter');
+          el.textContent = fps + ' FPS';
+          el.className = fps >= 50 ? 'good' : fps >= 25 ? 'ok' : 'slow';
+          fpsState.frames = 0; fpsState.since = t;
+        }
+        requestAnimationFrame(fpsTick);
+      }
+      function updateFpsCounter() {
+        var on = !!access.fpsCounter && !loadingScreen; // only once the game is running
+        document.getElementById('fps-counter').hidden = !on;
+        if (on && !fpsState.running) { fpsState.running = true; fpsState.frames = 0; fpsState.since = 0; requestAnimationFrame(fpsTick); }
+        if (!on) fpsState.running = false;
+      }
+
       function renderAccessibilityTab(list) {
         function section(title, note) {
           var h = document.createElement('h4');
@@ -1918,6 +1951,8 @@ selectControl(null);
           function() { return autoPause; }, function(on) { setAutoPause(on); });
 
         section('Screen', 'Changes how the game picture looks. Filters can slow down older phones a little.');
+        toggle('acc-fps', 'FPS counter', 'Shows how many frames a second the game is drawing, in the top left corner.',
+          function() { return !!access.fpsCounter; }, function(on) { access.fpsCounter = on; saveAccess(); updateFpsCounter(); });
         slider('acc-brightness', 'Brightness', 'Brightens dark places like caves and the haunted house (100% is normal).', 60, 160, 5,
           function() { return access.brightness; }, function(v) { access.brightness = v; saveAccess(); applyScreenFilters(); });
         slider('acc-contrast', 'Contrast', 'Makes things stand out more from the background (100% is normal).', 70, 150, 5,
@@ -3110,7 +3145,8 @@ selectControl(null);
       var NEWS = [
         { id: 4, when: 'December 2026', items: [
           'Themes: a new themes button in the top bar with Glass, Material, Fluent, Dark (OLED), Light, Retro 64 and Neon. Themes your device can\'t run smoothly are hidden.',
-          'Touch controls are now turned on and off from the quick menu (the button at the top left).'
+          'Touch controls are now turned on and off from the quick menu (the button at the top left).',
+          'An FPS counter you can turn on in Settings > Accessibility.'
         ] },
         { id: 3, when: 'December 2026', items: [
           'A message tells you when there\'s a new version of the site, with a one-tap reload.',

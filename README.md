@@ -27,7 +27,7 @@ The site doesn't contain a playable copy of the game. The game and its textures 
 - Plays on phones, tablets, computers, Chromebooks, Xbox and TVs, with offline play and Add to Home Screen.
 - Touch controls you can move and resize, with ready-made layouts (including left-handed), a camera stick, and vibration on Android.
 - A Settings window with everything from the SM64 Plus launcher, plus keyboard and controller mapping and texture packs.
-- An Accessibility tab with bigger text, plain font, reduce motion, auto-pause, brightness and color filters, tap-to-hold buttons and easier-play options.
+- An Accessibility tab with bigger text, plain font, reduce motion, auto-pause, an FPS counter, brightness and color filters, tap-to-hold buttons and easier-play options.
 - Eight themes (Fire, Glass, Material, Fluent, Dark, Light, Retro 64, Neon) from the themes button. Themes a device can't run smoothly are hidden.
 - A save window with a star checklist, automatic save history, backups, and a QR code to move saves or settings to another device.
 - Menus you can use with a controller, keyboard shortcuts on computers, automatic performance help, a "new version" message and a "What's new" list.
