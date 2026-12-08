@@ -3000,16 +3000,25 @@ html.reduce-motion .loading-logo { animation: none !important; }
 .credits-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 4px 4px 2px; margin: 0 -4px; }
 html.big-ui .credits-content { max-height: calc((100dvh - 28px) / 1.2); }
 
-/* ===== Credits: a little more special ===== */
+/* ===== Credits: a little more special =====
+   Colors come from the variables at the top, so each page's original look and every
+   theme (themes.css) can give the window its own colors. */
 @property --cr-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+#credits-modal {
+  /* SM64 Plus Web's original look: red and gold */
+  --cr-bg: linear-gradient(to bottom, #0b0400 0%, #4a0800 100%); --cr-glow: 255, 190, 40;
+  --cr-accent: #ffd84a; --cr-light: #fff3b0; --cr-shine: #fffbe6; --cr-deep: #ff9a1a; --cr-spark: #ffe27a;
+  --cr-r1: #ffd84a; --cr-r2: #fff6c8; --cr-r3: #ff9a1a; --cr-ring-dark: rgba(120, 40, 0, 0.8); --cr-ink: #2a0800; --cr-title-shadow: rgba(90, 30, 0, 0.9);
+  --cr-card: rgba(0, 0, 0, 0.3); --cr-card-border: rgba(255, 255, 255, 0.12);
+  --cr-name: #ffe9a8; --cr-who: #ffd84a; --cr-what: #ffd9b8; --cr-link: #ffe9c8;
+}
 #credits-modal .credits-content { overflow: visible; isolation: isolate;
-  background: radial-gradient(120% 70% at 50% 0%, rgba(255, 190, 40, 0.16), transparent 60%), linear-gradient(to bottom, #0b0400 0%, #4a0800 100%);
-  border-color: rgba(255, 200, 60, 0.35);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 40px rgba(255, 170, 30, 0.25), 0 20px 60px rgba(0, 0, 0, 0.6); }
-html.themed #credits-modal .credits-content { background: radial-gradient(120% 70% at 50% 0%, rgba(255, 190, 40, 0.14), transparent 60%), var(--t-panel); }
-/* A ring of gold light that runs around the edge */
+  background: radial-gradient(120% 70% at 50% 0%, rgba(var(--cr-glow), 0.16), transparent 60%), var(--cr-bg);
+  border-color: rgba(var(--cr-glow), 0.4);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 40px rgba(var(--cr-glow), 0.25), 0 20px 60px rgba(0, 0, 0, 0.6); }
+/* A ring of light that runs around the edge */
 #credits-modal .credits-content::before { content: ''; position: absolute; inset: -2px; border-radius: inherit; padding: 2px; pointer-events: none; z-index: 2;
-  background: conic-gradient(from var(--cr-angle), transparent 0deg, #ffd84a 40deg, #fff6c8 60deg, #ff9a1a 80deg, transparent 130deg, transparent 180deg, #ffd84a 220deg, #fff6c8 240deg, #ff9a1a 260deg, transparent 310deg);
+  background: conic-gradient(from var(--cr-angle), transparent 0deg, var(--cr-r1) 40deg, var(--cr-r2) 60deg, var(--cr-r3) 80deg, transparent 130deg, transparent 180deg, var(--cr-r1) 220deg, var(--cr-r2) 240deg, var(--cr-r3) 260deg, transparent 310deg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   animation: cr-spin 6s linear infinite; }
 @keyframes cr-spin { to { --cr-angle: 360deg; } }
@@ -3017,32 +3026,38 @@ html.themed #credits-modal .credits-content { background: radial-gradient(120% 7
 #credits-modal .credits-content > .close-btn { position: absolute; z-index: 3; }
 /* Twinkling stars */
 .credits-sparkles { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 0; }
-.credits-sparkles span { position: absolute; color: #ffe27a; opacity: 0; text-shadow: 0 0 8px rgba(255, 210, 80, 0.9); animation: cr-twinkle 3.5s ease-in-out infinite; }
+.credits-sparkles span { position: absolute; color: var(--cr-spark); opacity: 0; text-shadow: 0 0 8px rgba(var(--cr-glow), 0.9); animation: cr-twinkle 3.5s ease-in-out infinite; }
 @keyframes cr-twinkle { 0%, 100% { opacity: 0; transform: scale(0.5) rotate(0deg); } 50% { opacity: 0.75; transform: scale(1) rotate(25deg); } }
-/* Title: gold, with a shine and two spinning stars */
+/* Title with a shine and two spinning stars */
 .credits-title { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 2px; }
-.credits-title .cr-word { background: linear-gradient(100deg, #fff3b0 0%, #ffd84a 35%, #fffbe6 50%, #ffb81a 65%, #ffd84a 100%); background-size: 250% 100%;
+.credits-title .cr-word { background: linear-gradient(100deg, var(--cr-light) 0%, var(--cr-accent) 35%, var(--cr-shine) 50%, var(--cr-deep) 65%, var(--cr-accent) 100%); background-size: 250% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 2px 0 rgba(90, 30, 0, 0.9)) drop-shadow(0 0 12px rgba(255, 200, 60, 0.45)); animation: cr-title-shine 3.2s ease-in-out infinite; }
+  filter: drop-shadow(0 2px 0 var(--cr-title-shadow)) drop-shadow(0 0 12px rgba(var(--cr-glow), 0.45)); animation: cr-title-shine 3.2s ease-in-out infinite; }
 @keyframes cr-title-shine { 0% { background-position: 100% 0; } 60%, 100% { background-position: -50% 0; } }
-.credits-title .cr-star { color: #ffd84a; font-size: 0.8em; text-shadow: 0 0 10px rgba(255, 210, 80, 0.9); animation: cr-star-spin 4s ease-in-out infinite; }
+.credits-title .cr-star { color: var(--cr-accent); font-size: 0.8em; text-shadow: 0 0 10px rgba(var(--cr-glow), 0.9); animation: cr-star-spin 4s ease-in-out infinite; }
 .credits-title .cr-star-r { animation-delay: -2s; }
 @keyframes cr-star-spin { 0%, 100% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.25); } }
+.credits-lead, .credits-note { color: var(--cr-what); }
 /* Cards pop in one after another */
 #credits-modal.cr-open .credit { animation: cr-card-in 0.5s cubic-bezier(.2, 1.4, .4, 1) both; animation-delay: calc(0.12s + var(--i, 0) * 0.055s); }
 @keyframes cr-card-in { from { opacity: 0; transform: translateY(14px) scale(0.92); } to { opacity: 1; transform: none; } }
-.credit { transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease; }
-.credit:hover, .credit:focus-within { transform: translateY(-4px); border-color: rgba(255, 210, 80, 0.65); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 18px rgba(255, 190, 40, 0.25); }
-/* Pictures get a gold ring that glows on hover */
-.credit-pic { box-shadow: 0 0 0 2px #ffd84a, 0 0 0 4px rgba(120, 40, 0, 0.8), 0 4px 12px rgba(0, 0, 0, 0.5); transition: box-shadow 0.25s ease, transform 0.25s ease; }
-.credit:hover .credit-pic, .credit:focus-within .credit-pic { transform: scale(1.06) rotate(-3deg); box-shadow: 0 0 0 2px #fff1a8, 0 0 0 4px rgba(120, 40, 0, 0.8), 0 0 20px rgba(255, 210, 80, 0.7); }
+#credits-modal .credit { background: var(--cr-card); border-color: var(--cr-card-border); transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease; }
+#credits-modal .credit:hover, #credits-modal .credit:focus-within { transform: translateY(-4px); border-color: rgba(var(--cr-glow), 0.65); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 18px rgba(var(--cr-glow), 0.25); }
+#credits-modal .credit-name { color: var(--cr-name); }
+#credits-modal .credit-who { color: var(--cr-who); }
+#credits-modal .credit-what { color: var(--cr-what); opacity: 1; }
+#credits-modal .credit-link { color: var(--cr-link); border-color: var(--cr-link); }
+/* Pictures get a ring that glows on hover */
+.credit-pic { box-shadow: 0 0 0 2px var(--cr-accent), 0 0 0 4px var(--cr-ring-dark), 0 4px 12px rgba(0, 0, 0, 0.5); transition: box-shadow 0.25s ease, transform 0.25s ease; }
+.credit:hover .credit-pic, .credit:focus-within .credit-pic { transform: scale(1.06) rotate(-3deg); box-shadow: 0 0 0 2px var(--cr-light), 0 0 0 4px var(--cr-ring-dark), 0 0 20px rgba(var(--cr-glow), 0.7); }
+.credit-pic:not(.has-img) { background: linear-gradient(135deg, var(--cr-deep), var(--cr-accent)); color: var(--cr-ink); }
 /* The featured card shimmers */
-.credit-star { position: relative; overflow: hidden; background: linear-gradient(160deg, rgba(255, 200, 60, 0.22), rgba(255, 120, 20, 0.08)); }
+#credits-modal .credit-star { position: relative; overflow: hidden; border-color: rgba(var(--cr-glow), 0.7); background: linear-gradient(160deg, rgba(var(--cr-glow), 0.22), rgba(var(--cr-glow), 0.06)); }
 .credit-star::after { content: ''; position: absolute; top: 0; bottom: 0; width: 45%; left: -60%; pointer-events: none;
-  background: linear-gradient(100deg, transparent, rgba(255, 245, 200, 0.22), transparent); animation: cr-card-shine 4.5s ease-in-out 1s infinite; }
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.18), transparent); animation: cr-card-shine 4.5s ease-in-out 1s infinite; }
 @keyframes cr-card-shine { 0%, 60% { left: -60%; } 90%, 100% { left: 130%; } }
 .credit-link { transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease; }
-.credit-link:hover { background: #ffd84a; color: #2a0800; transform: translateY(-1px); }
+#credits-modal .credit-link:hover { background: var(--cr-accent); border-color: var(--cr-accent); color: var(--cr-ink); transform: translateY(-1px); }
 /* Calm it down when asked */
 html.reduce-motion #credits-modal *, html.reduce-motion #credits-modal .credits-content::before, html.lite-effects #credits-modal .credits-content::before,
 html.lite-effects .credits-sparkles span, html.lite-effects .credit-star::after { animation: none !important; }

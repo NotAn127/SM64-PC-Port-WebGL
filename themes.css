@@ -340,3 +340,24 @@ html[data-theme="fluent"].lite-effects #rom-ui, html[data-theme="fluent"].reduce
 .platform-badge .pb-icon { display: inline-flex; width: 14px; height: 14px; flex: 0 0 14px; }
 .platform-badge .pb-icon svg { width: 100%; height: 100%; display: block; }
 html[data-theme="light"] .version-tag { color: var(--t-text) !important; }
+
+/* ===== Credits window follows the theme ===== */
+html.themed #credits-modal {
+  --cr-bg: var(--t-panel); --cr-glow: 255, 255, 255;
+  --cr-accent: var(--t-accent); --cr-light: var(--t-heading); --cr-shine: var(--t-heading); --cr-deep: var(--t-accent); --cr-spark: var(--t-accent);
+  --cr-r1: var(--t-accent); --cr-r2: var(--t-heading); --cr-r3: var(--t-accent); --cr-ring-dark: rgba(0, 0, 0, 0.35); --cr-ink: var(--t-accent-text); --cr-title-shadow: rgba(0, 0, 0, 0.35);
+  --cr-card: var(--t-card); --cr-card-border: rgba(127, 127, 127, 0.25);
+  --cr-name: var(--t-heading); --cr-who: var(--t-accent); --cr-what: var(--t-muted); --cr-link: var(--t-text);
+}
+html.themed #credits-modal .credits-content { font-family: var(--t-font); -webkit-backdrop-filter: var(--t-blur); backdrop-filter: var(--t-blur); border: var(--t-border); border-radius: var(--t-radius); }
+html.themed #credits-modal .credit { border: var(--t-border) !important; }
+html.themed #credits-modal .credit-star { border-color: var(--t-accent) !important; }
+html.themed #credits-modal .credit-link { color: var(--t-text) !important; }
+html.themed #credits-modal .credit-link:hover { color: var(--t-accent-text) !important; }
+html[data-theme="light"] #credits-modal { --cr-glow: 37, 99, 235; --cr-title-shadow: rgba(255, 255, 255, 0.6); --cr-card-border: #dadde3; }
+html[data-theme="material"] #credits-modal { --cr-glow: 208, 188, 255; }
+html[data-theme="fluent"] #credits-modal { --cr-glow: 96, 205, 255; }
+html[data-theme="retro"] #credits-modal { --cr-glow: 255, 210, 63; }
+html[data-theme="neon"] #credits-modal { --cr-glow: 0, 255, 240; --cr-r2: #ff2bd6; }
+html[data-theme="glassn64"] #credits-modal { --cr-glow: 251, 208, 0; --cr-r1: #fbd000; --cr-r2: #ffffff; --cr-r3: #e52521; --cr-deep: #e52521; --cr-light: #ffffff; --cr-ink: #1a1200; }
+html[data-theme="glassn64"] #credits-modal .credit-star { background: linear-gradient(135deg, rgba(229, 37, 33, 0.18), rgba(251, 208, 0, 0.1)) !important; }
