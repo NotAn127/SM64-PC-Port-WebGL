@@ -56,6 +56,7 @@
   var defaultLayers = [
     { find: function () { var t = q('#tips'); return t && !t.hidden ? q('#tips-card') : null; }, back: function () { var s = q('#tips-skip'); if (s) s.click(); } },
     { find: function () { var t = q('#perf-toast'); return shown(t) ? t : null; }, back: function () { var b = q('#perf-later'); if (b) b.click(); } },
+    { find: function () { var t = q('#news-notice'); return shown(t) ? t : null; }, back: function () { var b = q('#news-notice-later'); if (b) b.click(); } },
     { find: function () { var m = q('#quick-menu'); return shown(m) ? m : null; }, back: function () { var b = q('#quick-btn'); if (b) b.click(); } },
     { find: function () {
         var open = Array.prototype.filter.call(document.querySelectorAll('.modal'), shown);

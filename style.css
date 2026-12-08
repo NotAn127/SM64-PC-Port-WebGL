@@ -2846,3 +2846,41 @@ html.touch-contrast #joystick-knob { background-color: #fff !important; box-shad
 
 /* Tap to hold: a held button glows until it's tapped again */
 .t-btn.latched::before { filter: brightness(1.25); box-shadow: 0 0 0 3px #ffd84a, 0 0 14px 4px rgba(255, 216, 74, 0.75) !important; }
+
+/* "What's new" note: asks first, floats gently */
+#news-notice {
+  position: absolute; z-index: 74; left: 50%; top: max(78px, calc(env(safe-area-inset-top) + 70px));
+  display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px);
+  padding: 8px 10px 8px 14px; border-radius: 999px; border: 2px solid #ffc229;
+  background: linear-gradient(to bottom, rgba(40, 6, 0, 0.95), rgba(110, 16, 0, 0.95));
+  color: #ffe0c2; font-size: 14px; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 18px rgba(255, 194, 41, 0.25);
+  transform: translateX(-50%);
+  animation: news-notice-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.25), news-notice-float 3.6s ease-in-out 0.45s infinite;
+}
+#news-notice[hidden] { display: none; }
+#news-notice.leaving { animation: news-notice-out 0.25s ease-in forwards; }
+#news-notice b { color: #ffc229; }
+.news-notice-spark { color: #ffd84a; font-size: 16px; animation: news-spark 1.6s ease-in-out infinite; }
+#news-notice button { padding: 5px 13px; border-radius: 999px; border: 1px solid #ffc229; background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+#news-notice-read { background: #ffc229 !important; color: #2a0800 !important; font-weight: bold; }
+#news-notice button:active { transform: scale(0.94); }
+@keyframes news-notice-in { from { opacity: 0; transform: translate(-50%, -18px) scale(0.85); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+@keyframes news-notice-out { to { opacity: 0; transform: translate(-50%, -14px) scale(0.9); } }
+@keyframes news-notice-float { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -5px); } }
+@keyframes news-spark { 0%, 100% { opacity: 0.6; transform: scale(0.9) rotate(0deg); } 50% { opacity: 1; transform: scale(1.15) rotate(20deg); } }
+html.big-ui #news-notice { zoom: 1.3; }
+
+/* "What's new" window: unfolds from the note, then levitates like the other pop-ups */
+#news-modal .modal-content.news-content { animation: modal-pop 0.35s ease-out, modal-levitate 4s ease-in-out 0.35s infinite; }
+#news-modal .modal-content.news-content.unfold {
+  transform-origin: 50% 0;
+  animation: news-unfold 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15), modal-levitate 4s ease-in-out 0.55s infinite;
+}
+@keyframes news-unfold {
+  0% { opacity: 0; transform: translateY(-40px) scale(0.35, 0.12); }
+  55% { opacity: 1; transform: translateY(4px) scale(1.02, 1.04); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+#news-modal .news-content.unfold .news-entry { opacity: 0; animation: news-entry-in 0.4s ease-out forwards; animation-delay: calc(0.35s + var(--i, 0) * 0.12s); }
+@keyframes news-entry-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+html.reduce-motion #news-modal .news-entry { opacity: 1 !important; }
