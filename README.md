@@ -32,8 +32,8 @@ The main port doesn't store a playable copy of the game. Its game file and its t
 - Touch controls you can move and resize one by one or all together, an optional camera stick, a floating joystick, an L button, vibration on Android, and ready-made layouts (Standard, Left-handed, Compact, Big buttons, See-through).
 - Game Settings window with everything the SM64 Plus launcher offers, keyboard and controller button mapping, dead zones, and custom texture packs (with warnings for phones and Chromebooks).
 - Automatic performance help: if the game stays slow, it offers 30 FPS or lighter graphics.
-- Auto-pause when you switch apps, lock the screen, or the last controller disconnects.
-- Menus work with a controller (View, D-pad, A, B, LB/RB), and "Bigger text" for TVs turns on by itself on Xbox and TV browsers.
+- Menus work with a controller (View, D-pad, A, B, LB/RB).
+- Accessibility tab in Settings: "Bigger text" (turns on by itself on Xbox and TV browsers) and auto-pause when you switch apps, lock the screen, or the last controller disconnects.
 - Keyboard shortcuts on computers: F1 info, F2 settings, F3 save file, F4 full screen, F8 mute, Esc closes a window. A shortcut steps aside if that key is mapped to a game button.
 
 **Saves and settings**

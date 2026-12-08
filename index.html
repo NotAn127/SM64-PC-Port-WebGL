@@ -173,14 +173,13 @@
               <h3>Features & Info</h3>
               <p>This is <a href="https://github.com/MorsGames/sm64plus" target="_blank" rel="noopener">Super Mario 64 Plus</a> by MorsGames, built for the web and unlocked by your own ROM. Web version by NotAn127 and Claude (Anthropic).</p>
               <p>Gamepad Supported, just plug in and play. Press <strong>View</strong> (Back / Select) to open the top bar, then use the D-pad, <strong>A</strong> and <strong>B</strong> in the menus.</p>
-              <p><a href="#" id="big-ui-link" onclick="setBigUi(!isBigUi()); updateBigUiLink(); return false;">Bigger text: off</a> <span class="small-note">(easier to read on a TV)</span></p>
+              <p>Bigger text and auto-pause are in Settings, under <a href="#" onclick="openSettingsTab('Accessibility'); return false;">Accessibility</a>.</p>
               <p>Your progress saves automatically. Open "save file" to back it up, load a backup, or go back to an earlier save.</p>
               <p id="last-backup-info">Last backup: never</p>
               <p><a href="#" onclick="toggleInstructions(); startTips(true); return false;">Show first-time tips again</a></p>
               <p><a href="#" onclick="toggleInstructions(); toggleNews(true); return false;">What's new</a></p>
               <p id="persist-info" class="persist-info">Save protection: checking…</p>
               <p class="desktop-only">Keyboard shortcuts: <span id="shortcut-list">F1 info · F2 settings · F3 save file · F4 full screen · F8 mute · Esc closes a window</span></p>
-              <p><a href="#" id="auto-pause-link">Auto-pause: on</a> <span class="small-note">(pauses when you switch apps, lock the screen or a controller disconnects)</span></p>
               <p id="offline-info" class="offline-info">Offline play: getting ready...</p>
               <p id="install-info"><a href="#" id="install-link">Add to Home Screen</a> <span id="install-help"></span></p>
               <p><a href="feedback/" target="_blank" rel="noopener">Suggestions &amp; bug reports</a></p>
@@ -1584,6 +1583,7 @@ selectControl(null);
         function at(title) { for (var i = 0; i < PLUS_SETTINGS.length; i++) if (PLUS_SETTINGS[i].title === title) return i + 1; return PLUS_SETTINGS.length; }
         PLUS_SETTINGS.splice(at('Controls'), 0, { title: 'Buttons', custom: 'buttons', items: [] });
         PLUS_SETTINGS.splice(at('Graphics'), 0, { title: 'Textures', custom: 'textures', items: [] });
+        PLUS_SETTINGS.splice(at('Audio'), 0, { title: 'Accessibility', custom: 'accessibility', items: [] });
       })();
       // Not offered on the web: quitting would just freeze the page
       var WEB_HIDDEN_SETTINGS = { add_quit_option: true };
@@ -1704,6 +1704,7 @@ selectControl(null);
         if (cat.custom) {
           if (cat.custom === 'buttons') renderButtonsTab(list);
           if (cat.custom === 'textures') renderTexturesTab(list);
+          if (cat.custom === 'accessibility') renderAccessibilityTab(list);
           list.scrollTop = slideFrom ? 0 : keepScroll;
           return;
         }
@@ -1783,6 +1784,42 @@ selectControl(null);
         list.scrollTop = slideFrom ? 0 : keepScroll;
       }
 
+      // Accessibility: page options that apply right away (no restart, not part of settings.ini)
+      function renderAccessibilityTab(list) {
+        var note = document.createElement('p');
+        note.className = 'setting-desc acc-note';
+        note.textContent = 'These change right away, no restart needed.';
+        list.appendChild(note);
+        [
+          { id: 'acc-big-ui', name: 'Bigger text', get: function() { return isBigUi(); }, set: function(on) { setBigUi(on); },
+            desc: 'Makes the windows, top bar and messages bigger and easier to read from a distance, like on a TV. Turns on by itself on Xbox and TV browsers.' },
+          { id: 'acc-auto-pause', name: 'Auto-pause', get: function() { return autoPause; }, set: function(on) { setAutoPause(on); },
+            desc: 'Pauses the game when you switch apps, lock the screen, or your controller disconnects. It only pauses where pressing Start would, so it never closes a pause menu that is already open.' }
+        ].forEach(function(opt) {
+          var row = document.createElement('div');
+          row.className = 'setting-row';
+          var head = document.createElement('div');
+          head.className = 'setting-head';
+          var label = document.createElement('label');
+          label.htmlFor = opt.id;
+          label.textContent = opt.name;
+          var control = document.createElement('input');
+          control.type = 'checkbox';
+          control.className = 'setting-switch';
+          control.id = opt.id;
+          control.checked = opt.get();
+          control.addEventListener('change', function() { opt.set(control.checked); });
+          head.appendChild(label);
+          head.appendChild(control);
+          var desc = document.createElement('p');
+          desc.className = 'setting-desc';
+          desc.textContent = opt.desc;
+          row.appendChild(head);
+          row.appendChild(desc);
+          list.appendChild(row);
+        });
+      }
+
       function openSettings() {
         settingsValues = parseSettings(readSettingsText());
         settingsChanged = {};
@@ -1790,6 +1827,13 @@ selectControl(null);
         renderSettingsTabs();
         renderSettingsList();
         document.getElementById('settings-list').scrollTop = 0;
+      }
+
+      // Opens Settings straight on one tab (used by the link in info)
+      function openSettingsTab(title) {
+        for (var i = 0; i < PLUS_SETTINGS.length; i++) if (PLUS_SETTINGS[i].title === title) settingsTab = i;
+        document.querySelectorAll('.modal').forEach(function(m) { m.style.display = 'none'; });
+        toggleSettings();
       }
 
       function toggleSettings() {
@@ -2940,7 +2984,8 @@ selectControl(null);
         { id: 3, when: 'December 2026', items: [
           'A message tells you when there\'s a new version of the site, with a one-tap reload.',
           'Your saves are protected from being cleared when the device runs low on space (see info).',
-          'Keyboard shortcuts on computers: F1 info, F2 settings, F3 save file, F4 full screen, F8 mute, Esc closes a window.'
+          'Keyboard shortcuts on computers: F1 info, F2 settings, F3 save file, F4 full screen, F8 mute, Esc closes a window.',
+          'New Accessibility tab in Settings, with Bigger text and Auto-pause.'
         ] },
         { id: 2, when: 'December 2026', items: [
           'Star checklist: open "save file" and tap a file to see which stars it has in each course.',
@@ -2949,7 +2994,7 @@ selectControl(null);
           'Back up your settings, button mapping and touch layout in Settings, as a file or a QR code.'
         ] },
         { id: 1, when: 'December 2026', items: [
-          'Menus work with a controller: press View, then use the D-pad, A and B. "Bigger text" in info helps on TVs.',
+          'Menus work with a controller: press View, then use the D-pad, A and B. "Bigger text" helps on TVs.',
           'If the game runs slowly, it offers a lighter setting by itself.',
           'Bug reports can include technical details that help fix problems faster.'
         ] }
@@ -3092,16 +3137,10 @@ selectControl(null);
         if (!autoPause || !window.Module || typeof Module._web_request_pause !== 'function') return;
         try { Module._web_request_pause(); } catch (e) {}
       }
-      function updateAutoPauseLink() {
-        document.getElementById('auto-pause-link').textContent = 'Auto-pause: ' + (autoPause ? 'on' : 'off');
-      }
-      document.getElementById('auto-pause-link').addEventListener('click', function(e) {
-        e.preventDefault();
-        autoPause = !autoPause;
+      function setAutoPause(on) {
+        autoPause = !!on;
         try { localStorage.setItem('sm64_auto_pause', autoPause ? '1' : '0'); } catch (err) {}
-        updateAutoPauseLink();
-      });
-      updateAutoPauseLink();
+      }
       document.addEventListener('visibilitychange', function() { if (document.hidden) requestGamePause(); });
       window.addEventListener('pagehide', requestGamePause);
       window.addEventListener('gamepaddisconnected', function(e) {
@@ -4060,8 +4099,6 @@ selectControl(null);
     </script>
     <script src="libs/gamepad-menu.js?v=9ecbaa575c"></script>
     <script>
-      function updateBigUiLink() { var l = document.getElementById('big-ui-link'); if (l) l.textContent = 'Bigger text: ' + (isBigUi() ? 'on' : 'off'); }
-      updateBigUiLink();
     </script>
     <script src="libs/update-check.js?v=0f955224b6"></script>
   </body>
