@@ -436,24 +436,10 @@ index 19f0af8..588b9c6 100644
      Uint64 now_ticks = SDL_GetPerformanceCounter();
  
 diff --git a/src/pc/pc_main.c b/src/pc/pc_main.c
-index 8ef6500..602d48d 100644
+index 8ef6500..505aec2 100644
 --- a/src/pc/pc_main.c
 +++ b/src/pc/pc_main.c
-@@ -66,10 +66,12 @@ void set_vblank_handler(UNUSED s32 index, UNUSED struct VblankHandler *handler,
- }
- 
- static uint8_t inited = 0;
-+/* Web: set while a game step runs whose picture would never be seen (see on_anim_frame) */
-+static uint8_t sSkipDraw = 0;
- 
- #include "game/game_init.h" // for gGlobalTimer
- void exec_display_list(struct SPTask *spTask) {
--    if (!inited) {
-+    if (!inited || sSkipDraw) {
-         return;
-     }
-     gfx_run((Gfx *)spTask->task.t.data_ptr);
-@@ -153,22 +155,122 @@ static void request_anim_frame(void (*func)(double time)) {
+@@ -153,22 +153,101 @@ static void request_anim_frame(void (*func)(double time)) {
      }), func);
  }
  
@@ -494,35 +480,14 @@ index 8ef6500..602d48d 100644
 +static double sLastStamp = 0.0;
 +static int sBeat = 0, sLocked = 0;
 +
-+/* One step of the game. draw = 0 when another step follows in the same screen refresh:
-+   only the last picture of a refresh is ever seen, so the earlier ones aren't drawn.
-+   (On a computer that is already falling behind, drawing them doubled the work.) */
-+static void produce_step(int draw) {
++static void produce_step(void) {
 +    if (!configFrameRate) {
-+        /* 30 FPS: the game step's own picture is drawn again right after with the
-+           "you got a star" overlay, so only that second one is drawn */
-+        gfx_start_frame();
-+        sSkipDraw = 1;
-+        game_loop_one_iteration();
-+        sSkipDraw = 0;
-+#if ENABLE_RUMBLE
-+        thread6_rumble_loop(NULL);
-+#endif
-+        submit_audio_frame();
-+        gfx_end_frame();
-+        if (draw) {
-+            gfx_start_frame();
-+            if (configStayInCourse) render_you_got_a_star(3);
-+            exec_display_list(gGfxSPTask);
-+            gfx_end_frame();
-+        }
++        produce_one_frame();
 +    } else if (sNextHalf == 0) {
-+        sSkipDraw = !draw;
 +        produce_game_half();
-+        sSkipDraw = 0;
 +        sNextHalf = 1;
 +    } else {
-+        if (draw) produce_interpolated_half(); /* an unseen in-between picture is just skipped */
++        produce_interpolated_half();
 +        sNextHalf = 0;
 +    }
 +}
@@ -569,7 +534,7 @@ index 8ef6500..602d48d 100644
 +        int steps = sBeat / every;
 +        sBeat %= every;
 +        if (steps > 2) steps = 2;
-+        for (int i = 0; i < steps; i++) produce_step(i == steps - 1);
++        for (int i = 0; i < steps; i++) produce_step();
 +        target_time = time + 0.5; /* keeps the clock ready if the rate changes */
 +    } else {
 +        if (sLocked || time >= target_time + 10.0 || time < target_time - 10.0) {
@@ -578,12 +543,12 @@ index 8ef6500..602d48d 100644
 +            target_time = time - 0.5;
 +            sLocked = 0;
 +        }
-+        /* A slow screen may need two steps in one refresh */
-+        int steps = 0;
-+        if (time >= target_time) steps = time >= target_time + 1.0 ? 2 : 1;
-+        for (int i = 0; i < steps; i++) {
-+            produce_step(i == steps - 1);
-+            target_time += 1.0;
++        for (int i = 0; i < 2; i++) {
++            /* A slow screen may need two pictures in one refresh */
++            if (time >= target_time) {
++                produce_step();
++                target_time += 1.0;
++            }
          }
      }
  

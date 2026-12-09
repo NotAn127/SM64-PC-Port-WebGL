@@ -44,10 +44,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
-    <link rel="stylesheet" href="style.css?v=c24bbedafc" />
-    <script>window.I18N_VERSION = '6d6fcd1cd5';</script>
+    <link rel="stylesheet" href="style.css?v=e9a12f0865" />
+    <script>window.I18N_VERSION = 'e1810d1882';</script>
     <script src="libs/i18n.js?v=d1b538fc9c" defer></script>
-    <link rel="stylesheet" href="themes.css?v=fb09a2c88d" />
+    <link rel="stylesheet" href="themes.css?v=affbb091c1" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <!-- Add to Home Screen: opens full screen like an app (Android and iPhone) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -453,6 +453,19 @@
       </div>
 
       <!-- Performance help: offered when the game runs slow on this device -->
+      <div id="gpu-toast" class="battery-like" role="alert" hidden>
+        <p><strong>Your graphics chip isn't being used.</strong> The browser is drawing the game in software, so it will stutter.</p>
+        <ol id="gpu-steps">
+          <li>In Chrome or Edge, open Settings, then System, and turn on <b>Use graphics acceleration when available</b>. Then relaunch the browser.</li>
+          <li class="gpu-windows-only">On Windows, also check Settings, then System, Display, Graphics: set your browser to <b>Let Windows decide</b>.</li>
+          <li>Still the same? Update your graphics driver and restart the computer.</li>
+        </ol>
+        <div class="perf-actions">
+          <button type="button" id="gpu-ok">Got it</button>
+          <button type="button" id="gpu-never">Don't show again</button>
+        </div>
+      </div>
+
       <div id="battery-toast" role="alert" hidden>
         <p id="battery-text"></p>
         <div class="perf-actions">
@@ -1197,6 +1210,7 @@ selectControl(null);
         setTimeout(updateFpsCounter, 0);
         hookRumble();
         setTimeout(watchBattery, 6000);
+        setTimeout(checkSoftwareDrawing, 2500);
         askToKeepData();
       }
 
@@ -1907,6 +1921,24 @@ selectControl(null);
         Module.onRumbleStop = stopRumble;
       }
 
+      // ----- Software drawing warning -----
+      // If the browser can't use the graphics chip (hardware acceleration off, a blocked or
+      // crashed driver, or Windows pointing the browser at "Microsoft Basic Render Driver"),
+      // everything is drawn by the processor and the game stutters. Say so, with the fix.
+      function checkSoftwareDrawing() {
+        var name = gpuName();
+        if (!/Basic Render|SwiftShader|llvmpipe|softpipe|Software|WARP/i.test(name)) return;
+        try { if (localStorage.getItem('sm64_gpu_warn_never') === '1') return; } catch (e) {}
+        if (anyWindowOpen() || !document.getElementById('tips').hidden) { setTimeout(checkSoftwareDrawing, 4000); return; }
+        document.querySelectorAll('#gpu-toast .gpu-windows-only').forEach(function(li) { li.hidden = !/Windows/.test(navigator.userAgent); });
+        document.getElementById('gpu-toast').hidden = false;
+      }
+      document.getElementById('gpu-ok').addEventListener('click', function() { document.getElementById('gpu-toast').hidden = true; });
+      document.getElementById('gpu-never').addEventListener('click', function() {
+        try { localStorage.setItem('sm64_gpu_warn_never', '1'); } catch (e) {}
+        document.getElementById('gpu-toast').hidden = true;
+      });
+
       // ----- Battery saver -----
       // With a low battery (and not charging), offers 30 FPS once per visit
       var batteryAsked = false;
@@ -2237,19 +2269,6 @@ selectControl(null);
         },
         canvas: (function() {
           var canvas = document.getElementById('canvas');
-
-          // On computers, ask for the faster graphics chip: laptops with two chips otherwise
-          // often run the browser on the power-saving one, which can't keep up in full screen
-          if (document.documentElement.classList.contains('device-desktop')) {
-            var getContext = canvas.getContext;
-            canvas.getContext = function(type, attrs) {
-              if (/webgl/i.test(type)) {
-                attrs = Object.assign({}, attrs || {});
-                if (!attrs.powerPreference) attrs.powerPreference = 'high-performance';
-              }
-              return getContext.call(this, type, attrs);
-            };
-          }
 
           // Force explicit pixel dimensions for mobile WebGL compatibility
           canvas.width = window.innerWidth;
@@ -3592,7 +3611,7 @@ selectControl(null);
       function anyWindowOpen() {
         return Array.prototype.some.call(document.querySelectorAll('.modal'), function(m) { return m.style.display === 'flex'; }) ||
                !document.getElementById('tips').hidden || !document.getElementById('perf-toast').hidden ||
-               !document.getElementById('battery-toast').hidden || isEditMode;
+               !document.getElementById('battery-toast').hidden || !document.getElementById('gpu-toast').hidden || isEditMode;
       }
       function perfFrame(t) {
         if (perf.last && document.visibilityState === 'visible' && !anyWindowOpen()) {

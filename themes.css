@@ -77,7 +77,7 @@ html.themed .ports-title, html.themed .versions-title, html.themed .report-title
 
 /* ----- Windows ----- */
 html.themed .modal .modal-content,
-html.themed #quick-menu, html.themed #tips-card, html.themed #perf-toast, html.themed #battery-toast, html.themed #news-notice,
+html.themed #quick-menu, html.themed #tips-card, html.themed #perf-toast, html.themed #battery-toast, html.themed #gpu-toast, html.themed #news-notice,
 html.themed #layout-panel, html.themed #gp-hint, html.themed #flash-note, html.themed #backup-nudge {
   background: var(--t-panel) !important;
   border: var(--t-border) !important;
@@ -111,7 +111,7 @@ html.themed .acc-section, html.themed .sc-group, html.themed .news-entry h3 { co
 html.themed #toolbar { background: transparent !important; }
 html.themed #toolbar button, html.themed #toolbar-toggle, html.themed #quick-btn,
 html.themed .modal button:not(.t-btn):not(.close-btn):not([role="tab"]):not(.save-qr-btn):not(.theme-card),
-html.themed #quick-menu button, html.themed #tips button, html.themed #perf-toast button, html.themed #battery-toast button, html.themed #news-notice button,
+html.themed #quick-menu button, html.themed #tips button, html.themed #perf-toast button, html.themed #battery-toast button, html.themed #gpu-toast button, html.themed #news-notice button,
 html.themed #layout-panel button, html.themed .layout-preset-row button {
   background: var(--t-btn) !important; color: var(--t-btn-text) !important; border: var(--t-btn-border) !important;
   border-radius: var(--t-btn-radius) !important; box-shadow: none !important; text-shadow: var(--t-glow) !important;
