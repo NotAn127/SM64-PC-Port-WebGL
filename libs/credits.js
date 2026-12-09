@@ -21,6 +21,7 @@
       { name: 'SM64 Plus Launcher', who: 'MorsGames', what: 'The Game Settings options and their descriptions.', link: GH + 'MorsGames/sm64plus-launcher', site: 'GitHub', gh: 'MorsGames' },
       { name: 'sm64-port', who: 'sm64-port team', what: 'The PC port SM64 Plus is built on.', link: GH + 'sm64-port/sm64-port', site: 'GitHub', gh: 'sm64-port' },
       withWhat(DECOMP, 'The decompiled source code behind it all.'),
+      { name: 'Super Mario 63', who: 'Runouw', what: 'The Super Mario 63 songs, backgrounds and logo on the insert screen.' },
       { name: 'sm64-binds', who: 'Gumbo64', what: 'The idea of locking the game files to your own ROM.', link: GH + 'Gumbo64/sm64-binds', site: 'GitHub', gh: 'Gumbo64' },
       QR, THEME
     ],

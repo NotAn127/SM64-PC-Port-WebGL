@@ -89,6 +89,7 @@ self.addEventListener('fetch', function (event) {
   var url = new URL(request.url);
   if (url.origin !== self.location.origin) return; // other sites (GitHub, etc.) aren't touched
   if (url.pathname.indexOf('/feedback/') !== -1) return;
+  if (url.pathname.indexOf('/Music/') !== -1) return; // insert screen music streams; too big to keep offline
   if (/\/version\.txt$/.test(url.pathname)) return; // the "new version" check always asks the site
 
   if (request.mode === 'navigate' || /\/manifest\.json$/.test(url.pathname)) {
