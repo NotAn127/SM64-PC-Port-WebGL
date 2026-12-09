@@ -3209,3 +3209,35 @@ html.reduce-motion #rom-logo-alt.show { animation: none; }
 }
 @keyframes bubble-sway { from { transform: translateX(calc(var(--sway) * -1)); } to { transform: translateX(var(--sway)); } }
 html.reduce-motion .rom-bubbles, html.lite-effects .rom-bubbles { display: none; }
+
+/* More underwater: light rays from the surface, shimmering light ripples, a gently swaying sea */
+.rom-water { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; mix-blend-mode: screen; }
+#rom-screen.music-on[data-music-fx="bubbles"] .rom-water { opacity: 1; }
+.rom-water .ray {
+  position: absolute; top: -25%; left: var(--x); width: var(--w); height: 150%; transform-origin: 50% 0; rotate: var(--r);
+  background: linear-gradient(90deg, transparent, rgba(200, 245, 255, var(--a)) 45%, rgba(230, 252, 255, calc(var(--a) * 1.3)) 50%, rgba(200, 245, 255, var(--a)) 55%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.7) 35%, transparent 80%); mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.7) 35%, transparent 80%);
+  animation: ray-sway var(--d) ease-in-out var(--delay) infinite alternate, ray-flicker calc(var(--d) * 0.6) ease-in-out var(--delay) infinite alternate;
+  animation-play-state: paused;
+}
+@keyframes ray-sway { from { rotate: calc(var(--r) - 6deg); } to { rotate: calc(var(--r) + 6deg); } }
+@keyframes ray-flicker { from { opacity: 0.45; } to { opacity: 1; } }
+.rom-water .caustics {
+  position: absolute; inset: -10% -10% 30% -10%; opacity: 0.75;
+  background-image:
+    radial-gradient(ellipse 70px 26px at 20% 30%, rgba(255, 255, 255, 0.22), transparent 70%),
+    radial-gradient(ellipse 50px 20px at 70% 60%, rgba(220, 250, 255, 0.2), transparent 70%),
+    radial-gradient(ellipse 90px 30px at 45% 85%, rgba(255, 255, 255, 0.16), transparent 70%);
+  background-size: 260px 150px;
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%); mask-image: linear-gradient(to bottom, #000, transparent 85%);
+  animation: caustics-drift 14s linear infinite; animation-play-state: paused;
+}
+.rom-water .caustics-b { background-size: 210px 130px; opacity: 0.4; animation-name: caustics-drift-b; animation-duration: 19s; }
+@keyframes caustics-drift { from { background-position: 0 0, 0 0, 0 0; } to { background-position: 260px 150px, -260px 150px, 520px -150px; } }
+@keyframes caustics-drift-b { from { background-position: 0 0, 0 0, 0 0; } to { background-position: -210px 130px, 210px -130px, -420px 130px; } }
+#rom-screen.music-on[data-music-fx="bubbles"] .rom-water .ray,
+#rom-screen.music-on[data-music-fx="bubbles"] .rom-water .caustics { animation-play-state: running; }
+#rom-screen.music-on[data-music-fx="bubbles"] .rom-music-bg.show { animation: sea-sway 9s ease-in-out infinite alternate; }
+@keyframes sea-sway { from { transform: scale(1.06) translate(-0.8%, 0.4%); } to { transform: scale(1.08) translate(0.8%, -0.4%); } }
+html.reduce-motion .rom-water, html.lite-effects .rom-water { display: none; }
+html.reduce-motion #rom-screen .rom-music-bg.show, html.lite-effects #rom-screen .rom-music-bg.show { animation: none; }

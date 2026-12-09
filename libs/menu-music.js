@@ -18,21 +18,23 @@
   var logo = document.getElementById('rom-logo');
 
   var BG = 'images/rom-screen/', LOGOS = 'images/logos/';
-  // accent / deep (buttons) / light (text, glow) colors as "r, g, b"; tint darkens the screen
+  // accent / deep (buttons) / light (text, glow) colors as "r, g, b"; tint darkens the screen.
+  // start / end: where the sound really starts and ends, in seconds (measured; the files end
+  // with long, nearly silent fades, Jolly Roger Bay's lasting about 38 seconds)
   var TRACKS = [
-    { file: 'Title63.mp3', title: 'Title', game: 'Super Mario 63', bg: 'bg-sm63-clouds.jpg', pixel: true, logo: 'super-mario-63.webp', weight: 0.2, rare: true, accent: '79, 179, 255', deep: '28, 98, 196', light: '214, 238, 255', tint: '4, 24, 60' },
-    { file: 'FileSelect64.mp3', title: 'File Select', game: 'Super Mario 64', accent: '255, 210, 74', deep: '196, 120, 10', light: '255, 243, 190', tint: '40, 22, 0' },
-    { file: 'FileSelect63.mp3', title: 'File Select', game: 'Super Mario 63', bg: 'bg-sm63-castle.webp', pixel: true, logo: 'super-mario-63.webp', weight: 0.2, rare: true, accent: '255, 92, 92', deep: '190, 28, 40', light: '255, 222, 222', tint: '40, 4, 8' },
-    { file: 'BowserRoad64.mp3', title: 'Bowser Road', game: 'Super Mario 64', bg: 'bg-dark-world.jpeg', accent: '92, 227, 138', deep: '20, 128, 66', light: '205, 255, 222', tint: '0, 22, 12' },
-    { file: 'SnowMountain64.mp3', title: 'Snow Mountain', game: 'Super Mario 64', bg: 'bg-snow-mountain.jpeg', accent: '143, 214, 255', deep: '42, 118, 196', light: '232, 247, 255', tint: '10, 30, 60' },
-    { file: 'WetDryWorld64.mp3', title: 'Wet-Dry World', game: 'Super Mario 64', bg: 'bg-water-town.jpeg', accent: '74, 150, 255', deep: '18, 70, 190', light: '210, 228, 255', tint: '0, 14, 56' },
-    { file: 'JollyRogerBay64.mp3', title: 'Jolly Roger Bay', game: 'Super Mario 64', bg: '../source/sea.jpg', fx: 'bubbles', accent: '47, 212, 200', deep: '10, 128, 132', light: '205, 255, 249', tint: '0, 34, 40' },
-    { file: 'LethalLavalLand64.mp3', title: 'Lethal Lava Land', game: 'Super Mario 64', accent: '255, 122, 26', deep: '196, 52, 8', light: '255, 214, 170', tint: '44, 8, 0' },
-    { file: 'Credits64.mp3', title: 'Credits', game: 'Super Mario 64', accent: '255, 154, 209', deep: '196, 64, 132', light: '255, 228, 242', tint: '44, 6, 28' }
+    { file: 'Title63.mp3', start: 0, end: 77.2, title: 'Title', game: 'Super Mario 63', bg: 'bg-sm63-clouds.jpg', pixel: true, logo: 'super-mario-63.webp', weight: 0.2, rare: true, accent: '79, 179, 255', deep: '28, 98, 196', light: '214, 238, 255', tint: '4, 24, 60' },
+    { file: 'FileSelect64.mp3', start: 0, end: 50.6, title: 'File Select', game: 'Super Mario 64', accent: '255, 210, 74', deep: '196, 120, 10', light: '255, 243, 190', tint: '40, 22, 0' },
+    { file: 'FileSelect63.mp3', start: 0, end: 129.9, title: 'File Select', game: 'Super Mario 63', bg: 'bg-sm63-castle.webp', pixel: true, logo: 'super-mario-63.webp', weight: 0.2, rare: true, accent: '255, 92, 92', deep: '190, 28, 40', light: '255, 222, 222', tint: '40, 4, 8' },
+    { file: 'BowserRoad64.mp3', start: 0.6, end: 128.9, title: 'Bowser Road', game: 'Super Mario 64', bg: 'bg-dark-world.jpeg', accent: '92, 227, 138', deep: '20, 128, 66', light: '205, 255, 222', tint: '0, 22, 12' },
+    { file: 'SnowMountain64.mp3', start: 0, end: 192.0, title: 'Snow Mountain', game: 'Super Mario 64', bg: 'bg-snow-mountain.jpeg', accent: '143, 214, 255', deep: '42, 118, 196', light: '232, 247, 255', tint: '10, 30, 60' },
+    { file: 'WetDryWorld64.mp3', start: 0.6, end: 223.3, title: 'Wet-Dry World', game: 'Super Mario 64', bg: 'bg-water-town.jpeg', accent: '74, 150, 255', deep: '18, 70, 190', light: '210, 228, 255', tint: '0, 14, 56' },
+    { file: 'JollyRogerBay64.mp3', start: 0.6, end: 183.8, title: 'Jolly Roger Bay', game: 'Super Mario 64', bg: '../source/sea.jpg', fx: 'bubbles', accent: '47, 212, 200', deep: '10, 128, 132', light: '205, 255, 249', tint: '0, 34, 40' },
+    { file: 'LethalLavalLand64.mp3', start: 0.6, end: 161.8, title: 'Lethal Lava Land', game: 'Super Mario 64', accent: '255, 122, 26', deep: '196, 52, 8', light: '255, 214, 170', tint: '44, 8, 0' },
+    { file: 'Credits64.mp3', start: 0, end: 201.5, title: 'Credits', game: 'Super Mario 64', accent: '255, 154, 209', deep: '196, 64, 132', light: '255, 228, 242', tint: '44, 6, 28' }
   ];
   var PREF = 'sm64_menu_music'; // '0' = off
 
-  var m = { audio: null, ctx: null, analyser: null, gain: null, data: null, current: -1, recent: [], started: false, stopped: false, raf: 0,
+  var m = { players: null, on: 0, next: -1, advancing: false, ctx: null, analyser: null, gain: null, data: null, current: -1, recent: [], started: false, stopped: false, raf: 0,
             bgLayer: 0, slow: 0, beat: 0, npTimer: 0 };
   function prefOn() { try { return localStorage.getItem(PREF) !== '0'; } catch (e) { return true; } }
   function setPref(on) { try { localStorage.setItem(PREF, on ? '1' : '0'); } catch (e) {} }
@@ -69,7 +71,23 @@
     b.style.setProperty('--sway', (6 + Math.random() * 16).toFixed(0) + 'px');
     bubbles.appendChild(b);
   }
-  screen.insertBefore(bubbles, tint.nextSibling);
+  // Light rays and shimmering light ripples, also for the underwater song
+  var water = el('div', null, 'rom-water');
+  water.setAttribute('aria-hidden', 'true');
+  for (var ri = 0; ri < 6; ri++) {
+    var ray = el('span', null, 'ray');
+    ray.style.setProperty('--x', (6 + ri * 16 + Math.random() * 8).toFixed(1) + '%');
+    ray.style.setProperty('--w', (6 + Math.random() * 9).toFixed(1) + 'vw');
+    ray.style.setProperty('--r', (-14 + Math.random() * 28).toFixed(1) + 'deg');
+    ray.style.setProperty('--a', (0.2 + Math.random() * 0.16).toFixed(2));
+    ray.style.setProperty('--d', (5 + Math.random() * 5).toFixed(1) + 's');
+    ray.style.setProperty('--delay', (-Math.random() * 8).toFixed(1) + 's');
+    water.appendChild(ray);
+  }
+  water.appendChild(el('span', null, 'caustics'));
+  water.appendChild(el('span', null, 'caustics caustics-b'));
+  screen.insertBefore(water, tint.nextSibling);
+  screen.insertBefore(bubbles, water.nextSibling);
   screen.insertBefore(vis, bubbles.nextSibling);
 
   var np = el('div', 'rom-now-playing');
@@ -85,7 +103,7 @@
   var toggleBtn = ctrl.querySelector('#rom-music-toggle');
 
   function refreshButton() {
-    var playing = m.started && !m.stopped && m.audio && !m.audio.paused;
+    var playing = m.started && !m.stopped && activeAudio() && !activeAudio().paused;
     var label = playing ? 'Music on' : (prefOn() && !m.started ? word('Tap for music') : 'Music off');
     toggleBtn.querySelector('.mm-label').textContent = tr(label);
     toggleBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
@@ -167,16 +185,71 @@
     for (var k = 0; k < pool.length; k++) { r -= TRACKS[pool[k]].weight || 1; if (r <= 0) return pool[k]; }
     return pool[pool.length - 1];
   }
-  function playNext() {
-    if (m.stopped) return;
-    m.current = pickNext();
+  // Two players: while one plays, the next song loads in the other, so there's no wait
+  function active() { return m.players[m.on]; }
+  function idle() { return m.players[1 - m.on]; }
+  function activeAudio() { return m.players ? active().audio : null; }
+  function makePlayer() {
+    var p = { audio: new Audio(), gain: null };
+    p.audio.preload = 'auto';
+    p.audio.addEventListener('play', refreshButton);
+    p.audio.addEventListener('pause', refreshButton);
+    p.audio.addEventListener('timeupdate', function () { if (p === active()) checkEnd(); });
+    p.audio.addEventListener('ended', function () { if (p === active()) advance(); });
+    if (m.ctx) {
+      var src = m.ctx.createMediaElementSource(p.audio);
+      p.gain = m.ctx.createGain();
+      src.connect(p.gain); p.gain.connect(m.analyser);
+    }
+    return p;
+  }
+  function setLevel(p, v, secs) {
+    if (p.gain) {
+      var g = p.gain.gain, now = m.ctx.currentTime;
+      g.cancelScheduledValues(now); g.setValueAtTime(g.value, now);
+      if (secs) g.linearRampToValueAtTime(v, now + secs); else g.setValueAtTime(v, now);
+    } else {
+      var from = p.audio.volume * 1, t0 = performance.now(), to = v * 0.75 * siteVolume();
+      if (!secs) { p.audio.volume = to; return; }
+      (function step() { var k = Math.min(1, (performance.now() - t0) / (secs * 1000)); p.audio.volume = from + (to - from) * k; if (k < 1) requestAnimationFrame(step); })();
+    }
+  }
+  function playFrom(p, t) {
+    function go() { try { p.audio.currentTime = t || 0; } catch (e) {} }
+    if (p.audio.readyState >= 1) go(); else p.audio.addEventListener('loadedmetadata', go, { once: true });
+    var r = p.audio.play();
+    if (r && r.catch) r.catch(function () { refreshButton(); });
+  }
+  // Picks and loads the song after this one in the idle player
+  function prepareNext() {
+    if (m.stopped || m.next >= 0) return;
+    m.next = pickNext();
+    var p = idle();
+    p.audio.src = 'Music/' + TRACKS[m.next].file;
+    p.audio.load();
+  }
+  // Move on as soon as the song's sound ends (not at the end of its silent tail)
+  function checkEnd() {
+    var tk = TRACKS[m.current], a = activeAudio();
+    if (!tk || m.advancing) return;
+    if (a.currentTime >= (tk.end || a.duration || 1e9) - 0.6) advance();
+  }
+  function advance() {
+    if (m.stopped || m.advancing) return;
+    m.advancing = true;
+    if (m.next < 0) prepareNext();
+    var old = active();
+    m.on = 1 - m.on;
+    var now = active();
+    m.current = m.next; m.next = -1;
     m.recent.push(m.current); if (m.recent.length > 3) m.recent.shift(); // a little variety
     var tk = TRACKS[m.current];
-    m.audio.src = 'Music/' + tk.file;
-    var p = m.audio.play();
-    if (p && p.catch) p.catch(function () { refreshButton(); });
+    setLevel(now, 0); playFrom(now, tk.start); setLevel(now, 1, 0.6); // a short crossfade
+    setLevel(old, 0, 0.8);
+    setTimeout(function () { old.audio.pause(); m.advancing = false; }, 850);
     applyTrack(tk);
     refreshButton();
+    setTimeout(prepareNext, 3000);
   }
 
   // ----- Start / stop -----
@@ -185,7 +258,7 @@
     if (m.started) { // turned back on
       setPref(true);
       if (m.ctx && m.ctx.state === 'suspended') m.ctx.resume();
-      m.audio.play().catch(function () {});
+      active().audio.play().catch(function () {});
       applyTrack(TRACKS[m.current]);
       loop();
       refreshButton();
@@ -193,29 +266,39 @@
     }
     m.started = true;
     setPref(true);
-    m.audio = new Audio();
-    m.audio.preload = 'auto';
-    m.audio.addEventListener('ended', playNext);
-    m.audio.addEventListener('play', refreshButton);
-    m.audio.addEventListener('pause', refreshButton);
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       m.ctx = new AC();
-      var src = m.ctx.createMediaElementSource(m.audio);
       m.analyser = m.ctx.createAnalyser();
       m.analyser.fftSize = 512;
       m.analyser.smoothingTimeConstant = 0.78;
       m.gain = m.ctx.createGain();
       m.gain.gain.value = 0.75 * siteVolume();
-      src.connect(m.analyser); m.analyser.connect(m.gain); m.gain.connect(m.ctx.destination);
+      m.analyser.connect(m.gain); m.gain.connect(m.ctx.destination);
       m.data = new Uint8Array(m.analyser.frequencyBinCount);
-    } catch (e) { m.ctx = null; m.audio.volume = 0.75 * siteVolume(); } // still plays, just no visualizer
-    playNext();
+    } catch (e) { m.ctx = null; } // still plays, just no visualizer
+    m.players = [makePlayer(), makePlayer()];
+    m.on = 0; m.next = -1;
+    m.current = pickNext();
+    m.recent.push(m.current);
+    var first = active(), tk = TRACKS[m.current];
+    first.audio.src = 'Music/' + tk.file;
+    setLevel(first, 1);
+    playFrom(first, tk.start);
+    applyTrack(tk);
+    // Load the next song now, and let the second player play once while we still have the
+    // tap (phones only let a player start sound after a tap)
+    prepareNext();
+    var second = idle();
+    setLevel(second, 0);
+    var unlock = second.audio.play();
+    if (unlock && unlock.then) unlock.then(function () { if (second !== active()) second.audio.pause(); }).catch(function () {});
+    refreshButton();
     loop();
   }
   function turnOff() {
     setPref(false);
-    if (m.audio) m.audio.pause();
+    if (m.players) m.players.forEach(function (p) { p.audio.pause(); });
     screen.classList.remove('music-on');
     bgA.classList.remove('show'); bgB.classList.remove('show');
     setLogo(null);
@@ -230,28 +313,26 @@
     ctrl.classList.add('gone');
     alt.classList.add('leaving'); rare.classList.remove('show');
     if (!m.started) return;
-    var from = m.gain ? m.gain.gain.value : m.audio.volume, t0 = performance.now();
-    (function fade() {
-      var k = Math.max(0, 1 - (performance.now() - t0) / 900);
-      if (m.gain) m.gain.gain.value = from * k; else m.audio.volume = from * k;
-      if (k > 0) { requestAnimationFrame(fade); return; }
-      m.audio.pause(); m.audio.removeAttribute('src');
+    if (m.gain) { m.gain.gain.setValueAtTime(m.gain.gain.value, m.ctx.currentTime); m.gain.gain.linearRampToValueAtTime(0, m.ctx.currentTime + 0.9); }
+    else m.players.forEach(function (p) { setLevel(p, 0, 0.9); });
+    setTimeout(function () {
+      m.players.forEach(function (p) { p.audio.pause(); p.audio.removeAttribute('src'); });
       cancelAnimationFrame(m.raf); m.raf = 0;
       clearVis();
       if (m.ctx && m.ctx.close) m.ctx.close().catch(function () {});
-    })();
+    }, 950);
   }
   new MutationObserver(function () {
     if (screen.classList.contains('inserting') || screen.classList.contains('to-black') || screen.classList.contains('gone')) stopForGood();
   }).observe(screen, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('visibilitychange', function () {
     if (!m.started || m.stopped || !prefOn()) return;
-    if (document.hidden) m.audio.pause(); else m.audio.play().catch(function () {});
+    if (document.hidden) activeAudio().pause(); else activeAudio().play().catch(function () {});
   });
 
   toggleBtn.addEventListener('click', function (e) {
     e.stopPropagation();
-    var playing = m.started && m.audio && !m.audio.paused;
+    var playing = m.started && activeAudio() && !activeAudio().paused;
     if (playing) turnOff(); else start();
   });
 
@@ -266,7 +347,7 @@
   screen.addEventListener('pointerdown', firstGesture);
   window.addEventListener('keydown', function (e) {
     if (screen.classList.contains('gone') || m.stopped) return;
-    if (e.key === 'm' || e.key === 'M') { if (m.started && !m.audio.paused) turnOff(); else start(); return; }
+    if (e.key === 'm' || e.key === 'M') { if (m.started && !activeAudio().paused) turnOff(); else start(); return; }
     if (!document.querySelector('.modal[style*="flex"]')) firstGesture(e);
   });
 
@@ -288,7 +369,7 @@
     var g = vis.getContext('2d');
     (function frame() {
       m.raf = requestAnimationFrame(frame);
-      if (!m.audio || m.audio.paused) return;
+      if (!activeAudio() || activeAudio().paused) return;
       m.analyser.getByteFrequencyData(m.data);
       var d = m.data, n = d.length;
       // Beat: low notes against their recent average
