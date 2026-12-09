@@ -3188,3 +3188,24 @@ html.reduce-motion #rom-logo-alt.show { animation: none; }
   /* Short (landscape phone) screens: the panel reaches the top, so the music button sits bottom left */
   #rom-music-ctrl { top: auto; right: auto; bottom: max(10px, env(safe-area-inset-bottom)); left: max(12px, env(safe-area-inset-left)); }
 }
+
+/* Underwater song (Jolly Roger Bay): bubbles rising through a soft blue tint */
+.rom-bubbles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
+#rom-screen.music-on[data-music-fx="bubbles"] .rom-bubbles { opacity: 1; }
+#rom-screen.music-on[data-music-fx="bubbles"] #rom-music-tint { background-color: rgba(0, 60, 110, 0.38); }
+.rom-bubbles span {
+  position: absolute; bottom: -50px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.95) 0 9%, rgba(255, 255, 255, 0.2) 22%, rgba(170, 230, 255, 0.08) 58%, rgba(255, 255, 255, 0.45) 100%);
+  box-shadow: inset 0 0 calc(var(--s) * 0.25) rgba(255, 255, 255, 0.45), 0 0 6px rgba(160, 225, 255, 0.25);
+  animation: bubble-rise var(--d) linear var(--delay) infinite, bubble-sway calc(var(--d) / 3.5) ease-in-out var(--delay) infinite alternate;
+  animation-play-state: paused;
+}
+#rom-screen.music-on[data-music-fx="bubbles"] .rom-bubbles span { animation-play-state: running; }
+@keyframes bubble-rise {
+  0% { translate: 0 0; opacity: 0; }
+  8% { opacity: 0.9; }
+  85% { opacity: 0.8; }
+  100% { translate: 0 calc(-100vh - 80px); opacity: 0; }
+}
+@keyframes bubble-sway { from { transform: translateX(calc(var(--sway) * -1)); } to { transform: translateX(var(--sway)); } }
+html.reduce-motion .rom-bubbles, html.lite-effects .rom-bubbles { display: none; }

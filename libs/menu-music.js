@@ -26,7 +26,7 @@
     { file: 'BowserRoad64.mp3', title: 'Bowser Road', game: 'Super Mario 64', bg: 'bg-dark-world.jpeg', accent: '92, 227, 138', deep: '20, 128, 66', light: '205, 255, 222', tint: '0, 22, 12' },
     { file: 'SnowMountain64.mp3', title: 'Snow Mountain', game: 'Super Mario 64', bg: 'bg-snow-mountain.jpeg', accent: '143, 214, 255', deep: '42, 118, 196', light: '232, 247, 255', tint: '10, 30, 60' },
     { file: 'WetDryWorld64.mp3', title: 'Wet-Dry World', game: 'Super Mario 64', bg: 'bg-water-town.jpeg', accent: '74, 150, 255', deep: '18, 70, 190', light: '210, 228, 255', tint: '0, 14, 56' },
-    { file: 'JollyRogerBay64.mp3', title: 'Jolly Roger Bay', game: 'Super Mario 64', bg: 'bg-water-town.jpeg', accent: '47, 212, 200', deep: '10, 128, 132', light: '205, 255, 249', tint: '0, 34, 40' },
+    { file: 'JollyRogerBay64.mp3', title: 'Jolly Roger Bay', game: 'Super Mario 64', bg: '../source/sea.jpg', fx: 'bubbles', accent: '47, 212, 200', deep: '10, 128, 132', light: '205, 255, 249', tint: '0, 34, 40' },
     { file: 'LethalLavalLand64.mp3', title: 'Lethal Lava Land', game: 'Super Mario 64', accent: '255, 122, 26', deep: '196, 52, 8', light: '255, 214, 170', tint: '44, 8, 0' },
     { file: 'Credits64.mp3', title: 'Credits', game: 'Super Mario 64', accent: '255, 154, 209', deep: '196, 64, 132', light: '255, 228, 242', tint: '44, 6, 28' }
   ];
@@ -57,7 +57,20 @@
   screen.insertBefore(bgA, shots); screen.insertBefore(bgB, shots);
   var vignette = document.getElementById('rom-vignette');
   screen.insertBefore(tint, vignette.nextSibling);
-  screen.insertBefore(vis, tint.nextSibling);
+  // Rising bubbles for the underwater song (Jolly Roger Bay)
+  var bubbles = el('div', null, 'rom-bubbles');
+  bubbles.setAttribute('aria-hidden', 'true');
+  for (var bi = 0; bi < 22; bi++) {
+    var b = document.createElement('span'), size = 6 + Math.pow(Math.random(), 2) * 34;
+    b.style.setProperty('--x', (Math.random() * 100).toFixed(1) + '%');
+    b.style.setProperty('--s', size.toFixed(0) + 'px');
+    b.style.setProperty('--d', (7 + Math.random() * 7 - size / 10).toFixed(1) + 's');
+    b.style.setProperty('--delay', (-Math.random() * 14).toFixed(1) + 's');
+    b.style.setProperty('--sway', (6 + Math.random() * 16).toFixed(0) + 'px');
+    bubbles.appendChild(b);
+  }
+  screen.insertBefore(bubbles, tint.nextSibling);
+  screen.insertBefore(vis, bubbles.nextSibling);
 
   var np = el('div', 'rom-now-playing');
   np.setAttribute('role', 'status'); np.setAttribute('aria-live', 'polite'); np.hidden = true;
@@ -96,6 +109,7 @@
     } else {
       bgA.classList.remove('show'); bgB.classList.remove('show');
     }
+    screen.setAttribute('data-music-fx', tk.fx || '');
     screen.classList.add('music-on');
     showNowPlaying(tk);
   }
