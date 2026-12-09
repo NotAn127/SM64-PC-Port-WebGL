@@ -2185,6 +2185,19 @@ selectControl(null);
         canvas: (function() {
           var canvas = document.getElementById('canvas');
 
+          // On computers, ask for the faster graphics chip: laptops with two chips otherwise
+          // often run the browser on the power-saving one, which can't keep up in full screen
+          if (document.documentElement.classList.contains('device-desktop')) {
+            var getContext = canvas.getContext;
+            canvas.getContext = function(type, attrs) {
+              if (/webgl/i.test(type)) {
+                attrs = Object.assign({}, attrs || {});
+                if (!attrs.powerPreference) attrs.powerPreference = 'high-performance';
+              }
+              return getContext.call(this, type, attrs);
+            };
+          }
+
           // Force explicit pixel dimensions for mobile WebGL compatibility
           canvas.width = window.innerWidth;
           canvas.height = window.innerHeight;
