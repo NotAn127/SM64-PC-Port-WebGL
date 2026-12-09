@@ -2,9 +2,9 @@
  *
  * Plays the songs in Music/ in a random order while the insert screen is up (the Super
  * Mario 63 songs only now and then). Each song has its own background and colors: the
- * insert screen (and only it) takes the song's colors while music plays. The SM63 songs
- * show the Super Mario 63 logo, with the SM64 Plus logo shrunk underneath it (still
- * there, so it's clear what this site is). Shows "Now playing" for 3 seconds in the top left when a song
+ * insert screen (and only it) takes the song's colors while music plays. The rare SM63
+ * songs slap the Super Mario 63 logo on the SM64 Plus logo like a sticker, with a note
+ * that this is still Super Mario 64 Plus. Shows "Now playing" for 3 seconds in the top left when a song
  * starts, draws a bar visualizer along the bottom, and makes the logo bump to the beat.
  *
  * Browsers only allow sound after a tap, click or key press, so it starts on the first
@@ -20,9 +20,9 @@
   var BG = 'images/rom-screen/', LOGOS = 'images/logos/';
   // accent / deep (buttons) / light (text, glow) colors as "r, g, b"; tint darkens the screen
   var TRACKS = [
-    { file: 'Title63.mp3', title: 'Title', game: 'Super Mario 63', bg: 'bg-sm63-clouds.jpg', pixel: true, logo: 'super-mario-63.webp', weight: 0.2, accent: '79, 179, 255', deep: '28, 98, 196', light: '214, 238, 255', tint: '4, 24, 60' },
+    { file: 'Title63.mp3', title: 'Title', game: 'Super Mario 63', bg: 'bg-sm63-clouds.jpg', pixel: true, logo: 'super-mario-63.webp', weight: 0.2, rare: true, accent: '79, 179, 255', deep: '28, 98, 196', light: '214, 238, 255', tint: '4, 24, 60' },
     { file: 'FileSelect64.mp3', title: 'File Select', game: 'Super Mario 64', accent: '255, 210, 74', deep: '196, 120, 10', light: '255, 243, 190', tint: '40, 22, 0' },
-    { file: 'FileSelect63.mp3', title: 'File Select', game: 'Super Mario 63', bg: 'bg-sm63-castle.webp', pixel: true, logo: 'super-mario-63.webp', weight: 0.2, accent: '255, 92, 92', deep: '190, 28, 40', light: '255, 222, 222', tint: '40, 4, 8' },
+    { file: 'FileSelect63.mp3', title: 'File Select', game: 'Super Mario 63', bg: 'bg-sm63-castle.webp', pixel: true, logo: 'super-mario-63.webp', weight: 0.2, rare: true, accent: '255, 92, 92', deep: '190, 28, 40', light: '255, 222, 222', tint: '40, 4, 8' },
     { file: 'BowserRoad64.mp3', title: 'Bowser Road', game: 'Super Mario 64', bg: 'bg-dark-world.jpeg', accent: '92, 227, 138', deep: '20, 128, 66', light: '205, 255, 222', tint: '0, 22, 12' },
     { file: 'SnowMountain64.mp3', title: 'Snow Mountain', game: 'Super Mario 64', bg: 'bg-snow-mountain.jpeg', accent: '143, 214, 255', deep: '42, 118, 196', light: '232, 247, 255', tint: '10, 30, 60' },
     { file: 'WetDryWorld64.mp3', title: 'Wet-Dry World', game: 'Super Mario 64', bg: 'bg-water-town.jpeg', accent: '74, 150, 255', deep: '18, 70, 190', light: '210, 228, 255', tint: '0, 14, 56' },
@@ -66,10 +66,10 @@
   screen.appendChild(np);
 
   var ctrl = el('div', 'rom-music-ctrl');
-  ctrl.innerHTML = '<button type="button" id="rom-music-toggle"><span class="mm-icon" aria-hidden="true">&#9835;</span> <span class="mm-label"></span></button>' +
-    '<button type="button" id="rom-music-next" aria-label="Next song" title="Next song" hidden>&#9197;</button>';
+  // No skip button on purpose: songs only change when one ends, so the rare ones stay rare
+  ctrl.innerHTML = '<button type="button" id="rom-music-toggle"><span class="mm-icon" aria-hidden="true">&#9835;</span> <span class="mm-label"></span></button>';
   screen.appendChild(ctrl);
-  var toggleBtn = ctrl.querySelector('#rom-music-toggle'), nextBtn = ctrl.querySelector('#rom-music-next');
+  var toggleBtn = ctrl.querySelector('#rom-music-toggle');
 
   function refreshButton() {
     var playing = m.started && !m.stopped && m.audio && !m.audio.paused;
@@ -77,7 +77,6 @@
     toggleBtn.querySelector('.mm-label').textContent = tr(label);
     toggleBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
     toggleBtn.classList.toggle('waiting', prefOn() && !m.started);
-    nextBtn.hidden = !playing;
   }
 
   // ----- Song changes: colors, background, "Now playing" -----
@@ -100,28 +99,41 @@
     screen.classList.add('music-on');
     showNowPlaying(tk);
   }
-  // The Super Mario 63 songs show its logo above the SM64 Plus logo, which shrinks but stays
+  // Rare songs: the Super Mario 63 logo goes on the SM64 Plus logo like a sticker, plus a note
   var alt = el('img', 'rom-logo-alt');
   alt.alt = ''; alt.setAttribute('aria-hidden', 'true'); alt.draggable = false;
   screen.appendChild(alt);
-  m.base = 1; m.shrink = 0;
+  var rare = el('div', 'rom-rare-note');
+  rare.innerHTML = '<span aria-hidden="true">&#9733;</span> <span class="rare-text">This is still Super Mario 64 Plus. You just got a rare song!</span>';
+  rare.hidden = true;
+  screen.appendChild(rare);
   function setLogo(file) {
-    if (file) { if (alt.getAttribute('src') !== LOGOS + file) alt.src = LOGOS + file; placeAlt(); alt.classList.add('show'); }
-    else alt.classList.remove('show');
-    m.shrink = file ? 1 : 0;
-    if (!m.raf || calm()) { m.base = file ? 0.45 : 1; logo.style.scale = file ? '0.45' : ''; } // no animation loop: jump straight there
+    if (file) {
+      if (alt.getAttribute('src') !== LOGOS + file) alt.src = LOGOS + file;
+      placeAlt();
+      alt.classList.remove('show'); void alt.offsetWidth; alt.classList.add('show'); // slap it on
+      rare.hidden = false; rare.classList.remove('show'); void rare.offsetWidth; rare.classList.add('show');
+    } else {
+      alt.classList.remove('show');
+      rare.classList.remove('show');
+      setTimeout(function () { if (!rare.classList.contains('show')) rare.hidden = true; }, 400);
+    }
+    m.sticker = !!file;
   }
-  // Puts the SM63 logo over the top part of where the SM64 Plus logo normally sits
+  // Sticker over the top-right of the logo; the note just under the logo
   function placeAlt() {
     var r = logo.getBoundingClientRect(), sr = screen.getBoundingClientRect();
     var k = parseFloat(logo.style.scale) || 1;
-    var w = r.width / k, h = r.height / k, cx = r.left + r.width / 2 - sr.left, top = r.bottom - h - sr.top;
-    alt.style.width = (w * 1.1) + 'px';
-    alt.style.height = (h * 0.66) + 'px';
-    alt.style.left = (cx - w * 0.55) + 'px';
-    alt.style.top = (top - h * 0.14) + 'px';
+    var w = r.width / k, h = r.height / k, cx = r.left + r.width / 2 - sr.left, cy = r.top + r.height / 2 - sr.top;
+    var sw = w * 0.5, sh = h * 0.62;
+    alt.style.width = sw + 'px'; alt.style.height = sh + 'px';
+    alt.style.left = (cx + w * 0.47 - sw * 0.75) + 'px';
+    alt.style.top = (cy - h * 0.5 - sh * 0.22) + 'px';
+    rare.style.left = cx + 'px';
+    rare.style.top = (cy + h * 0.5 + 6) + 'px';
   }
   function showNowPlaying(tk) {
+    np.querySelector('.np-label').textContent = tr(tk.rare ? 'Rare song' : 'Now playing');
     np.querySelector('.np-title').textContent = tk.title;
     np.querySelector('.np-game').textContent = tk.game;
     np.hidden = false;
@@ -202,7 +214,7 @@
     if (m.stopped) return;
     m.stopped = true;
     ctrl.classList.add('gone');
-    alt.classList.add('leaving');
+    alt.classList.add('leaving'); rare.classList.remove('show');
     if (!m.started) return;
     var from = m.gain ? m.gain.gain.value : m.audio.volume, t0 = performance.now();
     (function fade() {
@@ -228,7 +240,6 @@
     var playing = m.started && m.audio && !m.audio.paused;
     if (playing) turnOff(); else start();
   });
-  nextBtn.addEventListener('click', function (e) { e.stopPropagation(); playNext(); });
 
   // First tap / click / key on the insert screen starts the music (not the Insert ROM button,
   // which would start it just before the game takes over)
@@ -254,7 +265,7 @@
   }
   function clearVis() {
     var g = vis.getContext('2d'); g.clearRect(0, 0, vis.width, vis.height);
-    m.beat = 0; m.base = m.shrink ? 0.45 : 1; logo.style.scale = m.shrink ? '0.45' : ''; alt.style.scale = '';
+    m.beat = 0; logo.style.scale = ''; alt.style.scale = '';
     screen.style.removeProperty('--beat');
   }
   function loop() {
@@ -271,11 +282,9 @@
       m.slow = m.slow ? m.slow * 0.94 + bass * 0.06 : bass;
       var kick = Math.max(0, bass - m.slow * 0.98);
       m.beat = Math.max(Math.min(kick * 2.2, 0.12), m.beat * 0.86);
-      var target = m.shrink ? 0.45 : 1;
-      m.base += (target - m.base) * (calm() ? 1 : 0.12);
       var bump = calm() ? 0 : m.beat;
-      logo.style.scale = (m.base * (1 + bump)).toFixed(3);
-      if (m.shrink || alt.classList.contains('show')) { placeAlt(); alt.style.scale = (1 + bump).toFixed(3); }
+      logo.style.scale = (1 + bump).toFixed(3);
+      if (m.sticker) { placeAlt(); alt.style.scale = (1 + bump * 1.3).toFixed(3); }
       if (!calm()) screen.style.setProperty('--beat', m.beat.toFixed(3));
       // Bars
       if (calm()) return;
@@ -301,8 +310,8 @@
       g.globalAlpha = 1;
     })();
   }
-  window.addEventListener('resize', function () { if (m.raf) sizeVis(); if (m.shrink) placeAlt(); });
+  window.addEventListener('resize', function () { if (m.raf) sizeVis(); if (m.sticker) placeAlt(); });
 
   refreshButton();
-  window.menuMusic = { start: start, off: turnOff, next: playNext, tracks: TRACKS };
+  window.menuMusic = { start: start, off: turnOff, tracks: TRACKS };
 })();

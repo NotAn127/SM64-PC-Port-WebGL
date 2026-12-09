@@ -3164,12 +3164,26 @@ html.reduce-motion #rom-music-toggle.waiting { animation: none; }
   filter: drop-shadow(0 10px 26px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 calc(20px + var(--beat, 0) * 160px) rgba(var(--mc), calc(0.3 + var(--beat, 0) * 4)));
   transition: opacity 0.25s ease, transform 0.8s ease;
 }
-#rom-screen.music-on #rom-logo { transform-origin: 50% 100%; }
-/* The Super Mario 63 logo, over the shrunk SM64 Plus logo */
-#rom-logo-alt { position: absolute; z-index: 3; object-fit: contain; pointer-events: none; opacity: 0; transition: opacity 0.45s ease;
-  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 calc(18px + var(--beat, 0) * 140px) rgba(var(--mc, 255, 255, 255), calc(0.25 + var(--beat, 0) * 4))); }
-#rom-logo-alt.show { opacity: 1; }
-#rom-logo-alt.leaving, #rom-screen.inserting #rom-logo-alt, #rom-screen.to-black #rom-logo-alt { opacity: 0; }
+/* Rare songs: the Super Mario 63 logo, slapped on like a sticker */
+#rom-logo-alt { position: absolute; z-index: 3; object-fit: contain; pointer-events: none; opacity: 0; transform: rotate(-10deg);
+  filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 8px 12px rgba(0, 0, 0, 0.55)); }
+#rom-logo-alt.show { opacity: 1; animation: sticker-slap 0.55s cubic-bezier(.2, 1.4, .45, 1) both; }
+@keyframes sticker-slap {
+  0% { opacity: 0; transform: scale(2.2) rotate(-28deg); }
+  55% { opacity: 1; transform: scale(0.9) rotate(-7deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-10deg); }
+}
+html.reduce-motion #rom-logo-alt.show { animation: none; }
+/* The note under the logo while a rare song plays */
+#rom-rare-note { position: absolute; z-index: 3; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+  padding: 4px 11px; border-radius: 999px; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(var(--mc, 255, 210, 74), 0.6);
+  color: rgb(var(--mc-light, 255, 243, 190)); font: 600 12px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  opacity: 0; transition: opacity 0.35s ease; }
+#rom-rare-note[hidden] { display: none; }
+#rom-rare-note.show { opacity: 1; }
+@media (max-width: 600px), (max-height: 520px) { #rom-rare-note { white-space: normal; width: max-content; max-width: 44vw; text-align: center; font-size: 11px; } }
+#rom-logo-alt.leaving, #rom-screen.inserting #rom-logo-alt, #rom-screen.to-black #rom-logo-alt,
+#rom-screen.inserting #rom-rare-note, #rom-screen.to-black #rom-rare-note { opacity: 0 !important; transition: opacity 0.3s ease; animation: none; }
 @media (max-height: 520px) {
   /* Short (landscape phone) screens: the panel reaches the top, so the music button sits bottom left */
   #rom-music-ctrl { top: auto; right: auto; bottom: max(10px, env(safe-area-inset-bottom)); left: max(12px, env(safe-area-inset-left)); }
