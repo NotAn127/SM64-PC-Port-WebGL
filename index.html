@@ -42,7 +42,7 @@
     <meta charset="utf-8">
     <meta name="site-build" content="__SITE_BUILD__" data-root="./">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Super Mario 64 Plus Web!🎩</title>
+    <title>Super Mario 64 Plus Web!⭐</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
     <link rel="stylesheet" href="style.css?v=a2447b91de" />
     <script>window.I18N_VERSION = '234f038ba7';</script>
@@ -333,7 +333,7 @@
             <p class="save-small">Your save isn't included (use "save file" for that). The other device asks before changing anything.</p>
           </div>
           <div class="settings-footer">
-            <p id="settings-note">Changes apply after a quick restart. Progress since your last in-game save is lost.</p>
+            <p id="settings-note">Changes apply after a quick restart. Progress will be lost, so save before any changes.</p>
             <button type="button" id="settings-save" disabled>Save &amp; restart</button>
           </div>
           <p class="settings-credit">Options and descriptions from the <a href="https://github.com/MorsGames/sm64plus-launcher" target="_blank" rel="noopener">SM64 Plus launcher</a> by MorsGames.</p>
@@ -354,7 +354,7 @@
                 <h3>PC Port Web</h3>
                 <span class="version-tag">Previous port before SM64 Plus</span>
               </div>
-              <p>The Super Mario 64 PC port running in your browser: what this site played before SM64 Plus. The original game with the PC port's smoother, sharper picture. Web build by <a href="https://augustberchelmann.com/mario/" target="_blank" rel="noopener">August Berchelmann</a>.</p>
+              <p>The Super Mario 64 PC port running in your browser: what this site played before SM64 Plus. The original game with the PC port's, sharper picture. Web build by <a href="https://augustberchelmann.com/mario/" target="_blank" rel="noopener">August Berchelmann</a>.</p>
               <a class="version-play" href="pc-port-web/">Play PC Port Web</a>
             </div>
             <div class="version-card version-classic">
@@ -389,7 +389,7 @@
               <button type="button" id="save-qr-copy">Copy link</button>
               <button type="button" id="save-qr-back">Back</button>
             </div>
-            <p class="save-small">The link holds a copy of this save. The other device asks before replacing its own save, and keeps that one in its history.</p>
+            <p class="save-small">The link holds a copy of your save. The other device asks before replacing its own save, and keeps that one in its history.</p>
           </div>
           <div id="save-stars-view" class="save-stars-view gp-subview" hidden>
             <button type="button" id="save-stars-back" class="save-stars-back gp-back">&lsaquo; Back</button>
@@ -459,11 +459,11 @@
         <ol id="gpu-steps">
           <li>Open Chrome or Edge <b>Settings → System</b> and turn on <b>Use graphics acceleration when available</b>, then relaunch the browser.</li>
           <li class="gpu-windows-only">On Windows, also open <b>Settings → System → Display → Graphics</b> and set your browser to <b>Let Windows decide</b>.</li>
-          <li>Still the same? Update your graphics driver and restart the computer.</li>
+          <li>Still the same? Restart the App or Computer.</li>
         </ol>
         <div class="perf-actions">
-          <button type="button" id="gpu-ok">Got it</button>
-          <button type="button" id="gpu-never">Don't show again</button>
+          <button type="button" id="gpu-ok">Okay</button>
+          <button type="button" id="gpu-never">Ignore</button>
         </div>
       </div>
 
@@ -471,7 +471,7 @@
         <p id="battery-text"></p>
         <div class="perf-actions">
           <button type="button" id="battery-yes">Use 30 FPS &amp; restart</button>
-          <button type="button" id="battery-later">Not now</button>
+          <button type="button" id="battery-later">Hold On</button>
           <button type="button" id="battery-never">Don't ask again</button>
         </div>
       </div>
@@ -480,7 +480,7 @@
         <p id="perf-text"></p>
         <div class="perf-actions">
           <button type="button" id="perf-yes"></button>
-          <button type="button" id="perf-later">Not now</button>
+          <button type="button" id="perf-later">Hold On</button>
           <button type="button" id="perf-never">Don't ask again</button>
         </div>
       </div>
@@ -496,7 +496,7 @@
         <div class="modal-content themes-content" role="dialog" aria-labelledby="themes-title">
           <span class="close-btn" onclick="toggleThemes()">&times;</span>
           <h2 id="themes-title">Themes</h2>
-          <p class="themes-lead">Changes how the site's windows and buttons look. The game itself stays the same.</p>
+          <p class="themes-lead">Changes how the site's UI. The game itself stays the same.</p>
           <div id="theme-grid" class="theme-grid"></div>
           <p id="themes-hidden-note" class="themes-hidden-note" hidden></p>
         </div>
@@ -517,7 +517,7 @@
           <span class="close-btn" onclick="toggleNews(false)">&times;</span>
           <h2 id="news-title">What's new</h2>
           <div id="news-list" class="news-list"></div>
-          <label class="news-ask"><input type="checkbox" id="news-ask-toggle"> Let me know when there's something new</label>
+          <label class="news-ask"><input type="checkbox" id="news-ask-toggle"> Give me updates when something is new</label>
           <div class="save-actions"><button type="button" class="news-ok" onclick="toggleNews(false)">Got it</button></div>
         </div>
       </div>
@@ -526,14 +526,14 @@
         <div class="modal-content report-content" role="dialog" aria-labelledby="report-title">
           <span class="close-btn" onclick="toggleReport()" aria-label="Close">&times;</span>
           <h2 id="report-title" class="report-title">Report</h2>
-          <p class="report-lead">Found a bug, or have an idea to make the game better?</p>
+          <p class="report-lead">Found a bug, or just a suggestion?</p>
           <ul class="report-steps">
             <li>Opens a short form on <strong>GitHub</strong> in a new tab.</li>
-            <li>Pick bug or idea, then describe it. Screenshots and videos are welcome.</li>
-            <li>Your device and browser are filled in for you.</li>
-            <li>You'll need a free GitHub account to send it.</li>
+            <li>Pick bug or idea, then describe it. Screenshots and videos are optional.</li>
+            <li>Your device and browser details are filled in for you.</li>
+            <li>You'll need a GitHub account.</li>
           </ul>
-          <p class="report-note">Please don't share or ask for ROM files.</p>
+          <p class="report-note">Please don't share any ROM files.</p>
           <label class="report-include"><input type="checkbox" id="report-include" checked> Add technical details (helps fix bugs faster)</label>
           <details class="report-details"><summary>See what's added</summary><pre id="report-details-text">Gathering...</pre></details>
           <div class="report-actions">
@@ -562,7 +562,7 @@
             <button id="layout-select-all" type="button">All buttons</button>
             <button id="layout-panel-hide" type="button" aria-label="Hide layout options" title="Hide">&#9662;</button>
           </div>
-          <div id="layout-hint">Tap a button to change just that one</div>
+          <div id="layout-hint">Tap a button to modify it</div>
           <label for="touch-size">Size <span id="touch-size-value">100%</span></label>
           <input type="range" id="touch-size" min="50" max="150" step="5" value="100">
           <div class="layout-only-all">
@@ -591,7 +591,7 @@
             </label>
           <button id="layout-reset-one" class="layout-only-one" type="button">Reset this button</button>
           <div class="layout-only-all layout-presets">
-            <span class="layout-presets-label">Ready-made layouts</span>
+            <span class="layout-presets-label">Preset Touch layouts</span>
             <div class="layout-preset-row">
               <button type="button" data-layout-preset="standard">Standard</button>
               <button type="button" data-layout-preset="lefty">Left-handed</button>
