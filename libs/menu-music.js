@@ -31,7 +31,7 @@
         { bg: 'bg-file-select-red.jpg', dim: 0.16, accent: '255, 76, 56', deep: '180, 22, 14', light: '255, 216, 206', tint: '44, 4, 0' },
         { bg: 'bg-file-select-yellow.jpg', dim: 0.16, accent: '255, 206, 44', deep: '190, 130, 0', light: '255, 245, 200', tint: '40, 28, 0' }
       ] },
-    { file: 'TitleScreen64.mp3', start: 0, end: 207.6, title: 'Title', game: 'Super Mario 64', bg: '../source/castle-pattern.jpg', dim: 0.2, accent: '255, 214, 120', deep: '176, 110, 40', light: '255, 240, 212', tint: '36, 20, 6' },
+    { file: 'TitleScreen64.mp3', start: 0, end: 207.6, title: 'Title', game: 'Super Mario 64', bg: '../source/castle-pattern.jpg', dim: 0.2, accent: '96, 136, 255', deep: '42, 52, 160', light: '214, 224, 255', tint: '8, 4, 30' },
     { file: 'FileSelect63.mp3', start: 0, end: 129.9, title: 'File Select', game: 'Super Mario 63', bg: 'bg-sm63-castle.webp', pixel: true, logo: 'super-mario-63.webp', weight: 0.2, rare: true, accent: '255, 92, 92', deep: '190, 28, 40', light: '255, 222, 222', tint: '40, 4, 8' },
     { file: 'BowserRoad64.mp3', start: 0.6, end: 128.9, title: 'Bowser Road', game: 'Super Mario 64', bg: 'bg-dark-world.jpeg', accent: '92, 227, 138', deep: '20, 128, 66', light: '205, 255, 222', tint: '0, 22, 12' },
     { file: 'SnowMountain64.mp3', start: 0, end: 192.0, title: 'Snow Mountain', game: 'Super Mario 64', bg: 'bg-snow-mountain.jpeg', accent: '143, 214, 255', deep: '42, 118, 196', light: '232, 247, 255', tint: '10, 30, 60' },
