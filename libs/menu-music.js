@@ -19,11 +19,19 @@
 
   var BG = 'images/rom-screen/', LOGOS = 'images/logos/';
   // accent / deep (buttons) / light (text, glow) colors as "r, g, b"; tint darkens the screen.
+  // looks: several backgrounds with their own colors, one picked at random each time.
   // start / end: where the sound really starts and ends, in seconds (measured; the files end
   // with long, nearly silent fades, Jolly Roger Bay's lasting about 38 seconds)
   var TRACKS = [
     { file: 'Title63.mp3', start: 0, end: 77.2, title: 'Title', game: 'Super Mario 63', bg: 'bg-sm63-clouds.jpg', pixel: true, logo: 'super-mario-63.webp', weight: 0.2, rare: true, accent: '79, 179, 255', deep: '28, 98, 196', light: '214, 238, 255', tint: '4, 24, 60' },
-    { file: 'FileSelect64.mp3', start: 0, end: 50.6, title: 'File Select', game: 'Super Mario 64', accent: '255, 210, 74', deep: '196, 120, 10', light: '255, 243, 190', tint: '40, 22, 0' },
+    { file: 'FileSelect64.mp3', start: 0, end: 50.6, title: 'File Select', game: 'Super Mario 64', looks: [
+        { bg: 'bg-file-select-purple.jpg', dim: 0.16, accent: '226, 80, 230', deep: '150, 30, 160', light: '255, 222, 255', tint: '40, 0, 44' },
+        { bg: 'bg-file-select-green.jpg', dim: 0.16, accent: '52, 204, 72', deep: '12, 120, 32', light: '212, 255, 216', tint: '0, 30, 6' },
+        { bg: 'bg-file-select-blue.jpg', dim: 0.16, accent: '70, 136, 255', deep: '26, 66, 190', light: '216, 230, 255', tint: '0, 12, 50' },
+        { bg: 'bg-file-select-red.jpg', dim: 0.16, accent: '255, 76, 56', deep: '180, 22, 14', light: '255, 216, 206', tint: '44, 4, 0' },
+        { bg: 'bg-file-select-yellow.jpg', dim: 0.16, accent: '255, 206, 44', deep: '190, 130, 0', light: '255, 245, 200', tint: '40, 28, 0' }
+      ] },
+    { file: 'TitleScreen64.mp3', start: 0, end: 207.6, title: 'Title', game: 'Super Mario 64', bg: '../source/castle-pattern.jpg', dim: 0.2, accent: '255, 214, 120', deep: '176, 110, 40', light: '255, 240, 212', tint: '36, 20, 6' },
     { file: 'FileSelect63.mp3', start: 0, end: 129.9, title: 'File Select', game: 'Super Mario 63', bg: 'bg-sm63-castle.webp', pixel: true, logo: 'super-mario-63.webp', weight: 0.2, rare: true, accent: '255, 92, 92', deep: '190, 28, 40', light: '255, 222, 222', tint: '40, 4, 8' },
     { file: 'BowserRoad64.mp3', start: 0.6, end: 128.9, title: 'Bowser Road', game: 'Super Mario 64', bg: 'bg-dark-world.jpeg', accent: '92, 227, 138', deep: '20, 128, 66', light: '205, 255, 222', tint: '0, 22, 12' },
     { file: 'SnowMountain64.mp3', start: 0, end: 192.0, title: 'Snow Mountain', game: 'Super Mario 64', bg: 'bg-snow-mountain.jpeg', accent: '143, 214, 255', deep: '42, 118, 196', light: '232, 247, 255', tint: '10, 30, 60' },
@@ -111,11 +119,26 @@
   }
 
   // ----- Song changes: colors, background, "Now playing" -----
-  function applyTrack(tk) {
+  // Songs with several looks get a random one, never the same as last time
+  // (remembered between visits too)
+  function pickLook(tk) {
+    if (!tk.looks) return tk;
+    var key = 'sm64_menu_look_' + tk.file, last = -1;
+    try { last = parseInt(localStorage.getItem(key), 10); } catch (e) {}
+    var opts = tk.looks.map(function (l, i) { return i; }).filter(function (i) { return i !== last; });
+    var pick = opts[Math.floor(Math.random() * opts.length)], look = tk.looks[pick];
+    try { localStorage.setItem(key, String(pick)); } catch (e) {}
+    var out = {}; for (var k in tk) out[k] = tk[k]; for (var j in look) out[j] = look[j];
+    return out;
+  }
+  function applyTrack(song, keepLook) {
+    var tk = keepLook && m.look ? m.look : pickLook(song);
+    m.look = tk;
     screen.style.setProperty('--mc', tk.accent);
     screen.style.setProperty('--mc-deep', tk.deep);
     screen.style.setProperty('--mc-light', tk.light);
     screen.style.setProperty('--mc-tint', tk.tint);
+    screen.style.setProperty('--mc-dim', tk.dim != null ? tk.dim : 0.42); // how much the tint darkens the background
     m.col = tk.accent; m.lig = tk.light;
     var front = m.bgLayer ? bgB : bgA, back = m.bgLayer ? bgA : bgB;
     setLogo(tk.logo);
@@ -259,7 +282,7 @@
       setPref(true);
       if (m.ctx && m.ctx.state === 'suspended') m.ctx.resume();
       active().audio.play().catch(function () {});
-      applyTrack(TRACKS[m.current]);
+      applyTrack(TRACKS[m.current], true);
       loop();
       refreshButton();
       return;

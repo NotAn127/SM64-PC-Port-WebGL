@@ -3108,7 +3108,7 @@ html.game-running:not(.themed) #toolbar { background: rgba(20, 3, 0, 0.82); }
 .rom-music-bg { position: absolute; inset: 0; background: center / cover no-repeat; opacity: 0; transform: scale(1.04); transition: opacity 1.2s ease; pointer-events: none; }
 .rom-music-bg.show { opacity: 1; }
 .rom-music-bg.pixel { image-rendering: pixelated; }
-#rom-music-tint { position: absolute; inset: 0; pointer-events: none; opacity: 0; background-color: rgba(var(--mc-tint, 0, 0, 0), 0.42); transition: opacity 1s ease, background-color 1s ease; }
+#rom-music-tint { position: absolute; inset: 0; pointer-events: none; opacity: 0; background-color: rgba(var(--mc-tint, 0, 0, 0), var(--mc-dim, 0.42)); transition: opacity 1s ease, background-color 1s ease; }
 #rom-screen.music-on #rom-music-tint { opacity: 1; }
 #rom-visualizer { position: absolute; left: 0; bottom: 0; width: 100%; pointer-events: none; opacity: 0; transition: opacity 0.6s ease; }
 #rom-screen.music-on #rom-visualizer { opacity: 1; }
