@@ -436,13 +436,14 @@ index 19f0af8..588b9c6 100644
      Uint64 now_ticks = SDL_GetPerformanceCounter();
  
 diff --git a/src/pc/pc_main.c b/src/pc/pc_main.c
-index 8ef6500..70eff54 100644
+index 8ef6500..505aec2 100644
 --- a/src/pc/pc_main.c
 +++ b/src/pc/pc_main.c
-@@ -153,10 +153,38 @@ static void request_anim_frame(void (*func)(double time)) {
+@@ -153,22 +153,101 @@ static void request_anim_frame(void (*func)(double time)) {
      }), func);
  }
  
+-static void on_anim_frame(double time) {
 +/* 60 FPS on the web: the game logic runs at 30 steps a second and the "frame rate"
 +   option adds an in-between (interpolated) frame. On desktop both frames are shown
 +   one after the other; in a browser, two frames drawn in the same animation frame
@@ -466,36 +467,88 @@ index 8ef6500..70eff54 100644
 +    gfx_end_frame();
 +}
 +
- static void on_anim_frame(double time) {
-     static double target_time;
- 
--    time *= 0.03; // milliseconds to frame count (33.333 ms -> 1)
-+    if (configFrameRate) {
-+        time *= 0.06; // milliseconds to half-frames (16.667 ms -> 1)
++/* Frame pacing. The game wants a new picture 60 times a second (60 FPS option) or 30.
++   - When the screen refreshes at that rate or a whole multiple of it (60, 120, 240 Hz),
++     a new picture goes out on a fixed beat: every refresh, every 2nd, every 4th...
++     Before, it went by the timestamps alone, which wobble a little from refresh to
++     refresh (more so on Windows and in full screen). With no slack, one refresh would
++     get no new picture and the next would get two, of which only the last shows:
++     that was the stutter.
++   - On other screens (75, 144, 165 Hz...) it goes by the clock, with half a picture of
++     slack so the wobble can't push a picture into the wrong refresh. */
++static double sRefreshMs = 0.0;   /* typical time between screen refreshes */
++static double sLastStamp = 0.0;
++static int sBeat = 0, sLocked = 0;
++
++static void produce_step(void) {
++    if (!configFrameRate) {
++        produce_one_frame();
++    } else if (sNextHalf == 0) {
++        produce_game_half();
++        sNextHalf = 1;
 +    } else {
-+        time *= 0.03; // milliseconds to frame count (33.333 ms -> 1)
++        produce_interpolated_half();
 +        sNextHalf = 0;
 +    }
++}
++
++static void on_anim_frame(double stamp) {
+     static double target_time;
++    double dt = sLastStamp > 0.0 ? stamp - sLastStamp : 0.0;
++    sLastStamp = stamp;
++    if (!configFrameRate) sNextHalf = 0;
  
-     if (time >= target_time + 10.0) {
-         // We are lagging 10 frames behind, probably due to coming back after inactivity,
-@@ -165,9 +193,17 @@ static void on_anim_frame(double time) {
+-    time *= 0.03; // milliseconds to frame count (33.333 ms -> 1)
++    /* Learn the refresh rate (ignores gaps from the tab being hidden) */
++    if (dt > 3.0 && dt < 50.0) {
++        sRefreshMs = sRefreshMs > 0.0 ? sRefreshMs + (dt - sRefreshMs) * 0.05 : dt;
++    }
+ 
+-    if (time >= target_time + 10.0) {
+-        // We are lagging 10 frames behind, probably due to coming back after inactivity,
+-        // so reset, with a small margin to avoid potential jitter later.
+-        target_time = time - 0.010;
++    double step_ms = configFrameRate ? 1000.0 / 60.0 : 1000.0 / 30.0;
++    int every = 0;
++    if (sRefreshMs > 0.0) {
++        double ratio = step_ms / sRefreshMs;
++        int n = (int)(ratio + 0.5);
++        double off = ratio - n;
++        if (off < 0) off = -off;
++        if (n >= 1 && n <= 4 && off < 0.025 * n) every = n;
      }
  
-     for (int i = 0; i < 2; i++) {
+-    for (int i = 0; i < 2; i++) {
 -        // If refresh rate is 15 Hz or something we might need to generate two frames
-+        // If refresh rate is low we might need to generate two frames
-         if (time >= target_time) {
+-        if (time >= target_time) {
 -            produce_one_frame();
-+            if (!configFrameRate) {
-+                produce_one_frame();
-+            } else if (sNextHalf == 0) {
-+                produce_game_half();
-+                sNextHalf = 1;
-+            } else {
-+                produce_interpolated_half();
-+                sNextHalf = 0;
+-            target_time = target_time + 1.0;
++    double time = stamp * (configFrameRate ? 0.06 : 0.03); /* in pictures */
++
++    if (every) {
++        /* Fixed beat. If the browser skipped refreshes (a hiccup), catch up a little. */
++        int refreshes = 1;
++        if (dt > sRefreshMs * 1.5 && dt < 250.0) refreshes = (int)(dt / sRefreshMs + 0.5);
++        if (!sLocked) { sLocked = 1; sBeat = every - 1; } /* first beat right away */
++        sBeat += refreshes;
++        int steps = sBeat / every;
++        sBeat %= every;
++        if (steps > 2) steps = 2;
++        for (int i = 0; i < steps; i++) produce_step();
++        target_time = time + 0.5; /* keeps the clock ready if the rate changes */
++    } else {
++        if (sLocked || time >= target_time + 10.0 || time < target_time - 10.0) {
++            /* Starting, coming back after a pause, or leaving the fixed beat:
++               line up with half a picture of slack */
++            target_time = time - 0.5;
++            sLocked = 0;
++        }
++        for (int i = 0; i < 2; i++) {
++            /* A slow screen may need two pictures in one refresh */
++            if (time >= target_time) {
++                produce_step();
++                target_time += 1.0;
 +            }
-             target_time = target_time + 1.0;
          }
      }
+ 

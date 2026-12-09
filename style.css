@@ -3075,3 +3075,18 @@ html:not(.themed) #rom-ui {
 }
 html:not(.themed) .rom-platform-badge { background: rgba(255, 194, 41, 0.12); border-color: rgba(255, 194, 41, 0.55); color: #ffd84a; }
 html:not(.themed).lite-effects #rom-ui, html:not(.themed).reduce-motion #rom-ui { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(180deg, rgba(16, 3, 0, 0.92), rgba(70, 10, 0, 0.92)); }
+
+/* ===== Windows, TVs and consoles: a shorter quick menu =====
+   Only volume, save file, 60 FPS, Settings and Accessibility (no touch or screen shortcuts) */
+.quick-click-only { display: none; }
+html.click-ui .quick-click-only { display: block; }
+html.click-ui #quick-menu [data-quick="touch"], html.click-ui #quick-menu [data-quick="edit"],
+html.click-ui #quick-menu [data-quick="bar"], html.click-ui #quick-menu [data-quick="fullscreen"],
+html.click-ui #quick-menu [data-quick="tips"] { display: none !important; }
+
+/* ===== Smoother play: no blur over the moving game =====
+   A blur on top of the game has to be redone every frame, which is costly at full-screen
+   size. While playing, the bars over the game use a solid backing instead. */
+html.game-running #toolbar, html.game-running #toolbar *, html.game-running #quick-btn, html.game-running #fps-counter,
+html.game-running #toolbar-toggle { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.game-running:not(.themed) #toolbar { background: rgba(20, 3, 0, 0.82); }

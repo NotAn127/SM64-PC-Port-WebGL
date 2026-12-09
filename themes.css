@@ -376,3 +376,7 @@ html.themed #report-modal .report-lead, html.themed #report-modal .report-steps,
 html.themed #report-modal .report-note, html.themed #report-modal .report-details { color: var(--t-muted) !important; }
 html.themed #report-modal .report-details pre { background: var(--t-card) !important; color: var(--t-text) !important; border: var(--t-border); }
 html.themed #report-modal .report-include input { accent-color: var(--t-accent); }
+
+/* While playing, no blur over the game (see style.css) */
+html.game-running.themed #toolbar, html.game-running.themed #toolbar * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.game-running[data-theme="glassn64"] #toolbar { background: rgba(14, 17, 26, 0.9) !important; }

@@ -13,6 +13,11 @@
         var root = document.documentElement;
         root.classList.add(mobile ? 'device-mobile' : 'device-desktop');
         if (!mobile && forced) root.classList.add('touch-forced');
+        // Windows (with a mouse), TVs and consoles: "click" instead of "tap", and a shorter quick menu
+        var tv = /Xbox|SMART-TV|SmartTV|Tizen|Web0S|webOS.*TV|AFT[A-Z]|CrKey|PlayStation|BRAVIA|Android TV|GoogleTV/i.test(ua);
+        var coarseOnly = window.matchMedia && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
+        if (tv) root.classList.add('device-tv');
+        if (tv || (/Windows NT/.test(ua) && !coarseOnly)) root.classList.add('click-ui');
         // Accessibility choices that change how the page looks (see Settings > Accessibility)
         try {
           var rm = localStorage.getItem('site_reduce_motion');
@@ -39,10 +44,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
-    <link rel="stylesheet" href="style.css?v=47aea20c74" />
+    <link rel="stylesheet" href="style.css?v=1b0d450fd1" />
     <script>window.I18N_VERSION = '0b53ff8886';</script>
-    <script src="libs/i18n.js?v=320c1064a0" defer></script>
-    <link rel="stylesheet" href="themes.css?v=7a264e3e55" />
+    <script src="libs/i18n.js?v=d1b538fc9c" defer></script>
+    <link rel="stylesheet" href="themes.css?v=fb09a2c88d" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <!-- Add to Home Screen: opens full screen like an app (Android and iPhone) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -424,6 +429,7 @@
           <button type="button" data-quick="fullscreen">Full screen</button>
           <button type="button" data-quick="save">Save file</button>
           <button type="button" data-quick="settings">Settings</button>
+          <button type="button" data-quick="access" class="quick-click-only">Accessibility</button>
         </div>
         <label class="quick-toggle"><span>60 FPS</span><input type="checkbox" id="quick-fps" class="setting-switch"></label>
         <p id="quick-restart-note" class="quick-note" hidden>60 FPS changes after a restart. <button type="button" id="quick-restart">Restart now</button></p>
@@ -1183,6 +1189,7 @@ selectControl(null);
         startPerfWatch();
         var screen = loadingScreen;
         loadingScreen = null;
+        document.documentElement.classList.add('game-running');
         screen.classList.add('done');
         setTimeout(function() { screen.remove(); }, 600);
         setTimeout(maybeShowBackupNudge, 3000); // gentle reminder once the game is running
@@ -3072,6 +3079,7 @@ selectControl(null);
           else if (what === 'fullscreen') toggleFullscreen();
           else if (what === 'save') toggleSaveWindow();
           else if (what === 'settings') toggleSettings();
+          else if (what === 'access') openSettingsTab('Accessibility');
           else if (what === 'tips') startTips(true);
         });
       });
@@ -3094,7 +3102,9 @@ selectControl(null);
           { el: '#toolbar', title: 'The top bar', text: 'Info, settings, other versions, your save file and more live up here. The little tab under it hides the bar while you play.' }
         ];
         if (touch) list.push({ el: '#edit-layout-btn', title: 'Touch controls', text: 'Tap the pencil to move and resize buttons, hide the ones you don\'t use, or turn on a camera stick.' });
-        list.push({ el: '#quick-btn', title: 'Quick menu', text: 'Volume, touch controls, 60 FPS and shortcuts, one tap away while you play.' });
+        list.push({ el: '#quick-btn', title: 'Quick menu', text: document.documentElement.classList.contains('click-ui')
+          ? 'Volume, 60 FPS, your save file, Settings and Accessibility, one click away while you play.'
+          : 'Volume, touch controls, 60 FPS and shortcuts, one tap away while you play.' });
         list.push({ el: '#btn-save', title: 'Your saves', text: 'The game saves by itself. Save file keeps your last 10 saves, so you can go back, and lets you back up to a file.' });
         list.push({ el: '#btn-settings', title: 'Make it yours', text: 'Settings has 60 FPS, a better camera, extra moves, bonus modes, button mapping and texture packs.' });
         list.push({ title: 'Play anywhere', text: 'Add the site to your home screen (see info) and it opens full screen. After the first visit it even works offline. Have fun!' });
