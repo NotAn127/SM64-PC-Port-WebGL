@@ -401,6 +401,7 @@ T = [
 ('The Super Mario 63 songs, backgrounds and logo on the insert screen.', 'Las canciones, fondos y logo de Super Mario 63 en la pantalla de inicio.', 'As músicas, fundos e logo de Super Mario 63 na tela de inserir a ROM.', "Les musiques, fonds et logo de Super Mario 63 sur l'écran d'insertion."),
 ('Rare song', 'Canción rara', 'Música rara', 'Morceau rare'),
 ('This is still Super Mario 64 Plus. You just got a rare song!', 'Sigue siendo Super Mario 64 Plus. ¡Te tocó una canción rara!', 'Ainda é Super Mario 64 Plus. Você só pegou uma música rara!', "C'est toujours Super Mario 64 Plus. Vous êtes juste tombé sur un morceau rare !"),
+('This is still Super Mario 64. You just got a rare song!', 'Sigue siendo Super Mario 64. ¡Te tocó una canción rara!', 'Ainda é Super Mario 64. Você só pegou uma música rara!', "C'est toujours Super Mario 64. Vous êtes juste tombé sur un morceau rare !"),
 ("This website", "Este sitio web", "Este site", "Ce site"),
 ("Website", "Sitio web", "Site", "Site web"),
 ("Super Mario 64 is © Nintendo. This is a fan project, not affiliated with or endorsed by Nintendo.", "Super Mario 64 es © Nintendo. Es un proyecto de fans, sin relación ni respaldo de Nintendo.", "Super Mario 64 é © Nintendo. Este é um projeto de fãs, sem vínculo ou apoio da Nintendo.", "Super Mario 64 est © Nintendo. Ceci est un projet de fans, sans lien ni approbation de Nintendo."),

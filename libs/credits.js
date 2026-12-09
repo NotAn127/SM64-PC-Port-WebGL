@@ -11,6 +11,7 @@
   var US = { name: 'This website', who: 'NotAn127 & Claude (Anthropic)', link: GH + 'NotAn127/SM64-PC-Port-WebGL', site: 'GitHub', gh: 'NotAn127', star: true };
   var DECOMP = { name: 'Super Mario 64 decompilation', who: 'n64decomp', link: GH + 'n64decomp/sm64', site: 'GitHub', gh: 'n64decomp' };
   var QR = { name: 'qrcode-generator', who: 'Kazuhiko Arase', what: 'QR codes for moving saves and settings (MIT).', link: GH + 'kazuhikoarase/qrcode-generator', site: 'GitHub', gh: 'kazuhikoarase' };
+  var SM63 = { name: 'Super Mario 63', who: 'Runouw', what: 'The Super Mario 63 songs, backgrounds and logo on the insert screen.' };
   var THEME = { name: 'Glassmorphic N64 theme', who: 'mrcuriousmind3-web', what: 'The Modern Glassmorphic N64 UI theme.', link: GH + 'mrcuriousmind3-web/SM64-PC-Port-WebGL', site: 'GitHub', gh: 'mrcuriousmind3-web' };
   function withWhat(c, what) { var o = {}; for (var k in c) o[k] = c[k]; o.what = what; return o; }
   var UPDATED = 'Added this version to the site and brought it up to date.';
@@ -21,7 +22,7 @@
       { name: 'SM64 Plus Launcher', who: 'MorsGames', what: 'The Game Settings options and their descriptions.', link: GH + 'MorsGames/sm64plus-launcher', site: 'GitHub', gh: 'MorsGames' },
       { name: 'sm64-port', who: 'sm64-port team', what: 'The PC port SM64 Plus is built on.', link: GH + 'sm64-port/sm64-port', site: 'GitHub', gh: 'sm64-port' },
       withWhat(DECOMP, 'The decompiled source code behind it all.'),
-      { name: 'Super Mario 63', who: 'Runouw', what: 'The Super Mario 63 songs, backgrounds and logo on the insert screen.' },
+      SM63,
       { name: 'sm64-binds', who: 'Gumbo64', what: 'The idea of locking the game files to your own ROM.', link: GH + 'Gumbo64/sm64-binds', site: 'GitHub', gh: 'Gumbo64' },
       QR, THEME
     ],
@@ -29,13 +30,13 @@
       withWhat(US, UPDATED),
       { name: 'PC Port Web', who: 'August Berchelmann', what: 'The web build of the PC port this version runs.', link: 'https://augustberchelmann.com/mario/', site: 'Website' },
       withWhat(DECOMP, 'The decompiled source code the PC port is built from.'),
-      QR, THEME
+      SM63, QR, THEME
     ],
     classic: [
       withWhat(US, UPDATED),
       { name: 'Classic', who: 'misyltoad (formerly froggi)', what: 'The 2020 browser version of Super Mario 64 this version runs. Its original site is gone now.', link: GH + 'misyltoad', site: 'GitHub', gh: 'misyltoad' },
       withWhat(DECOMP, 'The decompiled source code the game is built from.'),
-      QR, THEME
+      SM63, QR, THEME
     ]
   }[VERSION];
 

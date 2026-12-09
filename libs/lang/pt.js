@@ -371,6 +371,7 @@ I18N.pt = {
     "The Super Mario 63 songs, backgrounds and logo on the insert screen.": "As músicas, fundos e logo de Super Mario 63 na tela de inserir a ROM.",
     "Rare song": "Música rara",
     "This is still Super Mario 64 Plus. You just got a rare song!": "Ainda é Super Mario 64 Plus. Você só pegou uma música rara!",
+    "This is still Super Mario 64. You just got a rare song!": "Ainda é Super Mario 64. Você só pegou uma música rara!",
     "This website": "Este site",
     "Website": "Site",
     "Super Mario 64 is © Nintendo. This is a fan project, not affiliated with or endorsed by Nintendo.": "Super Mario 64 é © Nintendo. Este é um projeto de fãs, sem vínculo ou apoio da Nintendo.",

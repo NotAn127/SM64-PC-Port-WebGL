@@ -371,6 +371,7 @@ I18N.es = {
     "The Super Mario 63 songs, backgrounds and logo on the insert screen.": "Las canciones, fondos y logo de Super Mario 63 en la pantalla de inicio.",
     "Rare song": "Canción rara",
     "This is still Super Mario 64 Plus. You just got a rare song!": "Sigue siendo Super Mario 64 Plus. ¡Te tocó una canción rara!",
+    "This is still Super Mario 64. You just got a rare song!": "Sigue siendo Super Mario 64. ¡Te tocó una canción rara!",
     "This website": "Este sitio web",
     "Website": "Sitio web",
     "Super Mario 64 is © Nintendo. This is a fan project, not affiliated with or endorsed by Nintendo.": "Super Mario 64 es © Nintendo. Es un proyecto de fans, sin relación ni respaldo de Nintendo.",

@@ -94,7 +94,7 @@ Both work with a Super Mario 64 ROM from any region, and share the themes, acces
 - [Super Mario 64 Plus](https://github.com/MorsGames/sm64plus) by MorsGames: the enhanced game this version runs. The Game Settings options and descriptions come from the [SM64 Plus launcher](https://github.com/MorsGames/sm64plus-launcher).
 - SM64 Plus is built on [sm64-port](https://github.com/sm64-port/sm64-port) and the [Super Mario 64 decompilation](https://github.com/n64decomp/sm64).
 - The idea of locking the game files to your own ROM comes from [sm64-binds](https://github.com/Gumbo64/sm64-binds) by Gumbo64.
-- The insert screen plays music from Super Mario 64 (Nintendo) and Super Mario 63 (Runouw), with backgrounds and the Super Mario 63 logo to match (`Music/`, `images/rom-screen/bg-*`, `images/source/sea.jpg` and `castle-pattern.jpg`).
+- The insert screen plays music from Super Mario 64 (Nintendo) and Super Mario 63 (Runouw), with backgrounds and the Super Mario 63 logo to match (`Music/`, `images/rom-screen/bg-*`, `images/source/sea.jpg` and `castle-pattern.jpg`), on the insert screen of every version.
 
 **PC Port Web**
 - The web build of the PC port by [August Berchelmann](https://augustberchelmann.com/mario/), made from the [Super Mario 64 decompilation](https://github.com/n64decomp/sm64).

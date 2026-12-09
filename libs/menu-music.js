@@ -1,4 +1,4 @@
-/* Music on the insert ROM screen (main page).
+/* Music on the insert ROM screen (every version: main page, PC Port Web and Classic).
  *
  * Plays the songs in Music/ in a random order while the insert screen is up (the Super
  * Mario 63 songs only now and then). Each song has its own background and colors: the
@@ -17,7 +17,10 @@
   if (!screen) return;
   var logo = document.getElementById('rom-logo');
 
-  var BG = 'images/rom-screen/', LOGOS = 'images/logos/';
+  // The PC Port Web and Classic pages sit one folder down
+  var SUB = /\/(pc-port-web|classic|Old%20Stuff|Old Stuff)\//.test(location.pathname);
+  var ROOT = SUB ? '../' : '';
+  var BG = ROOT + 'images/rom-screen/', LOGOS = ROOT + 'images/logos/', MUSIC = ROOT + 'Music/';
   // accent / deep (buttons) / light (text, glow) colors as "r, g, b"; tint darkens the screen.
   // looks: several backgrounds with their own colors, one picked at random each time.
   // start / end: where the sound really starts and ends, in seconds (measured; the files end
@@ -160,7 +163,7 @@
   alt.alt = ''; alt.setAttribute('aria-hidden', 'true'); alt.draggable = false;
   screen.appendChild(alt);
   var rare = el('div', 'rom-rare-note');
-  rare.innerHTML = '<span aria-hidden="true">&#9733;</span> <span class="rare-text">This is still Super Mario 64 Plus. You just got a rare song!</span>';
+  rare.innerHTML = '<span aria-hidden="true">&#9733;</span> <span class="rare-text">' + (SUB ? 'This is still Super Mario 64. You just got a rare song!' : 'This is still Super Mario 64 Plus. You just got a rare song!') + '</span>';
   rare.hidden = true;
   screen.appendChild(rare);
   function setLogo(file) {
@@ -249,7 +252,7 @@
     if (m.stopped || m.next >= 0) return;
     m.next = pickNext();
     var p = idle();
-    p.audio.src = 'Music/' + TRACKS[m.next].file;
+    p.audio.src = MUSIC + TRACKS[m.next].file;
     p.audio.load();
   }
   // Move on as soon as the song's sound ends (not at the end of its silent tail)
@@ -306,7 +309,7 @@
     m.current = pickNext();
     m.recent.push(m.current);
     var first = active(), tk = TRACKS[m.current];
-    first.audio.src = 'Music/' + tk.file;
+    first.audio.src = MUSIC + tk.file;
     setLevel(first, 1);
     playFrom(first, tk.start);
     applyTrack(tk);
