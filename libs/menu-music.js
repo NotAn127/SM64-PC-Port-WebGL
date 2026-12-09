@@ -38,7 +38,7 @@
     { file: 'WetDryWorld64.mp3', start: 0.6, end: 223.3, title: 'Wet-Dry World', game: 'Super Mario 64', bg: 'bg-water-town.jpeg', accent: '74, 150, 255', deep: '18, 70, 190', light: '210, 228, 255', tint: '0, 14, 56' },
     { file: 'JollyRogerBay64.mp3', start: 0.6, end: 183.8, title: 'Jolly Roger Bay', game: 'Super Mario 64', bg: '../source/sea.jpg', fx: 'bubbles', accent: '47, 212, 200', deep: '10, 128, 132', light: '205, 255, 249', tint: '0, 34, 40' },
     { file: 'LethalLavalLand64.mp3', start: 0.6, end: 161.8, title: 'Lethal Lava Land', game: 'Super Mario 64', accent: '255, 122, 26', deep: '196, 52, 8', light: '255, 214, 170', tint: '44, 8, 0' },
-    { file: 'Credits64.mp3', start: 0, end: 201.5, title: 'Credits', game: 'Super Mario 64', accent: '255, 154, 209', deep: '196, 64, 132', light: '255, 228, 242', tint: '44, 6, 28' }
+    { file: 'Credits64.mp3', start: 0, end: 201.5, title: 'Credits', game: 'Super Mario 64', bg: 'bg-credits-cake.jpg', blur: true, accent: '255, 154, 209', deep: '196, 64, 132', light: '255, 228, 242', tint: '44, 6, 28' }
   ];
   var PREF = 'sm64_menu_music'; // '0' = off
 
@@ -145,6 +145,7 @@
     if (tk.bg) {
       back.style.backgroundImage = 'url("' + BG + tk.bg + '")';
       back.classList.toggle('pixel', !!tk.pixel);
+      back.classList.toggle('blur', !!tk.blur);
       back.classList.add('show'); front.classList.remove('show');
       m.bgLayer = 1 - m.bgLayer;
     } else {
