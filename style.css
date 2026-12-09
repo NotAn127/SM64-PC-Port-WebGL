@@ -3090,3 +3090,6 @@ html.click-ui #quick-menu [data-quick="tips"] { display: none !important; }
 html.game-running #toolbar, html.game-running #toolbar *, html.game-running #quick-btn, html.game-running #fps-counter,
 html.game-running #toolbar-toggle { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html.game-running:not(.themed) #toolbar { background: rgba(20, 3, 0, 0.82); }
+
+/* Performance details: the counter grows into a one-line readout */
+#fps-counter.details { max-width: calc(100vw - 80px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }

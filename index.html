@@ -44,8 +44,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
-    <link rel="stylesheet" href="style.css?v=1b0d450fd1" />
-    <script>window.I18N_VERSION = '0b53ff8886';</script>
+    <link rel="stylesheet" href="style.css?v=c24bbedafc" />
+    <script>window.I18N_VERSION = '6d6fcd1cd5';</script>
     <script src="libs/i18n.js?v=d1b538fc9c" defer></script>
     <link rel="stylesheet" href="themes.css?v=fb09a2c88d" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
@@ -1945,8 +1945,12 @@ selectControl(null);
       };
 
       // FPS counter: counts the frames the game actually draws (each one clears the screen once),
-      // at most one per screen refresh, and updates twice a second
+      // at most one per screen refresh, and updates twice a second.
+      // Performance details (Accessibility) adds what's needed to track down stutter: the
+      // screen's refresh rate, how long each refresh's work takes, late refreshes, the
+      // drawing size and the graphics chip the browser is really using.
       var fpsState = { drew: false, frames: 0, since: 0, running: false };
+      var perfInfo = { dts: [], busy: 0, busyMax: 0, busyFrames: 0, lastStamp: 0, frameStamp: -1, frameBusy: 0, late: 0, refreshes: 0, gpu: '', text: '' };
       (function watchGameFrames() {
         var proto = window.WebGL2RenderingContext && WebGL2RenderingContext.prototype;
         if (!proto || proto.__fpsWrapped) return;
@@ -1954,23 +1958,70 @@ selectControl(null);
         proto.clear = function() { if (this.canvas && this.canvas.id === 'canvas') fpsState.drew = true; return clear.apply(this, arguments); };
         proto.__fpsWrapped = true;
       })();
+      // Times every animation-frame callback (the game's frame and the page's), per refresh
+      (function timeFrames() {
+        var raf = window.requestAnimationFrame.bind(window);
+        window.requestAnimationFrame = function(cb) {
+          return raf(function(stamp) {
+            if (stamp !== perfInfo.frameStamp) {
+              if (perfInfo.frameStamp >= 0) {
+                perfInfo.busy += perfInfo.frameBusy; perfInfo.busyFrames++;
+                if (perfInfo.frameBusy > perfInfo.busyMax) perfInfo.busyMax = perfInfo.frameBusy;
+              }
+              perfInfo.frameStamp = stamp; perfInfo.frameBusy = 0;
+            }
+            var start = performance.now();
+            try { cb(stamp); } finally { perfInfo.frameBusy += performance.now() - start; }
+          });
+        };
+      })();
+      function gpuName() {
+        if (perfInfo.gpu) return perfInfo.gpu;
+        try {
+          var gl = document.getElementById('canvas').getContext('webgl2');
+          var ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+          var name = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : (gl ? gl.getParameter(gl.RENDERER) : '');
+          name = String(name || '').replace(/^ANGLE \(/, '').replace(/\)$/, '').replace(/,?\s*(Direct3D|D3D|OpenGL|Vulkan|Metal).*$/i, '').replace(/^(AMD|NVIDIA|Intel),\s*/i, '').replace(/\s*\(0x[0-9a-f]+\)/ig, '');
+          perfInfo.gpu = name.trim() || 'unknown';
+        } catch (e) { perfInfo.gpu = 'unknown'; }
+        return perfInfo.gpu;
+      }
+      function median(a) { var b = a.slice().sort(function(x, y) { return x - y; }); return b.length ? b[b.length >> 1] : 0; }
       function fpsTick(t) {
         if (!fpsState.running) return;
         if (fpsState.drew) { fpsState.frames++; fpsState.drew = false; }
+        if (perfInfo.lastStamp) {
+          var dt = t - perfInfo.lastStamp;
+          if (dt > 0 && dt < 250) perfInfo.dts.push(dt);
+        }
+        perfInfo.lastStamp = t;
         if (!fpsState.since) fpsState.since = t;
         if (t - fpsState.since >= 500) {
           var fps = Math.round(fpsState.frames * 1000 / (t - fpsState.since));
           var el = document.getElementById('fps-counter');
-          el.textContent = fps + ' FPS';
-          el.className = fps >= 50 ? 'good' : fps >= 25 ? 'ok' : 'slow';
+          var line = fps + ' FPS';
+          if (access.perfDetails) {
+            var refresh = median(perfInfo.dts);
+            var late = perfInfo.dts.filter(function(d) { return refresh && d > refresh * 1.5; }).length;
+            var hz = refresh ? Math.round(1000 / refresh) : 0;
+            var avg = perfInfo.busyFrames ? perfInfo.busy / perfInfo.busyFrames : 0;
+            var c = document.getElementById('canvas');
+            var full = !!(document.fullscreenElement || document.webkitFullscreenElement);
+            perfInfo.text = hz + ' Hz screen · work ' + avg.toFixed(1) + ' ms (max ' + perfInfo.busyMax.toFixed(0) + ') · late ' + late + '/' + perfInfo.dts.length +
+              ' · ' + c.width + '×' + c.height + ' @' + (window.devicePixelRatio || 1) + 'x' + (full ? ' full screen' : '') + ' · ' + gpuName();
+            line += ' · ' + perfInfo.text;
+          }
+          el.textContent = line;
+          el.className = (fps >= 50 ? 'good' : fps >= 25 ? 'ok' : 'slow') + (access.perfDetails ? ' details' : '');
           fpsState.frames = 0; fpsState.since = t;
+          perfInfo.dts = []; perfInfo.busy = 0; perfInfo.busyMax = 0; perfInfo.busyFrames = 0;
         }
         requestAnimationFrame(fpsTick);
       }
       function updateFpsCounter() {
-        var on = !!access.fpsCounter && !loadingScreen; // only once the game is running
+        var on = !!(access.fpsCounter || access.perfDetails) && !loadingScreen; // only once the game is running
         document.getElementById('fps-counter').hidden = !on;
-        if (on && !fpsState.running) { fpsState.running = true; fpsState.frames = 0; fpsState.since = 0; requestAnimationFrame(fpsTick); }
+        if (on && !fpsState.running) { fpsState.running = true; fpsState.frames = 0; fpsState.since = 0; perfInfo.lastStamp = 0; requestAnimationFrame(fpsTick); }
         if (!on) fpsState.running = false;
       }
 
@@ -2039,6 +2090,8 @@ selectControl(null);
         section('Screen', 'Changes how the game picture looks. Filters can slow down older phones a little.');
         toggle('acc-fps', 'FPS counter', 'Shows how many frames a second the game is drawing, in the top left corner.',
           function() { return !!access.fpsCounter; }, function(on) { access.fpsCounter = on; saveAccess(); updateFpsCounter(); });
+        toggle('acc-perf', 'Performance details', 'Adds the screen\'s refresh rate, how long each frame takes, late frames, the drawing size and your graphics chip to the counter. Handy for reporting stutter.',
+          function() { return !!access.perfDetails; }, function(on) { access.perfDetails = on; saveAccess(); updateFpsCounter(); });
         slider('acc-brightness', 'Brightness', 'Brightens dark places like caves and the haunted house (100% is normal).', 60, 160, 5,
           function() { return access.brightness; }, function(v) { access.brightness = v; saveAccess(); applyScreenFilters(); });
         slider('acc-contrast', 'Contrast', 'Makes things stand out more from the background (100% is normal).', 70, 150, 5,
@@ -2999,6 +3052,7 @@ selectControl(null);
         var lines = [
           'Game build: ' + (gameVersion ? gameVersion.slice(3) : 'unknown') + ' (page style ' + ((document.querySelector('link[href^="style.css"]') || {}).href || '').split('v=')[1] + ')',
           'Device: ' + describeDeviceForReport() + ', pixel ratio ' + (window.devicePixelRatio || 1) + ', window ' + innerWidth + '\u00d7' + innerHeight,
+          'Performance: ' + (perfInfo.text || ('graphics ' + gpuName() + ' (turn on Performance details in Accessibility for more)')),
           'Playing in: ' + (runningAsApp ? 'home screen app' : 'browser tab') + ', ' + (document.documentElement.classList.contains('device-mobile') ? 'phone/tablet layout' : 'computer layout'),
           'Touch controls: ' + (isTouchControlsVisible() ? 'on' + (touchStyle.camStick ? ' (camera stick on)' : '') : 'off') + ', controller: ' + (pads.length ? pads[0].id.replace(/\s*\(.*$/, '') : 'none'),
           'Settings: ' + (val('frame_rate', '1') !== '0' ? '60' : '30') + ' FPS, resolution ' + (res ? res + 'x' : 'screen') + ', anti-aliasing ' + val('anti_aliasing', '8') + 'x, aspect ' + ['auto', '4:3', '16:9'][Number(val('aspect_ratio', 0))] ,

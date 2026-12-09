@@ -344,6 +344,8 @@ I18N.fr = {
     "The decompiled source code the PC port is built from.": "Le code source décompilé dont est issu le portage PC.",
     "The 2020 browser version of Super Mario 64 this version runs. Its original site is gone now.": "La version navigateur de Super Mario 64 de 2020 que fait tourner cette version. Son site d'origine a disparu.",
     "The decompiled source code the game is built from.": "Le code source décompilé dont est issu le jeu.",
+    "Performance details": "Détails de performance",
+    "Adds the screen's refresh rate, how long each frame takes, late frames, the drawing size and your graphics chip to the counter. Handy for reporting stutter.": "Ajoute au compteur la fréquence de l'écran, le temps de chaque image, les images en retard, la taille de rendu et votre puce graphique. Pratique pour signaler des saccades.",
     "This website": "Ce site",
     "Website": "Site web",
     "Super Mario 64 is © Nintendo. This is a fan project, not affiliated with or endorsed by Nintendo.": "Super Mario 64 est © Nintendo. Ceci est un projet de fans, sans lien ni approbation de Nintendo.",
