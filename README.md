@@ -30,11 +30,15 @@ The site doesn't contain a playable copy of the game. The game and its textures 
 - Plays on phones, tablets, computers, Chromebooks, Xbox and TVs, with offline play and Add to Home Screen.
 - Touch controls you can move and resize, with ready-made layouts (including left-handed), a camera stick, and vibration on Android.
 - A Settings window with everything from the SM64 Plus launcher, plus keyboard and controller mapping and texture packs.
-- An Accessibility tab with bigger text, plain font, reduce motion, auto-pause, an FPS counter, brightness and color filters, tap-to-hold buttons and easier-play options.
+- An Accessibility tab with bigger text, plain font, reduce motion, auto-pause, an FPS counter with performance details, brightness and color filters, tap-to-hold buttons and easier-play options.
 - Nine themes (Fire, Glass, Material, Fluent, Dark, Light, Retro 64, Neon and Modern Glassmorphic N64 UI) from the themes button. Themes a device can't run smoothly are hidden.
 - Swipe to look around on touch screens, controller rumble, a battery saver, and the site in English, Español, Português and Français (`tools/make_lang.py` holds the translations; the game itself stays in English).
 - A save window with a star checklist, automatic save history, backups, and a QR code to move saves or settings to another device.
 - Menus you can use with a controller, keyboard shortcuts on computers, automatic performance help, a "new version" message and a "What's new" list.
+
+### Stuttering on a computer?
+
+Make sure the browser can use your graphics chip: in Chrome or Edge open **Settings → System**, turn on **Use graphics acceleration when available** and relaunch. On Windows, also set the browser to **Let Windows decide** in **Settings → System → Display → Graphics**. Turn on **Performance details** in Settings → Accessibility to check: it shows your refresh rate and the graphics chip in use ("Microsoft Basic Render Driver" means the chip isn't being used). The site warns you about this too.
 
 ### Building
 

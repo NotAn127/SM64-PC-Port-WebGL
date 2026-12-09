@@ -45,7 +45,7 @@
     <title>Super Mario 64 Plus Web!🎩</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
     <link rel="stylesheet" href="style.css?v=e9a12f0865" />
-    <script>window.I18N_VERSION = 'e1810d1882';</script>
+    <script>window.I18N_VERSION = 'de71d56c50';</script>
     <script src="libs/i18n.js?v=d1b538fc9c" defer></script>
     <link rel="stylesheet" href="themes.css?v=affbb091c1" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
@@ -201,6 +201,7 @@
               <h3>Features & Info</h3>
               <p>This is <a href="https://github.com/MorsGames/sm64plus" target="_blank" rel="noopener">Super Mario 64 Plus</a> by MorsGames, built for the web and unlocked by your own ROM. Web version by NotAn127 and Claude (Anthropic).</p>
               <p>Gamepad Supported, just plug in and play. Press <strong>View</strong> (Back / Select) to open the top bar, then use the D-pad, <strong>A</strong> and <strong>B</strong> in the menus.</p>
+              <p class="desktop-only gpu-tip">Stuttering on a computer? Open Chrome or Edge <strong>Settings → System</strong> and turn on <strong>Use graphics acceleration when available</strong>, then relaunch the browser.</p>
               <p>Bigger text and auto-pause are in Settings, under <a href="#" onclick="openSettingsTab('Accessibility'); return false;">Accessibility</a>.</p>
               <p>Your progress saves automatically. Open "save file" to back it up, load a backup, or go back to an earlier save.</p>
               <p id="last-backup-info">Last backup: never</p>
@@ -456,8 +457,8 @@
       <div id="gpu-toast" class="battery-like" role="alert" hidden>
         <p><strong>Your graphics chip isn't being used.</strong> The browser is drawing the game in software, so it will stutter.</p>
         <ol id="gpu-steps">
-          <li>In Chrome or Edge, open Settings, then System, and turn on <b>Use graphics acceleration when available</b>. Then relaunch the browser.</li>
-          <li class="gpu-windows-only">On Windows, also check Settings, then System, Display, Graphics: set your browser to <b>Let Windows decide</b>.</li>
+          <li>Open Chrome or Edge <b>Settings → System</b> and turn on <b>Use graphics acceleration when available</b>, then relaunch the browser.</li>
+          <li class="gpu-windows-only">On Windows, also open <b>Settings → System → Display → Graphics</b> and set your browser to <b>Let Windows decide</b>.</li>
           <li>Still the same? Update your graphics driver and restart the computer.</li>
         </ol>
         <div class="perf-actions">
@@ -3643,7 +3644,8 @@ selectControl(null);
         perf.slowWindows = 0;
         document.documentElement.classList.add('lite-effects'); // themes skip the blur from now on
         var toast = document.getElementById('perf-toast');
-        document.getElementById('perf-text').textContent = tip.text + ' (About ' + Math.round(fps) + ' frames a second right now.)';
+        document.getElementById('perf-text').textContent = tip.text + ' (About ' + Math.round(fps) + ' frames a second right now.)' +
+          (document.documentElement.classList.contains('device-desktop') ? ' ' + t('On a computer, first check that Use graphics acceleration when available is on in Chrome or Edge Settings → System.') : '');
         var yes = document.getElementById('perf-yes');
         yes.textContent = tip.button + ' & restart';
         yes.onclick = function() { writeSettingsChanges(tip.changes); location.reload(); };
