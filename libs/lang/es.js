@@ -393,6 +393,7 @@ I18N.es = {
     "Found a bug?": "¿Encontraste un error?",
     "Report it": "Repórtalo",
     "reports": "reportes",
+    "Old version": "Versión antigua",
     "This website": "Este sitio web",
     "Website": "Sitio web",
     "Super Mario 64 is © Nintendo. This is a fan project, not affiliated with or endorsed by Nintendo.": "Super Mario 64 es © Nintendo. Es un proyecto de fans, sin relación ni respaldo de Nintendo.",

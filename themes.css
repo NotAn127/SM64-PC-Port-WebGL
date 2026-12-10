@@ -393,3 +393,4 @@ html.themed .modal a.fixes-report { color: var(--t-accent) !important; }
 html.themed .news-ask { color: var(--t-text) !important; }
 html.themed .news-ask input { accent-color: var(--t-accent); }
 html.themed .fix-count { background: var(--t-card-strong) !important; color: var(--t-heading) !important; }
+html.themed .fix-chip-old { color: var(--t-muted) !important; border-color: var(--t-muted) !important; }

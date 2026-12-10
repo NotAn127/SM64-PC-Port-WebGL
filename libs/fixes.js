@@ -9,18 +9,21 @@
     try { return new URL('../images/credits/', document.currentScript.src).href; } catch (e) { return '/images/credits/'; }
   })();
 
-  // Newest first. date: when it was reported. found: who reported it (GitHub names).
-  // helped: who added a workaround or useful details in the report.
+  // Newest first. date: when it was reported; fixed: when it was fixed (fixes from the last
+  // 30 days are marked new). where: the version the bug was in, as it was called at the time;
+  // old: true when that was an older version of the site (before SM64 Plus became the main
+  // page in December 2026, the main page was PC Port Web, then called "Super Mario 64 PC Web").
+  // found: who reported it (GitHub names). helped: who added a workaround or useful details.
   var FIXES = [
-    { date: '2026-12-09', issues: [18, 19], where: 'All versions', title: 'Music kept playing in the game',
+    { date: '2026-12-09', fixed: '2026-12-09', issues: [18, 19], where: 'All versions', title: 'Music kept playing in the game',
       bug: 'With a ROM already saved, pressing START could start an insert screen song that never stopped.',
       fix: 'The insert screen music now stops for good once the game starts.',
       found: ['OrangePikmineer', '10538282-hash'] },
-    { date: '2026-10-09', issues: [6], where: 'PC Port Web', title: "The game didn't load in Firefox",
+    { date: '2026-09-29', fixed: '2026-10-09', issues: [6], where: 'PC Port Web', old: true, title: "The game didn't load in Firefox",
       bug: 'A test file caused an error that stopped the page from loading.',
       fix: 'The test was taken out and the site went back to the working version.',
       found: ['pokeyjojo'] },
-    { date: '2023-11-16', issues: [5], where: 'PC Port Web', title: 'No sound or music',
+    { date: '2023-11-16', fixed: '2023-11-27', issues: [5], where: 'PC Port Web', old: true, title: 'No sound or music',
       bug: 'Browsers block sound until you interact with the page, so the game could start silent.',
       fix: 'Sound now turns on with your first tap, click or key press.',
       found: ['Jared54545'], helped: ['Algiuxs', 'parkerlreed'] }
@@ -37,12 +40,14 @@
         return o.title.toLowerCase() === f.title.toLowerCase() || o.issues.some(function (n) { return f.issues.indexOf(n) !== -1; });
       })[0];
       if (!same) {
-        out.push({ date: f.date, issues: f.issues.slice(), where: f.where, title: f.title, bug: f.bug, fix: f.fix,
+        out.push({ date: f.date, fixed: f.fixed || f.date, old: !!f.old, issues: f.issues.slice(), where: f.where, title: f.title, bug: f.bug, fix: f.fix,
                    found: f.found.slice(), helped: (f.helped || []).slice() });
         return;
       }
       union(same.issues, f.issues); union(same.found, f.found); union(same.helped, f.helped);
       if (f.date < same.date) same.date = f.date;
+      if ((f.fixed || f.date) > same.fixed) same.fixed = f.fixed || f.date;
+      same.old = same.old && !!f.old;
       if (same.where !== f.where) same.where = 'All versions';
     });
     out.forEach(function (o) {
@@ -52,7 +57,11 @@
     });
     return out;
   })(FIXES);
-  var SEEN_KEY = 'sm64plus_fixes_seen'; // how many fixes had been listed the last time the tab was opened
+  var SEEN_KEY = 'sm64plus_fixes_seen2'; // the fixes (by report numbers) already seen in the tab
+  var NEW_DAYS = 30;
+  function isRecent(f) { return (Date.now() - new Date(f.fixed + 'T12:00:00').getTime()) / 86400000 <= NEW_DAYS; }
+  function keyOf(f) { return f.issues.join(','); }
+  function seenList() { try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || []; } catch (e) { return []; } }
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -92,33 +101,35 @@
     list.forEach(function (login) { row.appendChild(person(login)); });
     return row;
   }
-  function seenCount() { try { return Number(localStorage.getItem(SEEN_KEY)) || 0; } catch (e) { return 0; } }
 
   window.siteFixes = {
-    // How many fixes are newer than the last visit to the tab
-    unseen: function () { return Math.max(0, FIXES.length - seenCount()); },
-    markSeen: function () { try { localStorage.setItem(SEEN_KEY, String(FIXES.length)); } catch (e) {} },
+    // Recent fixes not seen in the tab yet (the tab's green count)
+    unseen: function () { var seen = seenList(); return FIXES.filter(function (f) { return isRecent(f) && seen.indexOf(keyOf(f)) === -1; }).length; },
+    markSeen: function () { try { localStorage.setItem(SEEN_KEY, JSON.stringify(FIXES.map(keyOf))); } catch (e) {} },
     // Fills the tab: a short thank-you, one card per fix, and a way to report a bug
     render: function (box) {
-      var fresh = this.unseen();
       box.innerHTML = '';
       box.appendChild(el('p', 'fixes-lead', 'Bugs fixed thanks to reports on GitHub. Thank you for finding them!'));
       FIXES.forEach(function (f, i) {
-        var card = el('section', 'news-entry fix' + (i < fresh ? ' fresh' : ''));
+        var recent = isRecent(f);
+        var card = el('section', 'news-entry fix' + (recent ? ' fresh' : '') + (f.old ? ' fix-old' : ''));
         card.style.setProperty('--i', i + 1);
         var head = el('h3', 'fix-title');
         head.appendChild(el('span', 'fix-check', '✔')).setAttribute('aria-hidden', 'true');
         head.appendChild(el('span', null, f.title));
-        if (i < fresh) { head.appendChild(document.createTextNode(' ')); head.appendChild(el('span', 'fix-new', 'new')); }
+        if (recent) { head.appendChild(document.createTextNode(' ')); head.appendChild(el('span', 'fix-new', 'new')); }
         card.appendChild(head);
 
         var meta = el('div', 'fix-meta');
+        if (f.old) meta.appendChild(el('span', 'fix-chip fix-chip-old', 'Old version'));
         meta.appendChild(el('span', 'fix-chip', f.where));
-        var when = el('span', 'fix-date');
-        when.appendChild(el('span', null, 'Reported'));
-        when.appendChild(document.createTextNode(' '));
-        when.appendChild(el('span', 'no-translate', niceDate(f.date)));
-        meta.appendChild(when);
+        [['Reported', f.date], ['Fixed', f.fixed]].forEach(function (d) {
+          var when = el('span', 'fix-date');
+          when.appendChild(el('span', null, d[0]));
+          when.appendChild(document.createTextNode(' '));
+          when.appendChild(el('span', 'no-translate', niceDate(d[1])));
+          meta.appendChild(when);
+        });
         if (f.issues.length > 1) {
           var times = el('span', 'fix-count');
           times.appendChild(el('span', 'no-translate', String(f.issues.length)));

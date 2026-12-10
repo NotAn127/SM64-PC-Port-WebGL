@@ -2820,6 +2820,8 @@ body.left-handed #joystick-zone { left: auto; right: 0; }
 .fix-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 7px; font-size: 11.5px; color: rgba(255, 224, 194, 0.75); }
 .fix-chip { padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(255, 194, 41, 0.5); color: #ffc229; font-weight: bold; }
 .fix-count { padding: 2px 8px; border-radius: 999px; background: rgba(67, 176, 71, 0.25); color: #b9f5bc; font-weight: bold; }
+.fix-chip-old { border-color: rgba(255, 255, 255, 0.3); color: rgba(255, 224, 194, 0.8); font-weight: normal; }
+.fix.fix-old .fix-check { background: #6b6b6b; box-shadow: none; }
 .fix-issue { padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: #ffe0c2; text-decoration: none; font-weight: bold; }
 .fix-issue:hover { background: rgba(255, 255, 255, 0.18); }
 .fix-line { margin: 0 0 5px; font-size: 13px; line-height: 1.4; color: #ffe0c2; }
