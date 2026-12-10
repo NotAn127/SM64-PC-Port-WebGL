@@ -392,3 +392,4 @@ html.themed .fix-new { background: var(--t-accent) !important; color: var(--t-ac
 html.themed .modal a.fixes-report { color: var(--t-accent) !important; }
 html.themed .news-ask { color: var(--t-text) !important; }
 html.themed .news-ask input { accent-color: var(--t-accent); }
+html.themed .fix-count { background: var(--t-card-strong) !important; color: var(--t-heading) !important; }

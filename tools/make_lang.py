@@ -422,6 +422,7 @@ T = [
 ('Helped', 'Ayudaron', 'Ajudaram', 'Ont aidé'),
 ('Found a bug?', '¿Encontraste un error?', 'Encontrou um bug?', 'Vous avez trouvé un bug ?'),
 ('Report it', 'Repórtalo', 'Relate', 'Signalez-le'),
+("reports", "reportes", "relatos", "signalements"),
 ("This website", "Este sitio web", "Este site", "Ce site"),
 ("Website", "Sitio web", "Site", "Site web"),
 ("Super Mario 64 is © Nintendo. This is a fan project, not affiliated with or endorsed by Nintendo.", "Super Mario 64 es © Nintendo. Es un proyecto de fans, sin relación ni respaldo de Nintendo.", "Super Mario 64 é © Nintendo. Este é um projeto de fãs, sem vínculo ou apoio da Nintendo.", "Super Mario 64 est © Nintendo. Ceci est un projet de fans, sans lien ni approbation de Nintendo."),

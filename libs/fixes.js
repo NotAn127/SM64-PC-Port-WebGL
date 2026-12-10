@@ -25,6 +25,33 @@
       fix: 'Sound now turns on with your first tap, click or key press.',
       found: ['Jared54545'], helped: ['Algiuxs', 'parkerlreed'] }
   ];
+  // Reports about the same bug become one card. Entries that share a report number or a
+  // title are combined: every report number, everyone who found or helped, the earliest
+  // date, and each version it happened in. So a new report of a known bug can be added
+  // either to that bug's entry or as its own entry with the same title.
+  FIXES = (function combine(list) {
+    var out = [];
+    function union(a, b) { (b || []).forEach(function (x) { if (a.indexOf(x) === -1) a.push(x); }); return a; }
+    list.forEach(function (f) {
+      var same = out.filter(function (o) {
+        return o.title.toLowerCase() === f.title.toLowerCase() || o.issues.some(function (n) { return f.issues.indexOf(n) !== -1; });
+      })[0];
+      if (!same) {
+        out.push({ date: f.date, issues: f.issues.slice(), where: f.where, title: f.title, bug: f.bug, fix: f.fix,
+                   found: f.found.slice(), helped: (f.helped || []).slice() });
+        return;
+      }
+      union(same.issues, f.issues); union(same.found, f.found); union(same.helped, f.helped);
+      if (f.date < same.date) same.date = f.date;
+      if (same.where !== f.where) same.where = 'All versions';
+    });
+    out.forEach(function (o) {
+      o.issues.sort(function (a, b) { return a - b; });
+      // someone who found it isn't listed again as a helper
+      o.helped = o.helped.filter(function (h) { return o.found.indexOf(h) === -1; });
+    });
+    return out;
+  })(FIXES);
   var SEEN_KEY = 'sm64plus_fixes_seen'; // how many fixes had been listed the last time the tab was opened
 
   function el(tag, cls, text) {
@@ -92,6 +119,13 @@
         when.appendChild(document.createTextNode(' '));
         when.appendChild(el('span', 'no-translate', niceDate(f.date)));
         meta.appendChild(when);
+        if (f.issues.length > 1) {
+          var times = el('span', 'fix-count');
+          times.appendChild(el('span', 'no-translate', String(f.issues.length)));
+          times.appendChild(document.createTextNode(' '));
+          times.appendChild(el('span', null, 'reports'));
+          meta.appendChild(times);
+        }
         f.issues.forEach(function (n) {
           var a = el('a', 'fix-issue no-translate', '#' + n);
           a.href = ISSUES + n; a.target = '_blank'; a.rel = 'noopener'; a.title = 'Report #' + n + ' on GitHub';
@@ -109,7 +143,7 @@
         card.appendChild(fix);
 
         card.appendChild(people('Found by', f.found));
-        if (f.helped) card.appendChild(people('Helped', f.helped));
+        if (f.helped.length) card.appendChild(people('Helped', f.helped));
         box.appendChild(card);
       });
       // Report a bug: the Report window when the page has one, otherwise the GitHub form

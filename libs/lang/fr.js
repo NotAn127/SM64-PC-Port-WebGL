@@ -392,6 +392,7 @@ I18N.fr = {
     "Helped": "Ont aidé",
     "Found a bug?": "Vous avez trouvé un bug ?",
     "Report it": "Signalez-le",
+    "reports": "signalements",
     "This website": "Ce site",
     "Website": "Site web",
     "Super Mario 64 is © Nintendo. This is a fan project, not affiliated with or endorsed by Nintendo.": "Super Mario 64 est © Nintendo. Ceci est un projet de fans, sans lien ni approbation de Nintendo.",
