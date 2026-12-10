@@ -280,8 +280,15 @@
   }
 
   // ----- Start / stop -----
+  // The insert screen is gone: a ROM went in, or a returning player's saved ROM made the page
+  // remove it straight away (no insert animation), so the game is starting
+  function screenGone() {
+    return !screen.isConnected || screen.classList.contains('inserting') || screen.classList.contains('to-black') ||
+      screen.classList.contains('gone') || getComputedStyle(screen).display === 'none';
+  }
   function start() {
-    if (m.stopped || screen.classList.contains('inserting')) return;
+    if (m.stopped) return;
+    if (screenGone()) { stopForGood(); return; }
     if (m.started) { // turned back on
       setPref(true);
       if (m.ctx && m.ctx.state === 'suspended') m.ctx.resume();
@@ -350,10 +357,14 @@
     }, 950);
   }
   new MutationObserver(function () {
-    if (screen.classList.contains('inserting') || screen.classList.contains('to-black') || screen.classList.contains('gone')) stopForGood();
+    if (screenGone()) stopForGood();
   }).observe(screen, { attributes: true, attributeFilter: ['class'] });
+  // Removed from the page (saved ROM): stop too
+  if (screen.parentNode) new MutationObserver(function (list, obs) {
+    if (!screen.isConnected) { obs.disconnect(); stopForGood(); }
+  }).observe(screen.parentNode, { childList: true });
   document.addEventListener('visibilitychange', function () {
-    if (!m.started || m.stopped || !prefOn()) return;
+    if (!m.started || m.stopped || !prefOn() || screenGone()) return;
     if (document.hidden) activeAudio().pause(); else activeAudio().play().catch(function () {});
   });
 
@@ -368,12 +379,12 @@
   function firstGesture(e) {
     if (m.started || m.stopped || !prefOn()) return;
     if (e.target && e.target.closest && e.target.closest('#rom-insert-btn, #rom-music-ctrl, a, input')) return;
-    if (screen.classList.contains('gone') || getComputedStyle(screen).display === 'none') return;
+    if (screenGone()) return;
     start();
   }
   screen.addEventListener('pointerdown', firstGesture);
   window.addEventListener('keydown', function (e) {
-    if (screen.classList.contains('gone') || m.stopped) return;
+    if (m.stopped || screenGone()) return;
     if (e.key === 'm' || e.key === 'M') { if (m.started && !activeAudio().paused) turnOff(); else start(); return; }
     if (!document.querySelector('.modal[style*="flex"]')) firstGesture(e);
   });
