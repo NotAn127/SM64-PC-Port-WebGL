@@ -44,10 +44,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Super Mario 64 Plus Web!⭐</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
-    <link rel="stylesheet" href="style.css?v=a2447b91de" />
-    <script>window.I18N_VERSION = '234f038ba7';</script>
+    <link rel="stylesheet" href="style.css?v=be6d0b9611" />
+    <script>window.I18N_VERSION = 'e3332aac65';</script>
     <script src="libs/i18n.js?v=d1b538fc9c" defer></script>
-    <link rel="stylesheet" href="themes.css?v=affbb091c1" />
+    <link rel="stylesheet" href="themes.css?v=1d24e8c49e" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
     <!-- Add to Home Screen: opens full screen like an app (Android and iPhone) -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -516,7 +516,12 @@
         <div class="modal-content news-content" role="dialog" aria-labelledby="news-title">
           <span class="close-btn" onclick="toggleNews(false)">&times;</span>
           <h2 id="news-title">What's new</h2>
-          <div id="news-list" class="news-list"></div>
+          <div class="settings-tabs news-tabs" role="tablist" aria-label="What's new">
+            <button type="button" role="tab" id="news-tab-updates" aria-selected="true" aria-controls="news-list" onclick="showNewsTab('updates')">Updates</button>
+            <button type="button" role="tab" id="news-tab-fixes" aria-selected="false" aria-controls="fixes-list" onclick="showNewsTab('fixes')">Bug fixes <span id="fixes-new-count" class="news-tab-count" hidden></span></button>
+          </div>
+          <div id="news-list" class="news-list" role="tabpanel" aria-labelledby="news-tab-updates"></div>
+          <div id="fixes-list" class="news-list fixes-list" role="tabpanel" aria-labelledby="news-tab-fixes" hidden></div>
           <label class="news-ask"><input type="checkbox" id="news-ask-toggle"> Give me updates when something is new</label>
           <div class="save-actions"><button type="button" class="news-ok" onclick="toggleNews(false)">Got it</button></div>
         </div>
@@ -3379,10 +3384,27 @@ selectControl(null);
         });
       }
       function markNewsSeen() { try { localStorage.setItem(NEWS_KEY, String(NEWS[0].id)); } catch (e) {} }
+      // Two tabs: Updates (the list above) and Bug fixes (libs/fixes.js: fixes from reports and who found them)
+      function updateFixesCount() {
+        var badge = document.getElementById('fixes-new-count');
+        var n = window.siteFixes ? window.siteFixes.unseen() : 0;
+        badge.textContent = n; badge.hidden = !n;
+      }
+      function showNewsTab(which) {
+        var fixes = which === 'fixes' && !!window.siteFixes;
+        document.getElementById('news-tab-updates').setAttribute('aria-selected', String(!fixes));
+        document.getElementById('news-tab-fixes').setAttribute('aria-selected', String(fixes));
+        document.getElementById('news-list').hidden = fixes;
+        var box = document.getElementById('fixes-list');
+        box.hidden = !fixes;
+        if (fixes) { window.siteFixes.render(box); box.scrollTop = 0; window.siteFixes.markSeen(); }
+        updateFixesCount();
+      }
       function toggleNews(open, onlyNew) {
         var modal = document.getElementById('news-modal');
         if (open) {
           renderNews(!!onlyNew);
+          showNewsTab('updates');
           document.getElementById('news-ask-toggle').checked = newsNoteWanted();
           document.querySelectorAll('.modal').forEach(function(m) { if (m !== modal) m.style.display = 'none'; });
           var content = modal.querySelector('.modal-content');
@@ -4613,6 +4635,7 @@ selectControl(null);
     <script>
     </script>
     <script src="libs/swipe-look.js?v=09e8990c63"></script>
+    <script src="libs/fixes.js?v=4f7e854c50"></script>
     <script src="libs/menu-music.js?v=e6fbfd0087"></script>
     <script src="libs/credits.js?v=332fa417e0"></script>
     <script src="libs/update-check.js?v=0f955224b6"></script>

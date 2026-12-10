@@ -1,0 +1,132 @@
+/* Bug fixes: bugs that were fixed from reports on GitHub, and who found them. Shown in the
+ * "Bug fixes" tab of the What's new window (index.html). Add new fixes to the top of FIXES. */
+(function () {
+  'use strict';
+  var GH = 'https://github.com/';
+  var ISSUES = GH + 'NotAn127/SM64-PC-Port-WebGL/issues/';
+  // Picture copies live in images/credits/, found relative to this script so it works from every page
+  var AVATAR_DIR = (function () {
+    try { return new URL('../images/credits/', document.currentScript.src).href; } catch (e) { return '/images/credits/'; }
+  })();
+
+  // Newest first. date: when it was reported. found: who reported it (GitHub names).
+  // helped: who added a workaround or useful details in the report.
+  var FIXES = [
+    { date: '2026-12-09', issues: [18, 19], where: 'All versions', title: 'Music kept playing in the game',
+      bug: 'With a ROM already saved, pressing START could start an insert screen song that never stopped.',
+      fix: 'The insert screen music now stops for good once the game starts.',
+      found: ['OrangePikmineer', '10538282-hash'] },
+    { date: '2026-10-09', issues: [6], where: 'PC Port Web', title: "The game didn't load in Firefox",
+      bug: 'A test file caused an error that stopped the page from loading.',
+      fix: 'The test was taken out and the site went back to the working version.',
+      found: ['pokeyjojo'] },
+    { date: '2023-11-16', issues: [5], where: 'PC Port Web', title: 'No sound or music',
+      bug: 'Browsers block sound until you interact with the page, so the game could start silent.',
+      fix: 'Sound now turns on with your first tap, click or key press.',
+      found: ['Jared54545'], helped: ['Algiuxs', 'parkerlreed'] }
+  ];
+  var SEEN_KEY = 'sm64plus_fixes_seen'; // how many fixes had been listed the last time the tab was opened
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function niceDate(iso) {
+    var d = new Date(iso + 'T12:00:00');
+    try { return d.toLocaleDateString(document.documentElement.lang || undefined, { year: 'numeric', month: 'short', day: 'numeric' }); }
+    catch (e) { return iso; }
+  }
+  // A person: their GitHub picture (a copy ships with the site, the live one replaces it) and name
+  function person(login) {
+    var a = el('a', 'fix-person no-translate');
+    a.href = GH + encodeURIComponent(login); a.target = '_blank'; a.rel = 'noopener';
+    a.title = 'GitHub: ' + login;
+    var pic = el('span', 'fix-pic');
+    pic.appendChild(el('span', 'fix-initial', login.charAt(0).toUpperCase()));
+    var img = document.createElement('img');
+    img.alt = ''; img.decoding = 'async';
+    img.onload = function () { pic.classList.add('has-img'); };
+    img.onerror = function () { if (img.parentNode) img.parentNode.removeChild(img); pic.classList.remove('has-img'); };
+    img.src = AVATAR_DIR + encodeURIComponent(login) + '.jpg';
+    pic.appendChild(img);
+    var live = new Image();
+    live.referrerPolicy = 'no-referrer';
+    live.onload = function () { img.src = live.src; if (!img.parentNode) pic.appendChild(img); };
+    live.src = 'https://avatars.githubusercontent.com/' + encodeURIComponent(login) + '?s=96';
+    a.appendChild(pic);
+    a.appendChild(el('span', 'fix-login', login));
+    return a;
+  }
+  function people(label, list) {
+    var row = el('div', 'fix-people');
+    row.appendChild(el('span', 'fix-label', label));
+    list.forEach(function (login) { row.appendChild(person(login)); });
+    return row;
+  }
+  function seenCount() { try { return Number(localStorage.getItem(SEEN_KEY)) || 0; } catch (e) { return 0; } }
+
+  window.siteFixes = {
+    // How many fixes are newer than the last visit to the tab
+    unseen: function () { return Math.max(0, FIXES.length - seenCount()); },
+    markSeen: function () { try { localStorage.setItem(SEEN_KEY, String(FIXES.length)); } catch (e) {} },
+    // Fills the tab: a short thank-you, one card per fix, and a way to report a bug
+    render: function (box) {
+      var fresh = this.unseen();
+      box.innerHTML = '';
+      box.appendChild(el('p', 'fixes-lead', 'Bugs fixed thanks to reports on GitHub. Thank you for finding them!'));
+      FIXES.forEach(function (f, i) {
+        var card = el('section', 'news-entry fix' + (i < fresh ? ' fresh' : ''));
+        card.style.setProperty('--i', i + 1);
+        var head = el('h3', 'fix-title');
+        head.appendChild(el('span', 'fix-check', '✔')).setAttribute('aria-hidden', 'true');
+        head.appendChild(el('span', null, f.title));
+        if (i < fresh) { head.appendChild(document.createTextNode(' ')); head.appendChild(el('span', 'fix-new', 'new')); }
+        card.appendChild(head);
+
+        var meta = el('div', 'fix-meta');
+        meta.appendChild(el('span', 'fix-chip', f.where));
+        var when = el('span', 'fix-date');
+        when.appendChild(el('span', null, 'Reported'));
+        when.appendChild(document.createTextNode(' '));
+        when.appendChild(el('span', 'no-translate', niceDate(f.date)));
+        meta.appendChild(when);
+        f.issues.forEach(function (n) {
+          var a = el('a', 'fix-issue no-translate', '#' + n);
+          a.href = ISSUES + n; a.target = '_blank'; a.rel = 'noopener'; a.title = 'Report #' + n + ' on GitHub';
+          meta.appendChild(a);
+        });
+        card.appendChild(meta);
+
+        var bug = el('p', 'fix-line');
+        bug.appendChild(el('span', 'fix-tag', 'The bug'));
+        bug.appendChild(el('span', null, f.bug));
+        card.appendChild(bug);
+        var fix = el('p', 'fix-line fix-done');
+        fix.appendChild(el('span', 'fix-tag', 'Fixed'));
+        fix.appendChild(el('span', null, f.fix));
+        card.appendChild(fix);
+
+        card.appendChild(people('Found by', f.found));
+        if (f.helped) card.appendChild(people('Helped', f.helped));
+        box.appendChild(card);
+      });
+      // Report a bug: the Report window when the page has one, otherwise the GitHub form
+      var foot = el('p', 'fixes-foot');
+      foot.appendChild(el('span', null, 'Found a bug?'));
+      foot.appendChild(document.createTextNode(' '));
+      var rep = el('a', 'fixes-report', 'Report it');
+      rep.href = ISSUES + 'new?template=feedback.yml'; rep.target = '_blank'; rep.rel = 'noopener';
+      rep.addEventListener('click', function (e) {
+        if (typeof window.toggleReport !== 'function' || !document.getElementById('report-modal')) return;
+        e.preventDefault();
+        var news = document.getElementById('news-modal');
+        if (news && typeof window.toggleNews === 'function') window.toggleNews(false);
+        window.toggleReport();
+      });
+      foot.appendChild(rep);
+      box.appendChild(foot);
+    }
+  };
+})();

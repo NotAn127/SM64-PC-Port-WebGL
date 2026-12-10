@@ -380,3 +380,15 @@ html.themed #report-modal .report-include input { accent-color: var(--t-accent);
 /* While playing, no blur over the game (see style.css) */
 html.game-running.themed #toolbar, html.game-running.themed #toolbar * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html.game-running[data-theme="glassn64"] #toolbar { background: rgba(14, 17, 26, 0.9) !important; }
+
+/* What's new: Bug fixes tab follows the theme */
+html.themed .fixes-lead, html.themed .fixes-foot, html.themed .fix-line { color: var(--t-text) !important; }
+html.themed .fix .fix-title, html.themed .fix-person { color: var(--t-heading) !important; }
+html.themed .fix-meta, html.themed .fix-label { color: var(--t-muted) !important; }
+html.themed .fix-chip { color: var(--t-accent) !important; border-color: var(--t-accent) !important; }
+html.themed .fix-issue, html.themed .fix-person { background: var(--t-card) !important; color: var(--t-text) !important; }
+html.themed .fix-person { border: var(--t-border) !important; }
+html.themed .fix-new { background: var(--t-accent) !important; color: var(--t-accent-text) !important; }
+html.themed .modal a.fixes-report { color: var(--t-accent) !important; }
+html.themed .news-ask { color: var(--t-text) !important; }
+html.themed .news-ask input { accent-color: var(--t-accent); }

@@ -2808,6 +2808,32 @@ body.left-handed #joystick-zone { left: auto; right: 0; }
 .news-entry h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: 0.04em; color: #ffc229; }
 .news-entry ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; line-height: 1.4; color: #ffe0c2; }
 .news-ok { padding: 7px 22px; border-radius: 10px; border: 1px solid #ffc229; background: #ffc229; color: #2a0800; font: inherit; font-weight: bold; cursor: pointer; }
+/* What's new tabs: Updates and Bug fixes (libs/fixes.js) */
+.news-list[hidden] { display: none !important; }
+.news-tabs { justify-content: center; margin: 0 0 10px; -webkit-mask-image: none; mask-image: none; }
+.news-tab-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 4px; padding: 0 5px; border-radius: 999px; background: #43b047; color: #fff; font-size: 11px; font-weight: bold; vertical-align: 1px; }
+.news-tab-count[hidden] { display: none; }
+.fixes-lead { margin: 0 0 2px; text-align: center; font-size: 13px; color: #ffe0c2; opacity: 0.85; }
+.fix .fix-title { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-size: 14.5px; letter-spacing: 0.01em; color: #fff1d6; }
+.fix-check { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #43b047; color: #fff; font-size: 11px; flex: 0 0 auto; box-shadow: 0 0 8px rgba(67, 176, 71, 0.6); }
+.fix-new { padding: 1px 7px; border-radius: 999px; background: #ffc229; color: #2a0800; font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; }
+.fix-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 7px; font-size: 11.5px; color: rgba(255, 224, 194, 0.75); }
+.fix-chip { padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(255, 194, 41, 0.5); color: #ffc229; font-weight: bold; }
+.fix-issue { padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: #ffe0c2; text-decoration: none; font-weight: bold; }
+.fix-issue:hover { background: rgba(255, 255, 255, 0.18); }
+.fix-line { margin: 0 0 5px; font-size: 13px; line-height: 1.4; color: #ffe0c2; }
+.fix-tag { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 5px; background: #c62828; color: #fff; font-size: 11px; font-weight: bold; letter-spacing: 0.03em; vertical-align: 1px; }
+.fix-done .fix-tag { background: #2e7d32; }
+.fix-people { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 7px; }
+.fix-label { font-size: 11.5px; color: rgba(255, 224, 194, 0.75); margin-right: 2px; }
+.fix-person { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 2px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 194, 41, 0.3); color: #fff1d6; font-size: 12.5px; font-weight: bold; text-decoration: none; transition: background 0.15s ease, transform 0.15s ease; }
+.fix-person:hover { background: rgba(255, 194, 41, 0.2); transform: translateY(-1px); }
+.fix-pic { position: relative; width: 24px; height: 24px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; flex: 0 0 auto; background: linear-gradient(135deg, #e52521, #fbd000); color: #1a0a00; font-size: 11px; }
+.fix-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+.fix-pic.has-img img { display: block; }
+.fix-pic.has-img .fix-initial { display: none; }
+.fixes-foot { margin: 2px 0 0; text-align: center; font-size: 13px; color: #ffe0c2; }
+.fixes-report { margin-left: 4px; color: #ffc229; font-weight: bold; }
 
 /* Save protection and shortcuts in info */
 .persist-info.on { color: #8fe39b; }
