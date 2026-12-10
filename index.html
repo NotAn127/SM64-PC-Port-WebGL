@@ -45,7 +45,7 @@
     <title>Super Mario 64 Plus Web!⭐</title>
     <!-- ?v= changes with every style update, so browsers never keep an old copy -->
     <link rel="stylesheet" href="style.css?v=8af05c29d6" />
-    <script>window.I18N_VERSION = '0ea2e349f3';</script>
+    <script>window.I18N_VERSION = '955179e9df';</script>
     <script src="libs/i18n.js?v=d1b538fc9c" defer></script>
     <link rel="stylesheet" href="themes.css?v=80640133b1" />
     <link rel="icon" type="image/x-icon" href="images/favicon.ico">
@@ -1628,7 +1628,7 @@ selectControl(null);
           });
           customTextureFiles = null;
         }
-        FS.writeFile('/settings.ini', loadPlusSettings());
+        FS.writeFile('/settings.ini', capAntiAliasing(loadPlusSettings()));
         keepPlusSettings();
       }
 
@@ -1636,6 +1636,28 @@ selectControl(null);
       // The game keeps that file in temporary memory, so the page saves a copy in this
       // browser and puts it back next time. First visit: settings that suit the web.
       var SETTINGS_KEY = 'sm64plus_settings';
+      // Anti-aliasing above what this device's graphics allow turns every frame black (many Macs
+      // and phones stop at 4x, and the Recommended and Modern presets ask for 8x), so saved
+      // settings are always kept within it. The game also checks this itself.
+      var maxAntiAliasingCache = null;
+      function maxAntiAliasing() {
+        if (maxAntiAliasingCache !== null) return maxAntiAliasingCache;
+        var limit = 8;
+        try {
+          var gl = document.createElement('canvas').getContext('webgl2');
+          if (gl) {
+            var n = gl.getParameter(gl.MAX_SAMPLES);
+            limit = n >= 8 ? 8 : n >= 4 ? 4 : n >= 2 ? 2 : 0;
+            var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+          }
+        } catch (e) {}
+        return (maxAntiAliasingCache = limit);
+      }
+      function capAntiAliasing(text) {
+        return text.replace(/^(\s*anti_aliasing\s*=\s*"?)(\d+)/m, function(all, start, n) {
+          return Number(n) > maxAntiAliasing() ? start + maxAntiAliasing() : all;
+        });
+      }
       function loadPlusSettings() {
         try {
           var saved = localStorage.getItem(SETTINGS_KEY);
@@ -1682,7 +1704,7 @@ selectControl(null);
 
       function readSettingsText() {
         try { if (gameStarted && typeof FS !== 'undefined') return FS.readFile('/settings.ini', { encoding: 'utf8' }); } catch (e) {}
-        return loadPlusSettings();
+        return capAntiAliasing(loadPlusSettings());
       }
       function parseSettings(text) {
         var out = {};
@@ -1828,6 +1850,7 @@ selectControl(null);
           control = document.createElement('select');
           var found = false;
           item.c.forEach(function(opt) {
+            if (item.k === 'anti_aliasing' && Number(opt[0]) > maxAntiAliasing()) return; // this device can't show it
             var o = document.createElement('option');
             o.value = String(opt[0]);
             o.textContent = opt[1];
@@ -2244,7 +2267,7 @@ selectControl(null);
         Object.keys(changes).forEach(function(k) {
           if (!seen[k]) lines.push(k + ' = "' + changes[k] + '"');
         });
-        var text = lines.join('\n') + '\n';
+        var text = capAntiAliasing(lines.join('\n') + '\n');
         try { if (gameStarted && typeof FS !== 'undefined') FS.writeFile('/settings.ini', text); } catch (e) {}
         try { localStorage.setItem(SETTINGS_KEY, text); } catch (e) {
           alert('Could not save the settings in this browser: ' + e.message);
@@ -4635,7 +4658,7 @@ selectControl(null);
     <script>
     </script>
     <script src="libs/swipe-look.js?v=09e8990c63"></script>
-    <script src="libs/fixes.js?v=c6b2cca2d6"></script>
+    <script src="libs/fixes.js?v=149d48e0b8"></script>
     <script src="libs/menu-music.js?v=e6fbfd0087"></script>
     <script src="libs/credits.js?v=332fa417e0"></script>
     <script src="libs/update-check.js?v=0f955224b6"></script>

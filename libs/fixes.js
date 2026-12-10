@@ -15,6 +15,10 @@
   // page in December 2026, the main page was PC Port Web, then called "Super Mario 64 PC Web").
   // found: who reported it (GitHub names). helped: who added a workaround or useful details.
   var FIXES = [
+    { date: '2026-12-10', fixed: '2026-12-10', issues: [21], where: 'SM64 Plus', title: 'Black screen after changing settings',
+      bug: "On some devices (many Macs), 8x anti-aliasing or the Recommended and Modern presets turned the game black, even after reopening it.",
+      fix: 'Anti-aliasing is now kept within what your device can show, and a setting that was too high is fixed automatically.',
+      found: ['gaganjoyi1234-byte'] },
     { date: '2026-12-09', fixed: '2026-12-09', issues: [18, 19], where: 'All versions', title: 'Music kept playing in the game',
       bug: 'With a ROM already saved, pressing START could start an insert screen song that never stopped.',
       fix: 'The insert screen music now stops for good once the game starts.',
