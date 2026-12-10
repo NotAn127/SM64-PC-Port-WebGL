@@ -7,6 +7,8 @@ ROM Required
 
 Getting the PC port to run on this took a while. This site does more than most browser versions out there: it works on phones and tablets with touch controls you can fully customize, plays with a controller or keyboard on computers, Xbox and TVs, and keeps your saves safe. AI (Claude) helped making the web build possible for SM64 Plus and fixed issues along the way.
 
+for anyone thinking I made this to be popular or stuff as I have mentioned I just did it for fun, I did create the web build it just that I sucked ass and it had multiple bugs which I couldn’t figure out, The whole website was made with AI except the theme, that was kind of my choice since 2023 when I made this GitHub page
+
 Nintendo, please don't sue me 😬
 
 ## Now running Super Mario 64 Plus
