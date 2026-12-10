@@ -2808,6 +2808,35 @@ body.left-handed #joystick-zone { left: auto; right: 0; }
 .news-entry h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: 0.04em; color: #ffc229; }
 .news-entry ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; line-height: 1.4; color: #ffe0c2; }
 .news-ok { padding: 7px 22px; border-radius: 10px; border: 1px solid #ffc229; background: #ffc229; color: #2a0800; font: inherit; font-weight: bold; cursor: pointer; }
+/* What's new fits the screen: only the list scrolls; the title, tabs, X and buttons stay in view */
+#news-modal .modal-content.news-content {
+  display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden;
+  width: min(540px, calc(100% - 24px)); padding: 14px 18px 14px;
+  max-height: calc(100% - 24px);
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+}
+#news-modal .news-content > h2 { flex: 0 0 auto; margin: 2px 46px 8px; }
+#news-modal .news-tabs, #news-modal .news-ask, #news-modal .save-actions { flex: 0 0 auto; }
+#news-modal .news-list { flex: 1 1 auto; min-height: 0; max-height: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+#news-modal .close-btn { top: 8px; right: 10px; z-index: 3; width: 40px; height: 40px; display: grid; place-items: center; line-height: 1; border-radius: 50%; }
+@media (max-height: 520px) {
+  #news-modal .modal-content.news-content { padding: 8px 14px 10px; border-radius: 18px; }
+  #news-modal .news-content > h2 { font-size: 20px; margin-bottom: 4px; }
+  #news-modal .news-tabs { margin-bottom: 6px; }
+  #news-modal .news-tabs button { padding: 4px 12px; font-size: 13px; }
+  #news-modal .news-list { gap: 8px; }
+  #news-modal .news-entry { padding: 8px 10px; }
+  #news-modal .fixes-lead { font-size: 12px; }
+  #news-modal .news-ask { margin-top: 6px; font-size: 12px; }
+  #news-modal .news-ask input { width: 16px; height: 16px; }
+  #news-modal .save-actions { margin-top: 6px; }
+  #news-modal .news-ok { padding: 5px 20px; }
+  #news-modal .close-btn { top: 3px; right: 5px; }
+}
+/* Every window's X: a bigger invisible area around it, so it's easy to press */
+.modal .close-btn { z-index: 5; }
+.modal .close-btn::after { content: ''; position: absolute; inset: -10px; }
+
 /* What's new tabs: Updates and Bug fixes (libs/fixes.js) */
 .news-list[hidden] { display: none !important; }
 .news-tabs { justify-content: center; margin: 0 0 10px; -webkit-mask-image: none; mask-image: none; }
